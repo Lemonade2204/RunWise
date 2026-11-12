@@ -1,139 +1,14 @@
-
-//using CommunityToolkit.Mvvm.ComponentModel;
-//using CommunityToolkit.Mvvm.Input;
-//using RunWise;
-//using RunWise.Models;
-//using System.Text.Json;
-//using System.Collections.ObjectModel;
-//using System.Globalization;
-
-//public partial class HomeViewModel : ObservableObject
-//{
-//    // Observable collection used by the UI for the weekly mileage chart
-//    public ObservableCollection<DayBar> WeeklyBars { get; } = new ObservableCollection<DayBar>();
-//    [ObservableProperty]
-//    private string recentRunDate = "";
-//    [ObservableProperty]
-//    private string recentDistance = "";
-//    [ObservableProperty]
-//    private string recentDuration = "";
-//    [ObservableProperty]
-//    private string recentAvgPace = "";
-//    [ObservableProperty]
-//    private bool hasRecentRun = false;
-//    [ObservableProperty]
-//    private bool noRuns = true;
-//    public class DayBar
-//    {
-//        public string DayLabel { get; set; } = "";
-//        public double Kilometers { get; set; }
-//        public double BarHeight { get; set; }
-//        public string DistanceLabel { get; set; } = "";
-//    }
-//    public async Task LoadDashboard()
-//    {
-//        try
-//        {
-//            // Use RunTrackerService to load runs (will prefer remote when signed in)
-//            var tracker = MauiProgram.Services.GetService(typeof(RunWise.Services.RunTrackerService)) as RunWise.Services.RunTrackerService
-//                ?? new RunWise.Services.RunTrackerService();
-
-//            var runs = await tracker.GetAllRunsAsync();
-
-//            // check if the data has runs
-//            if (runs == null || runs.Count == 0)
-//            {
-//                NoRuns = true;
-//                HasRecentRun = false; return;
-//            }
-
-
-
-//            var recentRun = runs.OrderByDescending(r => r.StartTime).FirstOrDefault();
-//            if (recentRun == null)
-//            {
-//                NoRuns = true; HasRecentRun = false; return;
-//            }
-//            RecentRunDate = recentRun.StartTime.ToString("MMM dd, yyyy - HH:mm");
-//            RecentDistance = $"{recentRun.DistanceFormatted} km";
-//            RecentDuration = recentRun.DurationFormatted;
-//            RecentAvgPace = recentRun.AveragePaceFormatted;
-
-//            NoRuns = false;
-//            HasRecentRun = true;
-
-//            // Build weekly mileage bars (Monday -> Sunday)
-//            try
-//            {
-//                WeeklyBars.Clear();
-
-//                // find the Monday of the current week
-//                var today = DateTime.Today;
-//                var startOfWeek = today;
-//                while (startOfWeek.DayOfWeek != DayOfWeek.Monday)
-//                    startOfWeek = startOfWeek.AddDays(-1);
-
-//                // compute totals per day
-//                var totals = new double[7];
-//                for (int i = 0; i < 7; i++)
-//                {
-//                    var day = startOfWeek.AddDays(i);
-//                    totals[i] = runs.Where(r => r.StartTime.Date == day.Date).Sum(r => r.DistanceKm);
-//                }
-
-//                var max = totals.Max();
-//                var chartHeight = 120.0; // pixels for the tallest bar
-
-//                for (int i = 0; i < 7; i++)
-//                {
-//                    var day = startOfWeek.AddDays(i);
-//                    var km = Math.Round(totals[i], 2);
-//                    var height = max > 0 ? (km / max) * chartHeight : 0.0;
-//                    WeeklyBars.Add(new DayBar
-//                    {
-//                        DayLabel = day.ToString("ddd", CultureInfo.InvariantCulture),
-//                        Kilometers = km,
-//                        BarHeight = height,
-//                        DistanceLabel = km > 0 ? km.ToString("0.0") + " km" : "0"
-//                    });
-//                }
-//            }
-//            catch { }
-
-//        }
-//        catch (Exception ex)
-//        {
-//            var openRouter = new OpenRouterService();
-//            var cue = await openRouter.GetCoachingCueAsync("Runner increased speed during their run, give encouragement. or call him a good boy or something");
-
-//            if (cue != null)
-//            {
-//                await TextToSpeech.Default.SpeakAsync(cue);
-//            }
-//            else
-//            {
-//                // fallback canned phrase
-//                await TextToSpeech.Default.SpeakAsync("Keep going, you've got this!");
-//            }
-//        }
-
-
-
-
-//    }
-//}
-
-
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using RunWise;
 using RunWise.Models;
-using System.Text.Json;
 using System.Collections.ObjectModel;
 using System.Globalization;
 
 public partial class HomeViewModel : ObservableObject
 {
+    private const double ChartHeight = 110.0; // pixels for the tallest bar
+    private static string? _userName;          // looked up once per app session
+
     public HomeViewModel()
     {
         // Subscribe to meal store changes so Today's statistics update in real time
@@ -150,6 +25,73 @@ public partial class HomeViewModel : ObservableObject
 
     // Observable collection used by the UI for the weekly mileage chart
     public ObservableCollection<DayBar> WeeklyBars { get; } = new ObservableCollection<DayBar>();
+
+    // Injury risk summary card
+    public RunWise.ViewModels.RiskCardViewModel RiskCard { get; } = new();
+
+    [ObservableProperty]
+    private string greeting = "Hello";
+    [ObservableProperty]
+    private string todayText = "";
+
+    [ObservableProperty]
+    private string weekDistance = "0";
+    [ObservableProperty]
+    private string weekSummary = "No runs yet this week";
+
+    public enum StatsPeriod { Today, Week, Month }
+
+    private record PeriodStats(string Distance, string Steps, string Burned, string Eaten);
+
+    private readonly Dictionary<StatsPeriod, PeriodStats> _stats = new();
+
+    private StatsPeriod _selectedPeriod = StatsPeriod.Today;
+    public StatsPeriod SelectedPeriod
+    {
+        get => _selectedPeriod;
+        set
+        {
+            if (!SetProperty(ref _selectedPeriod, value)) return;
+            OnPropertyChanged(nameof(TodayTabColor));
+            OnPropertyChanged(nameof(TodayTabTextColor));
+            OnPropertyChanged(nameof(WeekTabColor));
+            OnPropertyChanged(nameof(WeekTabTextColor));
+            OnPropertyChanged(nameof(MonthTabColor));
+            OnPropertyChanged(nameof(MonthTabTextColor));
+            ShowSelectedStats();
+        }
+    }
+
+    public Color TodayTabColor => TabColor(StatsPeriod.Today);
+    public Color TodayTabTextColor => TabTextColor(StatsPeriod.Today);
+    public Color WeekTabColor => TabColor(StatsPeriod.Week);
+    public Color WeekTabTextColor => TabTextColor(StatsPeriod.Week);
+    public Color MonthTabColor => TabColor(StatsPeriod.Month);
+    public Color MonthTabTextColor => TabTextColor(StatsPeriod.Month);
+
+    private Color TabColor(StatsPeriod p) => p == SelectedPeriod ? Color.FromArgb("#4A6CF7") : Colors.Transparent;
+    private Color TabTextColor(StatsPeriod p) => p == SelectedPeriod ? Colors.White : Color.FromArgb("#5B6275");
+
+    [ObservableProperty]
+    private string statsDistance = "0 km";
+    [ObservableProperty]
+    private string statsSteps = "0";
+    [ObservableProperty]
+    private string statsBurned = "0 kcal";
+    [ObservableProperty]
+    private string statsEaten = "0 kcal";
+
+    private void ShowSelectedStats()
+    {
+        if (!_stats.TryGetValue(SelectedPeriod, out var s)) return;
+        StatsDistance = s.Distance;
+        StatsSteps = s.Steps;
+        StatsBurned = s.Burned;
+        StatsEaten = s.Eaten;
+    }
+
+    [ObservableProperty]
+    private string recentRunId = "";
     [ObservableProperty]
     private string recentRunDate = "";
     [ObservableProperty]
@@ -159,185 +101,196 @@ public partial class HomeViewModel : ObservableObject
     [ObservableProperty]
     private string recentAvgPace = "";
     [ObservableProperty]
-    private string todayDistance = "0 km";
+    private string recentCalories = "";
     [ObservableProperty]
-    private string todaySteps = "0";
+    private string recentDistanceValue = "0.00";
     [ObservableProperty]
-    private string todayCalories = "0 kcal";
+    private string recentSpeedValue = "0.0";
+    [ObservableProperty]
+    private string recentCaloriesValue = "0";
+
     [ObservableProperty]
     private string longestDistance = "0 km";
     [ObservableProperty]
     private string longestDuration = "00:00:00";
     [ObservableProperty]
     private string bestPace = "0 km/h";
+
     [ObservableProperty]
     private bool hasRecentRun = false;
     [ObservableProperty]
     private bool noRuns = true;
+
     public class DayBar
     {
         public string DayLabel { get; set; } = "";
         public double Kilometers { get; set; }
         public double BarHeight { get; set; }
         public string DistanceLabel { get; set; } = "";
+        public bool IsToday { get; set; }
+        public bool HasDistance => Kilometers > 0;
+        public Color BarColor => IsToday ? Color.FromArgb("#4A6CF7") : Color.FromArgb("#A9B9FB");
+        public Color TrackColor => IsToday ? Color.FromArgb("#E8EDFF") : Color.FromArgb("#F3F5FA");
+        public Color DayColor => IsToday ? Color.FromArgb("#4A6CF7") : Color.FromArgb("#9AA3B5");
+        public FontAttributes DayFont => IsToday ? FontAttributes.Bold : FontAttributes.None;
     }
+
     public async Task LoadDashboard()
     {
+        var today = DateTime.Today;
+        var hour = DateTime.Now.Hour;
+        var salutation = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+
         try
         {
-            // Use RunTrackerService to load runs (will prefer remote when signed in)
+            var name = await GetUserNameAsync();
             var tracker = MauiProgram.Services.GetService(typeof(RunWise.Services.RunTrackerService)) as RunWise.Services.RunTrackerService
                 ?? new RunWise.Services.RunTrackerService();
+            var runs = await tracker.GetAllRunsAsync() ?? new List<RunSession>();
 
-            var runs = await tracker.GetAllRunsAsync();
-
-            // check if the data has runs
-            if (runs == null || runs.Count == 0)
+            // Keeps the risk in sync with edits, deletes and runs synced from other devices
+            try
             {
-                NoRuns = true;
-                HasRecentRun = false; return;
+                var risk = await RunWise.Services.InjuryRiskService.Instance.RecalculateAsync(runs);
+                await MainThread.InvokeOnMainThreadAsync(() => RiskCard.Apply(risk));
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Injury risk failed to update: {ex}");
             }
 
+            // Monday..Sunday of the current week
+            var startOfWeek = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
+            var startOfMonth = new DateTime(today.Year, today.Month, 1);
+            var weekRuns = runs.Where(r => r.LocalStartTime.Date >= startOfWeek && r.LocalStartTime.Date < startOfWeek.AddDays(7)).ToList();
 
+            // Calories eaten per day, from whichever of the week or month starts earlier up to today
+            var eatenByDay = await GetEatenByDayAsync(startOfWeek < startOfMonth ? startOfWeek : startOfMonth, today);
 
+            PeriodStats StatsFrom(DateTime from)
+            {
+                var periodRuns = runs.Where(r => r.LocalStartTime.Date >= from && r.LocalStartTime.Date <= today).ToList();
+                var eaten = eatenByDay.Where(kv => kv.Key >= from).Sum(kv => kv.Value);
+                return new PeriodStats(
+                    $"{periodRuns.Sum(r => r.DistanceKm):0.##} km",
+                    periodRuns.Sum(r => r.Steps).ToString("N0"),
+                    $"{periodRuns.Sum(r => r.Calories):N0} kcal",
+                    $"{eaten:N0} kcal");
+            }
             var recentRun = runs.OrderByDescending(r => r.StartTime).FirstOrDefault();
-            if (recentRun == null)
-            {
-                NoRuns = true; HasRecentRun = false; return;
-            }
-            RecentRunDate = recentRun.StartTime.ToString("MMM dd, yyyy - HH:mm");
-            RecentDistance = $"{recentRun.DistanceFormatted} km";
-            RecentDuration = recentRun.DurationFormatted;
-            RecentAvgPace = recentRun.AveragePaceFormatted;
 
-            NoRuns = false;
-            HasRecentRun = true;
-
-            // compute today's aggregated stats (distance, steps, calories)
-            try
+            var totals = Enumerable.Range(0, 7)
+                .Select(i => weekRuns.Where(r => r.LocalStartTime.Date == startOfWeek.AddDays(i)).Sum(r => r.DistanceKm))
+                .ToArray();
+            var max = totals.Max();
+            var bars = Enumerable.Range(0, 7).Select(i =>
             {
-                var todayLocal = DateTime.Today;
-                var todaysRuns = runs.Where(r => ToLocal(r.StartTime).Date == todayLocal).ToList();
-                var totalKm = todaysRuns.Sum(r => r.DistanceKm);
-                var totalSteps = todaysRuns.Sum(r => r.Steps);
-                var totalCalories = todaysRuns.Sum(r => r.Calories);
-            TodayDistance = $"{Math.Round(totalKm, 2)} km";
-            TodaySteps = totalSteps.ToString();
-
-            // Include meal planner calories for today
-            try
-            {
-                var mealStore = MauiProgram.Services.GetService(typeof(RunWise.Services.MealStore)) as RunWise.Services.MealStore;
-                if (mealStore != null)
+                var day = startOfWeek.AddDays(i);
+                var km = Math.Round(totals[i], 1);
+                return new DayBar
                 {
-                    var mealCals = await mealStore.GetTotalCaloriesForDateAsync(DateTime.Today);
-                    totalCalories += mealCals;
-                }
-            }
-            catch { }
+                    DayLabel = day.ToString("ddd", CultureInfo.InvariantCulture),
+                    Kilometers = km,
+                    // short runs still get a visible bar
+                    BarHeight = max > 0 && km > 0 ? Math.Max(10, km / max * ChartHeight) : 0,
+                    DistanceLabel = km > 0 ? km.ToString("0.0") : "",
+                    IsToday = day == today
+                };
+            }).ToList();
 
-            TodayCalories = $"{totalCalories} kcal";
-                // Compute overall records
-                try
-                {
-                    var maxDistanceRun = runs.OrderByDescending(r => r.DistanceKm).FirstOrDefault();
-                    if (maxDistanceRun != null)
-                        LongestDistance = $"{Math.Round(maxDistanceRun.DistanceKm, 2)} km";
-
-                    var maxDurationRun = runs.OrderByDescending(r => r.Duration.TotalSeconds).FirstOrDefault();
-                    if (maxDurationRun != null)
-                        LongestDuration = maxDurationRun.DurationFormatted;
-
-                    var bestPaceVal = runs.Where(r => r.Duration.TotalSeconds > 0).Select(r => r.AveragePaceKmh).DefaultIfEmpty(0).Max();
-                    BestPace = $"{Math.Round(bestPaceVal, 2)} km/h";
-                }
-                catch { }
-            }
-            catch { }
-
-            // Build weekly mileage bars (Monday -> Sunday)
-            try
+            await MainThread.InvokeOnMainThreadAsync(() =>
             {
+                Greeting = string.IsNullOrWhiteSpace(name) ? salutation : $"{salutation}, {name}";
+                TodayText = today.ToString("dddd, MMMM d");
+
+                var weekKm = weekRuns.Sum(r => r.DistanceKm);
+                var weekTime = TimeSpan.FromSeconds(weekRuns.Sum(r => r.Duration.TotalSeconds));
+                WeekDistance = weekKm.ToString("0.0");                WeekSummary = weekRuns.Count == 0
+                    ? "No runs yet this week"
+                    : $"{weekRuns.Count} {(weekRuns.Count == 1 ? "run" : "runs")} · {FormatTime(weekTime)} · {weekRuns.Sum(r => r.Calories):N0} kcal";
+
+                _stats[StatsPeriod.Today] = StatsFrom(today);
+                _stats[StatsPeriod.Week] = StatsFrom(startOfWeek);
+                _stats[StatsPeriod.Month] = StatsFrom(startOfMonth);
+                ShowSelectedStats();
+
                 WeeklyBars.Clear();
+                foreach (var b in bars) WeeklyBars.Add(b);
 
-                // find the Monday of the current week
-                var today = DateTime.Today;
-                var startOfWeek = today;
-                while (startOfWeek.DayOfWeek != DayOfWeek.Monday)
-                    startOfWeek = startOfWeek.AddDays(-1);
+                NoRuns = recentRun == null;
+                HasRecentRun = recentRun != null;
+                if (recentRun == null) return;
 
-                // compute totals per day
-                // compute totals per day for the current local Monday-Sunday week
-                var totals = new double[7];
+                RecentRunId = recentRun.Id;
+                RecentRunDate = recentRun.LocalStartTime.ToString("ddd, MMM d · h:mm tt");
+                RecentDistance = $"{recentRun.DistanceFormatted} km";
+                RecentDuration = recentRun.Duration.TotalHours >= 1
+                    ? recentRun.Duration.ToString(@"h\:mm\:ss")
+                    : recentRun.Duration.ToString(@"m\:ss");
+                RecentAvgPace = recentRun.AveragePaceFormatted;
+                RecentCalories = $"{recentRun.Calories:N0} kcal";
+                RecentDistanceValue = recentRun.DistanceKm.ToString("0.00");
+                RecentSpeedValue = recentRun.AveragePaceKmh.ToString("0.0");
+                RecentCaloriesValue = recentRun.Calories.ToString("N0");
 
-                var cal = CultureInfo.CurrentCulture.Calendar;
-                var dfi = CultureInfo.CurrentCulture.DateTimeFormat;
-                var rule = dfi.CalendarWeekRule;
-                var firstDayOfWeek = DayOfWeek.Monday; // enforce Monday-Sunday weeks
-
-                var currentWeek = cal.GetWeekOfYear(today, rule, firstDayOfWeek);
-                var currentYear = today.Year;
-
-                for (int i = 0; i < 7; i++)
-                {
-                    var day = startOfWeek.AddDays(i);
-                    totals[i] = runs.Where(r => r.StartTime.Date == day.Date).Sum(r => r.DistanceKm);
-                    totals[i] = runs.Where(r =>
-                    {
-                        var runLocal = ToLocal(r.StartTime).Date;
-                        var runWeek = cal.GetWeekOfYear(runLocal, rule, firstDayOfWeek);
-                        return runWeek == currentWeek && runLocal.Year == currentYear && runLocal == day.Date;
-                    }).Sum(r => r.DistanceKm);
-                }
-
-                var max = totals.Max();
-                var chartHeight = 120.0; // pixels for the tallest bar
-
-                for (int i = 0; i < 7; i++)
-                {
-                    var day = startOfWeek.AddDays(i);
-                    var km = Math.Round(totals[i], 2);
-                    var height = max > 0 ? (km / max) * chartHeight : 0.0;
-                    WeeklyBars.Add(new DayBar
-                    {
-                        DayLabel = day.ToString("ddd", CultureInfo.InvariantCulture),
-                        Kilometers = km,
-                        BarHeight = height,
-                        DistanceLabel = km > 0 ? km.ToString("0.0") + " km" : "0"
-                    });
-                }
-            }
-            catch { }
-
-            DateTime ToLocal(DateTime dt)
-            {
-                if (dt.Kind == DateTimeKind.Local)
-                    return dt;
-                if (dt.Kind == DateTimeKind.Utc)
-                    return dt.ToLocalTime();
-                // Unspecified: assume stored as UTC (common with JSON storage) and convert to local
-                return DateTime.SpecifyKind(dt, DateTimeKind.Utc).ToLocalTime();
-            }
-
+                LongestDistance = $"{runs.Max(r => r.DistanceKm):0.##} km";
+                LongestDuration = runs.OrderByDescending(r => r.Duration).First().DurationFormatted;
+                var bestPaceVal = runs.Where(r => r.Duration.TotalSeconds > 0).Select(r => r.AveragePaceKmh).DefaultIfEmpty(0).Max();
+                BestPace = $"{bestPaceVal:0.##} km/h";
+            });
         }
         catch (Exception ex)
         {
-            var openRouter = new OpenRouterService();
-            var cue = await openRouter.GetCoachingCueAsync("Runner increased speed 15% during their run, give encouragement. or call him a good boy or something");
-
-            if (cue != null)
-            {
-                await TextToSpeech.Default.SpeakAsync(cue);
-            }
-            else
-            {
-                // fallback canned phrase
-                await TextToSpeech.Default.SpeakAsync("Keep going, you've got this!");
-            }
+            System.Diagnostics.Debug.WriteLine($"Home dashboard failed to load: {ex}");
         }
+    }
 
+    private static async Task<Dictionary<DateTime, int>> GetEatenByDayAsync(DateTime from, DateTime to)
+    {
+        var result = new Dictionary<DateTime, int>();
+        var mealStore = MauiProgram.Services.GetService(typeof(RunWise.Services.MealStore)) as RunWise.Services.MealStore;
+        if (mealStore == null) return result;
 
+        // Meals are loaded one day per request, so fetch a few days at a time
+        using var gate = new SemaphoreSlim(6);
+        var days = Enumerable.Range(0, (to - from).Days + 1).Select(i => from.AddDays(i)).ToList();
+        var totals = await Task.WhenAll(days.Select(async day =>
+        {
+            await gate.WaitAsync();
+            try { return await mealStore.GetTotalCaloriesForDateAsync(day); }
+            catch { return 0; }
+            finally { gate.Release(); }
+        }));
+        for (int i = 0; i < days.Count; i++) result[days[i]] = totals[i];
+        return result;
+    }
 
+    // "1h 42m" or "35m"
+    private static string FormatTime(TimeSpan t) =>
+        t.TotalHours >= 1 ? $"{(int)t.TotalHours}h {t.Minutes}m" : $"{t.Minutes}m";
 
+    private static async Task<string?> GetUserNameAsync()
+    {
+        if (_userName != null) return _userName;
+        try
+        {
+            var auth = MauiProgram.Services.GetService(typeof(RunWise.Services.SupabaseAuthService)) as RunWise.Services.SupabaseAuthService;
+            if (auth == null || string.IsNullOrEmpty(auth.UserId)) return null;
+            var (ok, _, profile) = await auth.GetProfileAsync();
+            if (ok && profile != null) _userName = DisplayName(profile.Username);
+        }
+        catch { }
+        return _userName;
+    }
+
+    // Call after the profile name changes (or the user signs out) so the greeting picks up the new name
+    public static void ForgetUserName() => _userName = null;
+
+    // "lemming" -> "Lemming", "mary jane" -> "Mary Jane"; leaves the rest of each word as typed
+    private static string DisplayName(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return "";
+        var words = raw.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return string.Join(" ", words.Select(w => char.ToUpper(w[0], CultureInfo.CurrentCulture) + w[1..]));
     }
 }

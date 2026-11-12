@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RunWise.ViewModels"
+             xmlns:controls="clr-namespace:RunWise.Controls"
+             xmlns:risk="clr-namespace:RunWise.Services.InjuryRisk"
+             x:Class="RunWise.Pages.InjuryRiskPage"
+             x:DataType="vm:InjuryRiskViewModel"
+             ControlTemplate="{StaticResource BottomNavPageTemplate}"
+             Shell.NavBarIsVisible="False"
+             Title="Injury risk"
+             BackgroundColor="#F8F9FC">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Color x:Key="Primary">#4A6CF7</Color>
+            <Color x:Key="TextDark">#1B2237</Color>
+            <Color x:Key="TextBody">#2B3040</Color>
+            <Color x:Key="TextMuted">#5B6275</Color>
+            <Color x:Key="CardStroke">#E6EAF3</Color>
+
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="Stroke" Value="{StaticResource CardStroke}" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 18" />
+                <Setter Property="Padding" Value="16" />
+                <Setter Property="Shadow">
+                    <Setter.Value>
+                        <Shadow Brush="Black" Opacity="0.04" Radius="10" Offset="0,3" />
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="SectionTitle" TargetType="Label">
+                <Setter Property="FontSize" Value="17" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="{StaticResource TextDark}" />
+                <Setter Property="SemanticProperties.HeadingLevel" Value="Level2" />
+            </Style>
+
+            <Style x:Key="Body" TargetType="Label">
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="TextColor" Value="{StaticResource TextBody}" />
+                <Setter Property="LineBreakMode" Value="WordWrap" />
+            </Style>
+
+            <Style x:Key="Muted" TargetType="Label">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
+                <Setter Property="LineBreakMode" Value="WordWrap" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,8,16,28" Spacing="14">
+
+            <!-- ============ HEADER ============ -->
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Injury risk" FontSize="24" FontAttributes="Bold" TextColor="{StaticResource TextDark}"
+                       SemanticProperties.HeadingLevel="Level1" />
+                <Label Text="{Binding UpdatedText}" Style="{StaticResource Muted}" />
+            </VerticalStackLayout>
+
+            <!-- ============ SUMMARY ============ -->
+            <controls:RiskCard BindingContext="{Binding Card}" />
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding ShowNotEnoughData}" BackgroundColor="#F1F3F8" Stroke="#F1F3F8">
+                <Label Style="{StaticResource Body}"
+                       Text="RunWise needs at least 3 runs over 2 weeks to compare your training with your usual." />
+            </Border>
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding ShowHeartRateHint}" BackgroundColor="#EEF1FE" Stroke="#EEF1FE">
+                <Label Style="{StaticResource Body}"
+                       Text="No heart rate data yet. Connect a heart rate wearable through Health Connect to make this assessment more precise." />
+            </Border>
+
+            <!-- ============ TODAY'S SUGGESTED RUN ============ -->
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Border WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 14"
+                            BackgroundColor="{Binding SuggestionSoft}" VerticalOptions="Start">
+                        <!-- Runner icon -->
+                        <Path Data="M14 4.5 A1.6 1.6 0 1 0 14.01 4.5 Z M9 21 L11 15 L14 17 V21 M11 15 L12 9.5 L9 11 L7 14 M12 9.5 L15.5 12 L18 12"
+                              WidthRequest="24" HeightRequest="24" Aspect="None"
+                              HorizontalOptions="Center" VerticalOptions="Center"
+                              Stroke="{Binding SuggestionAccent}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeLineJoin="Round" />
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" Spacing="2">
+                        <Label Text="TODAY'S SUGGESTION" FontSize="11" FontAttributes="Bold" CharacterSpacing="1"
+                               TextColor="{StaticResource TextMuted}" />
+                        <Label Text="{Binding SuggestionTitle}" Style="{StaticResource SectionTitle}" />
+                        <Label Text="{Binding SuggestionDetail}" Style="{StaticResource Body}" />
+                        <Label Text="AI coach is choosing today's session…"
+                               IsVisible="{Binding SuggestionLoading}" Style="{StaticResource Muted}" FontSize="11" Margin="0,4,0,0" />
+                        <Label Text="Chosen by AI from the sessions that are safe for you today. The distance comes from your training data."
+                               IsVisible="{Binding SuggestionByAi}" Style="{StaticResource Muted}" FontSize="11" Margin="0,4,0,0" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- ============ AI SUMMARY ============ -->
+            <Border Style="{StaticResource Card}" IsVisible="{Binding ShowAiSummary}" BackgroundColor="#F5F7FF" Stroke="#E0E6FD">
+                <VerticalStackLayout Spacing="8">
+                    <HorizontalStackLayout Spacing="8">
+                        <!-- Sparkle icon -->
+                        <Path Data="M12 3 L13.8 9.2 L20 11 L13.8 12.8 L12 19 L10.2 12.8 L4 11 L10.2 9.2 Z"
+                              WidthRequest="20" HeightRequest="20" Aspect="Uniform" VerticalOptions="Center"
+                              Fill="{StaticResource Primary}" />
+                        <Label Text="Coach's take" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                    <ActivityIndicator IsRunning="{Binding AiSummaryLoading}" IsVisible="{Binding AiSummaryLoading}"
+                                       Color="{StaticResource Primary}" HeightRequest="24" HorizontalOptions="Start" />
+                    <Label Text="{Binding AiSummary}" Style="{StaticResource Body}" FontSize="14" />
+                    <Label Text="AI-generated from your risk level and patterns. It can be wrong; the breakdown below shows exactly how the score was worked out."
+                           Style="{StaticResource Muted}" FontSize="11" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ============ TREND ============ -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Last 4 weeks" Style="{StaticResource SectionTitle}" />
+                    <GraphicsView x:Name="TrendChartView" HeightRequest="170"
+                                  SemanticProperties.Description="{Binding TrendDescription}" />
+                    <Label Style="{StaticResource Muted}"
+                           Text="Daily score. Green is low, amber moderate, red high." />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ============ WHAT YOU CAN DO ============ -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="What you can do" Style="{StaticResource SectionTitle}" />
+                    <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Actions}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="risk:RecommendedAction">
+                                <Border BackgroundColor="#F8F9FC" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12,10">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="{Binding Title}" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource TextDark}" />
+                                        <Label Text="{Binding Detail}" Style="{StaticResource Body}" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ============ FACTOR BREAKDOWN ============ -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="14">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="What the score is based on" Style="{StaticResource SectionTitle}" />
+                        <Label Style="{StaticResource Muted}" Text="Tap a pattern for details." />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="0" BindableLayout.ItemsSource="{Binding Factors}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RiskFactorItem">
+                                <VerticalStackLayout Spacing="8" Padding="0,10"
+                                                     SemanticProperties.Description="{Binding AccessibilityText}"
+                                                     SemanticProperties.Hint="Double tap to show or hide details">
+                                    <VerticalStackLayout.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding ToggleCommand}" />
+                                    </VerticalStackLayout.GestureRecognizers>
+
+                                    <!-- Collapsed: name, one-line summary, status -->
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                        <VerticalStackLayout Spacing="1" VerticalOptions="Center">
+                                            <Label Text="{Binding Name}" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource TextDark}" />
+                                            <Label Text="{Binding Summary}" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                                        </VerticalStackLayout>
+                                        <Border Grid.Column="1" BackgroundColor="{Binding StatusBackground}" StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 10" Padding="10,3" VerticalOptions="Center">
+                                            <Label Text="{Binding StatusText}" FontSize="12" FontAttributes="Bold" TextColor="{Binding StatusColor}" />
+                                        </Border>
+                                        <Label Grid.Column="2" Text="{Binding Chevron}" FontSize="16" TextColor="{StaticResource TextMuted}"
+                                               VerticalOptions="Center" />
+                                    </Grid>
+
+                                    <!-- Expanded: points and the full explanation -->
+                                    <VerticalStackLayout Spacing="6" IsVisible="{Binding IsExpanded}">
+                                        <ProgressBar Progress="{Binding Progress}" ProgressColor="{Binding StatusColor}" />
+                                        <Label Text="{Binding PointsText}" Style="{StaticResource Muted}" />
+                                        <Label Text="{Binding Explanation}" Style="{StaticResource Body}" />
+                                    </VerticalStackLayout>
+
+                                    <BoxView HeightRequest="1" Color="{StaticResource CardStroke}" Margin="0,2,0,0" />
+                                </VerticalStackLayout>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ============ SETTINGS & PRIVACY ============ -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Alerts &amp; privacy" Style="{StaticResource SectionTitle}" />
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                            <Label Text="High risk notifications" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource TextDark}" />
+                            <Label Text="At most one every 3 days, when your risk becomes high." Style="{StaticResource Muted}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding NotificationsEnabled}" OnColor="{StaticResource Primary}"
+                                VerticalOptions="Center" SemanticProperties.Description="High risk notifications" />
+                    </Grid>
+                    <Label IsVisible="{Binding NotificationsBlocked}" Style="{StaticResource Muted}" TextColor="#8A5300"
+                           Text="Notifications are turned off for RunWise in Android settings." />
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                            <Label Text="Share my risk level with the AI coach" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource TextDark}" />
+                            <Label Text="Used for the voice coach during runs, the &quot;Coach's take&quot; summary and choosing today's suggestion. Only the level, score, pattern names (e.g. &quot;few rest days&quot;), the session types that are safe today and a few yes/no facts (e.g. &quot;rested yesterday&quot;) are sent. No runs, dates, location or account details."
+                                   Style="{StaticResource Muted}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding ShareWithCoach}" OnColor="{StaticResource Primary}"
+                                VerticalOptions="Center" SemanticProperties.Description="Share my risk level with the AI coach" />
+                    </Grid>
+
+                    <Label Style="{StaticResource Muted}"
+                           Text="Your risk is calculated on this phone from the date, distance, pace and heart rate of your runs. The results are stored encrypted on this device, kept for 90 days and deleted when you log out." />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{Binding Disclaimer}" Style="{StaticResource Muted}" HorizontalTextAlignment="Center" Margin="8,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

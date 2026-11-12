@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using RunWise.Models;
 using RunWise.Services;
+using RunWise.Services.InjuryRisk;
 
 namespace RunWise.ViewModels;
 
@@ -70,6 +71,77 @@ public partial class StretchRoutineViewModel : ObservableObject
 
     public string SelectedLevelKey => LevelKeys[SelectedLevel];
 
+    // ---------- Injury risk ----------
+
+    // Shown above the routine when the injury risk changed it
+    [ObservableProperty] private bool _hasRiskNote;
+    [ObservableProperty] private string _riskNoteTitle = string.Empty;
+    [ObservableProperty] private string _riskNoteText = string.Empty;
+    [ObservableProperty] private Color _riskNoteColor = Color.FromArgb("#8A5300");
+    [ObservableProperty] private Color _riskNoteSoft = Color.FromArgb("#FFF3D6");
+
+    private RiskAssessment? _risk;
+
+    private bool RiskIsHigh => _risk is { HasEnoughData: true, Level: RiskLevel.High };
+    private bool RiskIsModerate => _risk is { HasEnoughData: true, Level: RiskLevel.Moderate };
+
+    // Explosive or bouncing moves that add load: swapped for a gentle move while the risk is raised
+    private static readonly Dictionary<string, Exercise> GentleSwaps = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Jump Squats"] = new() { Title = "Bodyweight Squat", Focus = "Quads, glutes and hips", Description = "10 reps", Tips = "Slow and controlled, no jumping. Feet shoulder-width, hips back, chest up." },
+        ["Bodyweight Swing Lunge"] = new() { Title = "Forward Lunges", Focus = "Quads and hip flexors, alternating", Description = "8 reps", Tips = "Step forward slowly and lower until both knees are about 90 degrees." },
+        ["Deadlift Bounces Stretch"] = new() { Title = "Half Kneeling Hip Hinge", Focus = "Hamstrings and glutes", Description = "8 reps", Tips = "Smooth hinge from half-kneeling, no bouncing." },
+    };
+
+    private static Exercise Targeted(string title, string focus, string amount, string tips) =>
+        new() { Title = title, Focus = $"{focus} · for your injury risk", Description = amount, Tips = tips };
+
+    // Extra moves aimed at whatever the risk check flagged
+    private List<Exercise> TargetedMoves()
+    {
+        var moves = new List<Exercise>();
+        if (_risk is not { HasEnoughData: true }) return moves;
+        var flagged = _risk.FlaggedFactors.Select(f => f.Id).ToHashSet();
+
+        // More distance than usual loads the calves, Achilles and shins first
+        if (flagged.Contains(RiskFactorId.WeeklySpike) || flagged.Contains(RiskFactorId.AcuteChronicRatio) || flagged.Contains(RiskFactorId.LongRunSpike))
+            moves.Add(IsPostRun
+                ? Targeted("Bent-Knee Calf Stretch", "Lower calf and Achilles", "30s each leg", "Like the wall calf stretch but bend the back knee slightly. Keep the heel down.")
+                : Targeted("Ankle Circles", "Ankles and Achilles", "10 each leg", "Slow, full circles in both directions to warm up the ankle and Achilles."));
+
+        // A sudden jump in pace works the hips and glutes harder
+        if (flagged.Contains(RiskFactorId.IntensityJump))
+            moves.Add(IsPostRun
+                ? Targeted("Kneeling Hip Flexor Stretch", "Hip flexors and quads", "30s each leg", "Kneel in a lunge, tuck your pelvis and shift hips gently forward.")
+                : Targeted("Glute Bridges", "Glutes and hips", "10 reps", "Lie on your back, knees bent, lift your hips and squeeze your glutes at the top."));
+
+        // Too few rest days or a raised heart rate: help the body recover after the run
+        if (IsPostRun && (flagged.Contains(RiskFactorId.InsufficientRecovery) || flagged.Contains(RiskFactorId.CardiacStrain) || RiskIsHigh))
+            moves.Add(Targeted("Legs Up the Wall", "Recovery and relaxation", "60s", "Lie on your back with your legs resting up a wall. Breathe slowly and relax."));
+
+        return moves;
+    }
+
+    private void UpdateRiskNote()
+    {
+        if (!RiskIsHigh && !RiskIsModerate)
+        {
+            HasRiskNote = false;
+            return;
+        }
+
+        var (accent, soft) = RiskPresentation.Colors(_risk!.Level);
+        RiskNoteColor = Color.FromArgb(accent);
+        RiskNoteSoft = Color.FromArgb(soft);
+        RiskNoteTitle = RiskIsHigh ? "Your injury risk is high" : "Your injury risk is moderate";
+        RiskNoteText = IsPostRun
+            ? "We added moves for the areas your training is loading most. Take your time with each hold."
+            : RiskIsHigh
+                ? "Gentle warm-up only today: no jumping or bouncing moves. Keep your run easy, or rest."
+                : "Explosive moves are swapped for controlled ones, and we added moves for the areas under the most load.";
+        HasRiskNote = true;
+    }
+
     public StretchRoutineViewModel(StretchKind kind = StretchKind.PreRun)
     {
         Kind = kind;
@@ -89,15 +161,24 @@ public partial class StretchRoutineViewModel : ObservableObject
 
     public async Task LoadRecommendationAsync()
     {
+        try { _risk = await InjuryRiskService.Instance.GetCurrentAsync(); } catch { _risk = null; }
+        UpdateRiskNote();
+
         var (level, text) = await ComputeRecommendationAsync();
+
+        // The warm-up level never goes above what the injury risk allows
+        if (!IsPostRun && RiskIsHigh && level != "Easy")
+            (level, text) = ("Easy", "Your injury risk is high, so Easy is the safest warm-up today.");
+        else if (!IsPostRun && RiskIsModerate && level == "Hard")
+            (level, text) = ("Intermediate", "Your injury risk is moderate, so Intermediate is a safer warm-up today.");
+
         RecommendedLevel = level;
         RecommendationText = text;
 
         if (!_userPickedLevel && SelectedLevel != level)
-        {
             SelectedLevel = level;
-            await LoadRoutineAsync();
-        }
+        // Rebuild even when the level didn't change: the risk may swap or add moves
+        await LoadRoutineAsync();
     }
 
     private async Task<(string Level, string Text)> ComputeRecommendationAsync()
@@ -147,7 +228,23 @@ public partial class StretchRoutineViewModel : ObservableObject
 
     private async Task LoadRoutineAsync()
     {
-        Routine = await _exercises.CreateRoutineAsync(IsPostRun ? "post" : "pre", SelectedLevelKey);
+        var routine = await _exercises.CreateRoutineAsync(IsPostRun ? "post" : "pre", SelectedLevelKey);
+
+        // Raised injury risk: no explosive moves, plus moves for the flagged areas
+        if (RiskIsHigh || RiskIsModerate)
+        {
+            routine = routine
+                .Select(e => GentleSwaps.TryGetValue(e.Title.Trim(), out var gentle)
+                    ? new Exercise { Title = gentle.Title, Focus = gentle.Focus, Description = gentle.Description, Tips = gentle.Tips, Difficulty = e.Difficulty }
+                    : e)
+                .ToList();
+        }
+        foreach (var extra in TargetedMoves())
+            if (routine.All(e => !string.Equals(e.Title, extra.Title, StringComparison.OrdinalIgnoreCase)))
+                routine.Add(extra);
+
+        // The same move can end up twice after a swap (e.g. two squats): keep the first
+        Routine = routine.GroupBy(e => e.Title.Trim(), StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
 
         Moves.Clear();
         for (var i = 0; i < Routine.Count; i++)

@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Profile card: one switch per notification type, plus a warning when the phone blocks them -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="RunWise.Controls.NotificationSettingsView">
+
+    <ContentView.Resources>
+        <ResourceDictionary>
+            <Color x:Key="NPrimary">#4A6CF7</Color>
+            <Color x:Key="NPrimarySoft">#E8EDFF</Color>
+            <Color x:Key="NTextDark">#1B2237</Color>
+            <Color x:Key="NTextMuted">#9AA3B5</Color>
+            <Color x:Key="NDivider">#F0F2F7</Color>
+
+            <Style x:Key="RowTitle" TargetType="Label">
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="{StaticResource NTextDark}" />
+            </Style>
+            <Style x:Key="RowText" TargetType="Label">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="TextColor" Value="{StaticResource NTextMuted}" />
+            </Style>
+            <Style x:Key="RowGrid" TargetType="Grid">
+                <Setter Property="ColumnDefinitions" Value="*,Auto" />
+                <Setter Property="ColumnSpacing" Value="12" />
+                <Setter Property="Padding" Value="20,12" />
+            </Style>
+            <Style x:Key="RowDivider" TargetType="BoxView">
+                <Setter Property="HeightRequest" Value="1" />
+                <Setter Property="Color" Value="{StaticResource NDivider}" />
+                <Setter Property="Margin" Value="20,0" />
+            </Style>
+        </ResourceDictionary>
+    </ContentView.Resources>
+
+    <Border BackgroundColor="White" Stroke="Transparent" StrokeShape="RoundRectangle 20" Padding="0">
+        <Border.Shadow>
+            <Shadow Brush="Black" Opacity="0.06" Radius="12" Offset="0,4" />
+        </Border.Shadow>
+        <VerticalStackLayout>
+
+            <Grid ColumnDefinitions="*,Auto" Padding="20,14">
+                <Label Text="Notifications" FontSize="17" FontAttributes="Bold"
+                       TextColor="{StaticResource NTextDark}" VerticalOptions="Center" />
+                <Border Grid.Column="1" BackgroundColor="{StaticResource NPrimarySoft}" Stroke="Transparent"
+                        StrokeShape="RoundRectangle 18" HeightRequest="36" Padding="14,0" VerticalOptions="Center">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnTestTapped" />
+                    </Border.GestureRecognizers>
+                    <Label Text="Send test" TextColor="{StaticResource NPrimary}" FontSize="14"
+                           FontAttributes="Bold" VerticalOptions="Center" />
+                </Border>
+            </Grid>
+            <BoxView HeightRequest="1" Color="{StaticResource NDivider}" />
+
+            <!-- Shown when Android has notifications turned off for the app -->
+            <Border x:Name="BlockedBanner" IsVisible="False" Margin="16,12,16,4" Padding="14,10"
+                    BackgroundColor="#FFF4E5" Stroke="Transparent" StrokeShape="RoundRectangle 12">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnOpenSettingsTapped" />
+                </Border.GestureRecognizers>
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Notifications are off for RunWise" FontSize="13" FontAttributes="Bold" TextColor="#B45309" />
+                    <Label Text="Tap to allow them in your phone's settings." FontSize="12" TextColor="#B45309" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Grid Style="{StaticResource RowGrid}">
+                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                    <Label Text="Run reminders" Style="{StaticResource RowTitle}" />
+                    <Label Text="After 2, 4 or 7 days without a run. Skipped when your injury risk is high."
+                           Style="{StaticResource RowText}" />
+                </VerticalStackLayout>
+                <Switch x:Name="RunReminderSwitch" Grid.Column="1" OnColor="{StaticResource NPrimary}"
+                        VerticalOptions="Center" Toggled="OnSwitchToggled" />
+            </Grid>
+            <BoxView Style="{StaticResource RowDivider}" />
+
+            <Grid Style="{StaticResource RowGrid}">
+                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                    <Label Text="Meal log reminder" Style="{StaticResource RowTitle}" />
+                    <Label Text="If you haven't logged any meals that day."
+                           Style="{StaticResource RowText}" />
+                </VerticalStackLayout>
+                <Switch x:Name="MealReminderSwitch" Grid.Column="1" OnColor="{StaticResource NPrimary}"
+                        VerticalOptions="Center" Toggled="OnSwitchToggled" />
+            </Grid>
+            <BoxView Style="{StaticResource RowDivider}" />
+
+            <Grid Style="{StaticResource RowGrid}">
+                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                    <Label Text="Weekly summary" Style="{StaticResource RowTitle}" />
+                    <Label Text="Monday morning: last week's runs, distance and time vs. the week before."
+                           Style="{StaticResource RowText}" />
+                </VerticalStackLayout>
+                <Switch x:Name="WeeklySummarySwitch" Grid.Column="1" OnColor="{StaticResource NPrimary}"
+                        VerticalOptions="Center" Toggled="OnSwitchToggled" />
+            </Grid>
+            <BoxView Style="{StaticResource RowDivider}" />
+
+            <Grid Style="{StaticResource RowGrid}">
+                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                    <Label Text="Personal bests" Style="{StaticResource RowTitle}" />
+                    <Label Text="After a run that's your longest ever or your fastest pace on 3 km or more."
+                           Style="{StaticResource RowText}" />
+                </VerticalStackLayout>
+                <Switch x:Name="PersonalBestSwitch" Grid.Column="1" OnColor="{StaticResource NPrimary}"
+                        VerticalOptions="Center" Toggled="OnSwitchToggled" />
+            </Grid>
+            <BoxView Style="{StaticResource RowDivider}" />
+
+            <Grid Style="{StaticResource RowGrid}">
+                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                    <Label Text="Achievements" Style="{StaticResource RowTitle}" />
+                    <Label Text="When a run unlocks a new mileage badge."
+                           Style="{StaticResource RowText}" />
+                </VerticalStackLayout>
+                <Switch x:Name="AchievementSwitch" Grid.Column="1" OnColor="{StaticResource NPrimary}"
+                        VerticalOptions="Center" Toggled="OnSwitchToggled" />
+            </Grid>
+            <BoxView Style="{StaticResource RowDivider}" />
+
+            <Grid Style="{StaticResource RowGrid}" Padding="20,12,20,16">
+                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                    <Label Text="Injury risk alerts" Style="{StaticResource RowTitle}" />
+                    <Label Text="When your training pattern shows a high injury risk (at most every 3 days)."
+                           Style="{StaticResource RowText}" />
+                </VerticalStackLayout>
+                <Switch x:Name="InjuryRiskSwitch" Grid.Column="1" OnColor="{StaticResource NPrimary}"
+                        VerticalOptions="Center" Toggled="OnSwitchToggled" />
+            </Grid>
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

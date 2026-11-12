@@ -103,7 +103,13 @@ public class RunTrackerService
                             StartTime = r.CreatedAt,
                             EndTime = r.CreatedAt.AddSeconds(r.DurationSeconds),
                             Duration = TimeSpan.FromSeconds(r.DurationSeconds),
-                            DistanceMeters = r.DistanceKm * 1000
+                            DistanceMeters = r.DistanceKm * 1000,
+                            AvgHeartRate = r.AvgHeartRate,
+                            MaxHeartRate = r.MaxHeartRate,
+                            MinHeartRate = r.MinHeartRate,
+                            ElevationGainMeters = r.ElevationGain,
+                            ElevationLossMeters = r.ElevationLoss,
+                            MaxSpeedKmh = r.MaxSpeed
                         };
                         // map steps and calories when present
                         try { session.Steps = r.Steps; session.Calories = Convert.ToInt32(r.Calories); } catch { }
@@ -112,7 +118,10 @@ public class RunTrackerService
                         // map route points if present
                         if (r.RoutePoints != null)
                         {
-                            session.RoutePoints = r.RoutePoints.Select(p => new RunSession.RoutePoint { Latitude = p.Latitude, Longitude = p.Longitude }).ToList();
+                            session.RoutePoints = r.RoutePoints.Select(p => new RunSession.RoutePoint { Latitude = p.Latitude, Longitude = p.Longitude, Altitude = p.Altitude, Speed = p.Speed }).ToList();
+                            // columns empty but the route has altitudes: work it out from the points
+                            if (session.ElevationGainMeters == null) session.CalculateElevation();
+                            if (session.MaxSpeedKmh == null) session.CalculateMaxSpeed();
                         }
                         return session;
                     }).OrderByDescending(r => r.StartTime).ToList();
@@ -178,6 +187,38 @@ public class RunTrackerService
         {
             Console.WriteLine($"Error getting run: {ex.Message}");
             return null;
+        }
+    }
+
+    // Saves just the run's heart rate stats, without the error popups of a full update.
+    // Returns false when the save failed.
+    public async Task<bool> SaveHeartRateAsync(RunSession run)
+    {
+        try
+        {
+            if (_db != null && _auth != null && !string.IsNullOrEmpty(_auth.UserId))
+            {
+                var (ok, err) = await _db.UpdateRunHeartRateAsync(run);
+                if (!ok) Console.WriteLine($"Supabase heart rate update failed: {err}");
+                return ok;
+            }
+
+            // Signed out: runs live only in the local history file
+            if (!File.Exists(_dataPath)) return false;
+            var json = await File.ReadAllTextAsync(_dataPath);
+            var runs = JsonSerializer.Deserialize<List<RunSession>>(json) ?? new List<RunSession>();
+            var stored = runs.FirstOrDefault(r => r.Id == run.Id);
+            if (stored == null) return false;
+            stored.AvgHeartRate = run.AvgHeartRate;
+            stored.MaxHeartRate = run.MaxHeartRate;
+            stored.MinHeartRate = run.MinHeartRate;
+            await File.WriteAllTextAsync(_dataPath, JsonSerializer.Serialize(runs, new JsonSerializerOptions { WriteIndented = true }));
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error saving run heart rate: {ex.Message}");
+            return false;
         }
     }
 

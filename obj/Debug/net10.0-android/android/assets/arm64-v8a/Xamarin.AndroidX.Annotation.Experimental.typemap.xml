@@ -1,4 +1,4 @@
-<api type="debug" assembly-name="Xamarin.AndroidX.Annotation.Experimental" mvid="7c6de80283144c59a734d0c7aba36d65">
+<api type="debug" assembly-name="Xamarin.AndroidX.Annotation.Experimental" mvid="08c68e6c2e0849e091921dd9701b95b0">
   <java-to-managed>
     <entry java-name="androidx/annotation/OptIn" managed-name="AndroidX.Annotations.IOptIn, Xamarin.AndroidX.Annotation.Experimental" skip-in-java-to-managed="True" managed-type-token-id="33554438" />
     <entry java-name="androidx/annotation/OptIn" managed-name="AndroidX.Annotations.IOptInInvoker, Xamarin.AndroidX.Annotation.Experimental" managed-type-token-id="33554439" />

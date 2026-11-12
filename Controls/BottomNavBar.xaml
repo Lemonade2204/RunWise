@@ -11,7 +11,7 @@
       HeightRequest="88"
       VerticalOptions="End"
       RowDefinitions="24,64"
-      ColumnDefinitions="*,*,*,76,*,*"
+      ColumnDefinitions="*,*,76,*,*"
       RowSpacing="0"
       ColumnSpacing="0"
       InputTransparent="True"
@@ -44,7 +44,7 @@
 
     <!-- White bar background -->
     <Border Grid.Row="1"
-            Grid.ColumnSpan="6"
+            Grid.ColumnSpan="5"
             BackgroundColor="White"
             StrokeThickness="0"
             Padding="0">
@@ -56,17 +56,8 @@
         </Border.Shadow>
     </Border>
 
-    <!-- Menu: opens the side drawer -->
-    <VerticalStackLayout Grid.Column="0" Style="{StaticResource NavItem}">
-        <VerticalStackLayout.GestureRecognizers>
-            <TapGestureRecognizer Tapped="OnMenuTapped" />
-        </VerticalStackLayout.GestureRecognizers>
-        <Path Style="{StaticResource NavIcon}" Data="M4 6 H20 M4 12 H20 M4 18 H20" />
-        <Label Style="{StaticResource NavLabel}" Text="Menu" />
-    </VerticalStackLayout>
-
     <!-- Home -->
-    <VerticalStackLayout Grid.Column="1" Style="{StaticResource NavItem}">
+    <VerticalStackLayout Grid.Column="0" Style="{StaticResource NavItem}">
         <VerticalStackLayout.GestureRecognizers>
             <TapGestureRecognizer Tapped="OnTabTapped" CommandParameter="home" />
         </VerticalStackLayout.GestureRecognizers>
@@ -77,7 +68,7 @@
     </VerticalStackLayout>
 
     <!-- Map -->
-    <VerticalStackLayout Grid.Column="2" Style="{StaticResource NavItem}">
+    <VerticalStackLayout Grid.Column="1" Style="{StaticResource NavItem}">
         <VerticalStackLayout.GestureRecognizers>
             <TapGestureRecognizer Tapped="OnTabTapped" CommandParameter="maps" />
         </VerticalStackLayout.GestureRecognizers>
@@ -88,7 +79,7 @@
     </VerticalStackLayout>
 
     <!-- Run (raised center button) -->
-    <Border Grid.Column="3"
+    <Border Grid.Column="2"
             Grid.RowSpan="2"
             WidthRequest="60"
             HeightRequest="60"
@@ -119,7 +110,7 @@
     </Border>
 
     <!-- History -->
-    <VerticalStackLayout Grid.Column="4" Style="{StaticResource NavItem}">
+    <VerticalStackLayout Grid.Column="3" Style="{StaticResource NavItem}">
         <VerticalStackLayout.GestureRecognizers>
             <TapGestureRecognizer Tapped="OnTabTapped" CommandParameter="history" />
         </VerticalStackLayout.GestureRecognizers>
@@ -130,7 +121,7 @@
     </VerticalStackLayout>
 
     <!-- Profile -->
-    <VerticalStackLayout Grid.Column="5" Style="{StaticResource NavItem}">
+    <VerticalStackLayout Grid.Column="4" Style="{StaticResource NavItem}">
         <VerticalStackLayout.GestureRecognizers>
             <TapGestureRecognizer Tapped="OnTabTapped" CommandParameter="profile" />
         </VerticalStackLayout.GestureRecognizers>

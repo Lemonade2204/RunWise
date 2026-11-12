@@ -1,4 +1,4 @@
-<api type="debug" assembly-name="Xamarin.AndroidX.ProfileInstaller.ProfileInstaller" mvid="d6241a147d6e47ad9b5c881655ac837f">
+<api type="debug" assembly-name="Xamarin.AndroidX.ProfileInstaller.ProfileInstaller" mvid="735f0e390d204fd2b710810ca0daa42e">
   <java-to-managed>
     <entry java-name="androidx/profileinstaller/DeviceProfileWriter" managed-name="AndroidX.ProfileInstallers.DeviceProfileWriter, Xamarin.AndroidX.ProfileInstaller.ProfileInstaller" managed-type-token-id="33554442" />
     <entry java-name="androidx/profileinstaller/ProfileInstaller" managed-name="AndroidX.ProfileInstallers.ProfileInstaller, Xamarin.AndroidX.ProfileInstaller.ProfileInstaller" managed-type-token-id="33554443" />

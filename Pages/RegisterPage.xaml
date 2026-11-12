@@ -65,6 +65,9 @@
                     Margin="0,-32,0,0" Padding="20,28,20,32">
                 <VerticalStackLayout Spacing="6">
 
+                  <!-- ============ STEP 1: account details ============ -->
+                  <VerticalStackLayout x:Name="DetailsStep" Spacing="6">
+
                     <Label Text="Create account" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource TextDark}" />
                     <Label Text="It takes less than a minute." FontSize="13" TextColor="{StaticResource TextMuted}" Margin="0,0,0,6" />
 
@@ -122,10 +125,50 @@
                             <Shadow Brush="#4A6CF7" Opacity="0.35" Radius="14" Offset="0,6" />
                         </Button.Shadow>
                     </Button>
+                  </VerticalStackLayout>
+
+                  <!-- ============ STEP 2: confirm email with the code ============ -->
+                  <VerticalStackLayout x:Name="CodeStep" Spacing="6" IsVisible="False">
+                    <Label Text="Confirm your email" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource TextDark}" />
+                    <Label x:Name="CodeSentLabel" FontSize="13" TextColor="{StaticResource TextMuted}" Margin="0,0,0,6" />
+
+                    <Label Text="Confirmation code" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource Field}">
+                        <controls:BorderlessEntry x:Name="CodeEntry" Style="{StaticResource FieldEntry}"
+                                                  Keyboard="Numeric" MaxLength="10" Placeholder="123456"
+                                                  FontSize="22" FontAttributes="Bold" CharacterSpacing="6"
+                                                  HorizontalTextAlignment="Center" />
+                    </Border>
+
+                    <Label x:Name="CodeErrorLabel" TextColor="#E5484D" FontSize="13" IsVisible="False" />
+
+                    <Button x:Name="VerifyButton" Text="Verify and continue" Clicked="OnVerifyClicked"
+                            BackgroundColor="{StaticResource Primary}" TextColor="White" FontAttributes="Bold" FontSize="16"
+                            CornerRadius="16" HeightRequest="54" Margin="0,10,0,0">
+                        <Button.Shadow>
+                            <Shadow Brush="#4A6CF7" Opacity="0.35" Radius="14" Offset="0,6" />
+                        </Button.Shadow>
+                    </Button>
+
+                    <HorizontalStackLayout HorizontalOptions="Center" Spacing="4" Margin="0,12,0,0">
+                        <Label Text="Didn't get it?" FontSize="14" TextColor="{StaticResource TextMuted}" />
+                        <Label x:Name="ResendLabel" Text="Resend code" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource Primary}">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnResendTapped" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </HorizontalStackLayout>
+                    <Label Text="Use a different email" FontSize="14" TextColor="{StaticResource TextMuted}"
+                           HorizontalOptions="Center" Margin="0,6,0,0">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnChangeEmailTapped" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                  </VerticalStackLayout>
 
                     <ActivityIndicator x:Name="BusyIndicator" IsVisible="False" IsRunning="False" Color="{StaticResource Primary}" />
 
-                    <HorizontalStackLayout HorizontalOptions="Center" Spacing="4" Margin="0,14,0,0">
+                    <HorizontalStackLayout x:Name="LoginLinkRow" HorizontalOptions="Center" Spacing="4" Margin="0,14,0,0">
                         <Label Text="Already have an account?" FontSize="14" TextColor="{StaticResource TextMuted}" />
                         <Label Text="Login" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource Primary}">
                             <Label.GestureRecognizers>

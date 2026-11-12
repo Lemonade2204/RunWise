@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RunWise")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0+fe38ec06f4c26c1decdeb4daa572d6d025ede542")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0+68bfab4215964f6485ccfe8dfb9356e8b75163ac")]
 [assembly: System.Reflection.AssemblyProductAttribute("RunWise")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RunWise")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -1,4 +1,4 @@
-<api type="debug" assembly-name="Xamarin.AndroidX.Annotation.Jvm" mvid="b36c4701cfaf4e34817242b64c5b37c1">
+<api type="debug" assembly-name="Xamarin.AndroidX.Annotation.Jvm" mvid="41b6b913991745e0954dce4b1600451b">
   <java-to-managed>
     <entry java-name="androidx/annotation/AnimatorRes" managed-name="AndroidX.Annotations.IAnimatorRes, Xamarin.AndroidX.Annotation.Jvm" skip-in-java-to-managed="True" managed-type-token-id="33554470" />
     <entry java-name="androidx/annotation/AnimatorRes" managed-name="AndroidX.Annotations.IAnimatorResInvoker, Xamarin.AndroidX.Annotation.Jvm" managed-type-token-id="33554471" />

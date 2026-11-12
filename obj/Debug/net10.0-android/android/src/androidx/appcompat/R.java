@@ -584,9 +584,9 @@ public final class R {
 		public static final int btn_radio_off_to_on_mtrl_animation = 0x7f07007e;
 		public static final int btn_radio_on_mtrl = 0x7f07007f;
 		public static final int btn_radio_on_to_off_mtrl_animation = 0x7f070080;
-		public static final int test_level_drawable = 0x7f0700e5;
-		public static final int tooltip_frame_dark = 0x7f0700e6;
-		public static final int tooltip_frame_light = 0x7f0700e7;
+		public static final int test_level_drawable = 0x7f0700e6;
+		public static final int tooltip_frame_dark = 0x7f0700e7;
+		public static final int tooltip_frame_light = 0x7f0700e8;
 	}
 	public static final class id {
 		public static final int action_bar = 0x7f080034;
@@ -666,7 +666,7 @@ public final class R {
 		public static final int unchecked = 0x7f080204;
 		public static final int uniform = 0x7f080205;
 		public static final int up = 0x7f080207;
-		public static final int wrap_content = 0x7f080219;
+		public static final int wrap_content = 0x7f08021a;
 	}
 	public static final class integer {
 		public static final int abc_config_activityDefaultDur = 0x7f090000;

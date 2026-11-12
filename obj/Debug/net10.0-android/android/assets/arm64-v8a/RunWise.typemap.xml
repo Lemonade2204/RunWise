@@ -1,10 +1,22 @@
-<api type="debug" assembly-name="RunWise" mvid="24bed838eca7431f9a7e11b7c0f6022b">
+<api type="debug" assembly-name="RunWise" mvid="7d614645f4904cfa90b7a8a7f42e8bca">
   <java-to-managed>
-    <entry java-name="crc64040fd1429a0a3407/MainActivity" managed-name="RunWise.MainActivity, RunWise" managed-type-token-id="33554472" />
-    <entry java-name="crc64040fd1429a0a3407/MainApplication" managed-name="RunWise.MainApplication, RunWise" managed-type-token-id="33554473" />
+    <entry java-name="crc64040fd1429a0a3407/MainActivity" managed-name="RunWise.MainActivity, RunWise" managed-type-token-id="33554477" />
+    <entry java-name="crc64040fd1429a0a3407/MainActivity_ResultCallback" managed-name="RunWise.MainActivity+ResultCallback, RunWise" managed-type-token-id="33554705" />
+    <entry java-name="crc64040fd1429a0a3407/MainApplication" managed-name="RunWise.MainApplication, RunWise" managed-type-token-id="33554478" />
+    <entry java-name="com/larpstone/runwise/PermissionsRationaleActivity" managed-name="RunWise.PermissionsRationaleActivity, RunWise" managed-type-token-id="33554479" />
+    <entry java-name="crc64cb824410d3b466d6/HeartRateService_TaskContinuation" managed-name="RunWise.Services.HeartRateService+TaskContinuation, RunWise" managed-type-token-id="33554813" />
+    <entry java-name="com/larpstone/runwise/InjuryRiskDailyWorker" managed-name="RunWise.Services.InjuryRiskDailyWorker, RunWise" managed-type-token-id="33554517" />
+    <entry java-name="com/larpstone/runwise/RemindersWorker" managed-name="RunWise.Services.RemindersWorker, RunWise" managed-type-token-id="33554519" />
+    <entry java-name="crc64cb824410d3b466d6/ReportFileService_PdfFilePrintAdapter" managed-name="RunWise.Services.ReportFileService+PdfFilePrintAdapter, RunWise" managed-type-token-id="33554851" />
   </java-to-managed>
   <managed-to-java>
-    <entry java-name="crc64040fd1429a0a3407/MainActivity" managed-name="RunWise.MainActivity, RunWise" managed-type-token-id="33554472" />
-    <entry java-name="crc64040fd1429a0a3407/MainApplication" managed-name="RunWise.MainApplication, RunWise" managed-type-token-id="33554473" />
+    <entry java-name="crc64040fd1429a0a3407/MainActivity" managed-name="RunWise.MainActivity, RunWise" managed-type-token-id="33554477" />
+    <entry java-name="crc64040fd1429a0a3407/MainActivity_ResultCallback" managed-name="RunWise.MainActivity+ResultCallback, RunWise" managed-type-token-id="33554705" />
+    <entry java-name="crc64040fd1429a0a3407/MainApplication" managed-name="RunWise.MainApplication, RunWise" managed-type-token-id="33554478" />
+    <entry java-name="com/larpstone/runwise/PermissionsRationaleActivity" managed-name="RunWise.PermissionsRationaleActivity, RunWise" managed-type-token-id="33554479" />
+    <entry java-name="crc64cb824410d3b466d6/HeartRateService_TaskContinuation" managed-name="RunWise.Services.HeartRateService+TaskContinuation, RunWise" managed-type-token-id="33554813" />
+    <entry java-name="com/larpstone/runwise/InjuryRiskDailyWorker" managed-name="RunWise.Services.InjuryRiskDailyWorker, RunWise" managed-type-token-id="33554517" />
+    <entry java-name="com/larpstone/runwise/RemindersWorker" managed-name="RunWise.Services.RemindersWorker, RunWise" managed-type-token-id="33554519" />
+    <entry java-name="crc64cb824410d3b466d6/ReportFileService_PdfFilePrintAdapter" managed-name="RunWise.Services.ReportFileService+PdfFilePrintAdapter, RunWise" managed-type-token-id="33554851" />
   </managed-to-java>
 </api>

@@ -1,4 +1,4 @@
-<api type="debug" assembly-name="Xamarin.AndroidX.SavedState.SavedState.Android" mvid="340493535f1f4835b9e5b5aee6b862d8">
+<api type="debug" assembly-name="Xamarin.AndroidX.SavedState.SavedState.Android" mvid="0fb590afa18f4a9797f76f14e9cfb42b">
   <java-to-managed>
     <entry java-name="androidx/savedstate/SavedStateRegistryOwner" managed-name="AndroidX.SavedState.ISavedStateRegistryOwner, Xamarin.AndroidX.SavedState.SavedState.Android" skip-in-java-to-managed="True" managed-type-token-id="33554437" />
     <entry java-name="androidx/savedstate/SavedStateRegistryOwner" managed-name="AndroidX.SavedState.ISavedStateRegistryOwnerInvoker, Xamarin.AndroidX.SavedState.SavedState.Android" managed-type-token-id="33554438" />
@@ -24,7 +24,7 @@
     <entry java-name="androidx/savedstate/serialization/SavedStateConfiguration$Builder" managed-name="AndroidX.SavedState.Serialization.SavedStateConfiguration+Builder, Xamarin.AndroidX.SavedState.SavedState.Android" managed-type-token-id="33554480" />
     <entry java-name="androidx/savedstate/serialization/SavedStateConfiguration$Companion" managed-name="AndroidX.SavedState.Serialization.SavedStateConfiguration+Companion, Xamarin.AndroidX.SavedState.SavedState.Android" managed-type-token-id="33554481" />
     <entry java-name="androidx/savedstate/serialization/SavedStateConfigurationKt" managed-name="AndroidX.SavedState.Serialization.SavedStateConfigurationKt, Xamarin.AndroidX.SavedState.SavedState.Android" managed-type-token-id="33554453" />
-    <entry java-name="androidx/savedstate/serialization/SavedStateConfig_androidKt" managed-name="AndroidX.SavedState.Serialization.SavedStateConfig_androidKt, Xamarin.AndroidX.SavedState.SavedState.Android" managed-type-token-id="33554454" />
+    <entry java-name="androidx/savedstate/serialization/SavedStateConfiguration_androidKt" managed-name="AndroidX.SavedState.Serialization.SavedStateConfiguration_androidKt, Xamarin.AndroidX.SavedState.SavedState.Android" managed-type-token-id="33554454" />
     <entry java-name="androidx/savedstate/serialization/SavedStateDecoderKt" managed-name="AndroidX.SavedState.Serialization.SavedStateDecoderKt, Xamarin.AndroidX.SavedState.SavedState.Android" managed-type-token-id="33554455" />
     <entry java-name="androidx/savedstate/serialization/SavedStateDecoder_androidKt" managed-name="AndroidX.SavedState.Serialization.SavedStateDecoder_androidKt, Xamarin.AndroidX.SavedState.SavedState.Android" managed-type-token-id="33554456" />
     <entry java-name="androidx/savedstate/serialization/SavedStateEncoderKt" managed-name="AndroidX.SavedState.Serialization.SavedStateEncoderKt, Xamarin.AndroidX.SavedState.SavedState.Android" managed-type-token-id="33554457" />
@@ -70,7 +70,7 @@
     <entry java-name="androidx/savedstate/serialization/SavedStateConfiguration$Builder" managed-name="AndroidX.SavedState.Serialization.SavedStateConfiguration+Builder, Xamarin.AndroidX.SavedState.SavedState.Android" managed-type-token-id="33554480" />
     <entry java-name="androidx/savedstate/serialization/SavedStateConfiguration$Companion" managed-name="AndroidX.SavedState.Serialization.SavedStateConfiguration+Companion, Xamarin.AndroidX.SavedState.SavedState.Android" managed-type-token-id="33554481" />
     <entry java-name="androidx/savedstate/serialization/SavedStateConfigurationKt" managed-name="AndroidX.SavedState.Serialization.SavedStateConfigurationKt, Xamarin.AndroidX.SavedState.SavedState.Android" managed-type-token-id="33554453" />
-    <entry java-name="androidx/savedstate/serialization/SavedStateConfig_androidKt" managed-name="AndroidX.SavedState.Serialization.SavedStateConfig_androidKt, Xamarin.AndroidX.SavedState.SavedState.Android" managed-type-token-id="33554454" />
+    <entry java-name="androidx/savedstate/serialization/SavedStateConfiguration_androidKt" managed-name="AndroidX.SavedState.Serialization.SavedStateConfiguration_androidKt, Xamarin.AndroidX.SavedState.SavedState.Android" managed-type-token-id="33554454" />
     <entry java-name="androidx/savedstate/serialization/SavedStateDecoderKt" managed-name="AndroidX.SavedState.Serialization.SavedStateDecoderKt, Xamarin.AndroidX.SavedState.SavedState.Android" managed-type-token-id="33554455" />
     <entry java-name="androidx/savedstate/serialization/SavedStateDecoder_androidKt" managed-name="AndroidX.SavedState.Serialization.SavedStateDecoder_androidKt, Xamarin.AndroidX.SavedState.SavedState.Android" managed-type-token-id="33554456" />
     <entry java-name="androidx/savedstate/serialization/SavedStateEncoderKt" managed-name="AndroidX.SavedState.Serialization.SavedStateEncoderKt, Xamarin.AndroidX.SavedState.SavedState.Android" managed-type-token-id="33554457" />

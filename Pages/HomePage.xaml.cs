@@ -18,4 +18,20 @@ public partial class HomePage : ContentPage
         base.OnAppearing();
         await _viewModel.LoadDashboard();
     }
+
+    private void OnPeriodTapped(object? sender, TappedEventArgs e)
+    {
+        if (Enum.TryParse<HomeViewModel.StatsPeriod>(e.Parameter as string, out var period))
+            _viewModel.SelectedPeriod = period;
+    }
+
+    private async void OnStartRunTapped(object? sender, TappedEventArgs e) => await Shell.Current.GoToAsync("//run");
+
+    private async void OnEatenTapped(object? sender, TappedEventArgs e) => await Shell.Current.GoToAsync("//mealplanner");
+
+    private async void OnRecentRunTapped(object? sender, TappedEventArgs e)
+    {
+        if (string.IsNullOrEmpty(_viewModel.RecentRunId)) return;
+        await Shell.Current.GoToAsync($"rundetails?runId={Uri.EscapeDataString(_viewModel.RecentRunId)}");
+    }
 }

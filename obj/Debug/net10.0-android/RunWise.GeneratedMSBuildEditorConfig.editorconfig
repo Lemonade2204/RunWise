@@ -62,11 +62,51 @@ build_metadata.AdditionalFiles.NoWarn =
 build_metadata.AdditionalFiles.EnableDiagnostics = 
 build_metadata.AdditionalFiles.LineInfo = 
 
+[C:/Users/lemue/source/repos/RunWise/RunWise/Controls/NotificationSettingsView.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = RunWise.Controls.NotificationSettingsView.xaml
+build_metadata.AdditionalFiles.TargetPath = Controls\NotificationSettingsView.xaml
+build_metadata.AdditionalFiles.RelativePath = Controls\NotificationSettingsView.xaml
+build_metadata.AdditionalFiles.Inflator = SourceGen
+build_metadata.AdditionalFiles.NoWarn = 
+build_metadata.AdditionalFiles.EnableDiagnostics = 
+build_metadata.AdditionalFiles.LineInfo = 
+
+[C:/Users/lemue/source/repos/RunWise/RunWise/Controls/RiskCard.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = RunWise.Controls.RiskCard.xaml
+build_metadata.AdditionalFiles.TargetPath = Controls\RiskCard.xaml
+build_metadata.AdditionalFiles.RelativePath = Controls\RiskCard.xaml
+build_metadata.AdditionalFiles.Inflator = SourceGen
+build_metadata.AdditionalFiles.NoWarn = 
+build_metadata.AdditionalFiles.EnableDiagnostics = 
+build_metadata.AdditionalFiles.LineInfo = 
+
+[C:/Users/lemue/source/repos/RunWise/RunWise/Controls/TopBar.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = RunWise.Controls.TopBar.xaml
+build_metadata.AdditionalFiles.TargetPath = Controls\TopBar.xaml
+build_metadata.AdditionalFiles.RelativePath = Controls\TopBar.xaml
+build_metadata.AdditionalFiles.Inflator = SourceGen
+build_metadata.AdditionalFiles.NoWarn = 
+build_metadata.AdditionalFiles.EnableDiagnostics = 
+build_metadata.AdditionalFiles.LineInfo = 
+
 [C:/Users/lemue/source/repos/RunWise/RunWise/MainPage.xaml]
 build_metadata.AdditionalFiles.GenKind = Xaml
 build_metadata.AdditionalFiles.ManifestResourceName = RunWise.MainPage.xaml
 build_metadata.AdditionalFiles.TargetPath = MainPage.xaml
 build_metadata.AdditionalFiles.RelativePath = MainPage.xaml
+build_metadata.AdditionalFiles.Inflator = SourceGen
+build_metadata.AdditionalFiles.NoWarn = 
+build_metadata.AdditionalFiles.EnableDiagnostics = 
+build_metadata.AdditionalFiles.LineInfo = 
+
+[C:/Users/lemue/source/repos/RunWise/RunWise/Pages/AchievementsPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = RunWise.Pages.AchievementsPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Pages\AchievementsPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Pages\AchievementsPage.xaml
 build_metadata.AdditionalFiles.Inflator = SourceGen
 build_metadata.AdditionalFiles.NoWarn = 
 build_metadata.AdditionalFiles.EnableDiagnostics = 
@@ -112,6 +152,26 @@ build_metadata.AdditionalFiles.NoWarn =
 build_metadata.AdditionalFiles.EnableDiagnostics = 
 build_metadata.AdditionalFiles.LineInfo = 
 
+[C:/Users/lemue/source/repos/RunWise/RunWise/Pages/HealthAnalyticsPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = RunWise.Pages.HealthAnalyticsPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Pages\HealthAnalyticsPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Pages\HealthAnalyticsPage.xaml
+build_metadata.AdditionalFiles.Inflator = SourceGen
+build_metadata.AdditionalFiles.NoWarn = 
+build_metadata.AdditionalFiles.EnableDiagnostics = 
+build_metadata.AdditionalFiles.LineInfo = 
+
+[C:/Users/lemue/source/repos/RunWise/RunWise/Pages/HeartRatePage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = RunWise.Pages.HeartRatePage.xaml
+build_metadata.AdditionalFiles.TargetPath = Pages\HeartRatePage.xaml
+build_metadata.AdditionalFiles.RelativePath = Pages\HeartRatePage.xaml
+build_metadata.AdditionalFiles.Inflator = SourceGen
+build_metadata.AdditionalFiles.NoWarn = 
+build_metadata.AdditionalFiles.EnableDiagnostics = 
+build_metadata.AdditionalFiles.LineInfo = 
+
 [C:/Users/lemue/source/repos/RunWise/RunWise/Pages/HistoryPage.xaml]
 build_metadata.AdditionalFiles.GenKind = Xaml
 build_metadata.AdditionalFiles.ManifestResourceName = RunWise.Pages.HistoryPage.xaml
@@ -127,6 +187,16 @@ build_metadata.AdditionalFiles.GenKind = Xaml
 build_metadata.AdditionalFiles.ManifestResourceName = RunWise.Pages.HomePage.xaml
 build_metadata.AdditionalFiles.TargetPath = Pages\HomePage.xaml
 build_metadata.AdditionalFiles.RelativePath = Pages\HomePage.xaml
+build_metadata.AdditionalFiles.Inflator = SourceGen
+build_metadata.AdditionalFiles.NoWarn = 
+build_metadata.AdditionalFiles.EnableDiagnostics = 
+build_metadata.AdditionalFiles.LineInfo = 
+
+[C:/Users/lemue/source/repos/RunWise/RunWise/Pages/InjuryRiskPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = RunWise.Pages.InjuryRiskPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Pages\InjuryRiskPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Pages\InjuryRiskPage.xaml
 build_metadata.AdditionalFiles.Inflator = SourceGen
 build_metadata.AdditionalFiles.NoWarn = 
 build_metadata.AdditionalFiles.EnableDiagnostics = 
@@ -167,6 +237,16 @@ build_metadata.AdditionalFiles.GenKind = Xaml
 build_metadata.AdditionalFiles.ManifestResourceName = RunWise.Pages.MealPlannerPage.xaml
 build_metadata.AdditionalFiles.TargetPath = Pages\MealPlannerPage.xaml
 build_metadata.AdditionalFiles.RelativePath = Pages\MealPlannerPage.xaml
+build_metadata.AdditionalFiles.Inflator = SourceGen
+build_metadata.AdditionalFiles.NoWarn = 
+build_metadata.AdditionalFiles.EnableDiagnostics = 
+build_metadata.AdditionalFiles.LineInfo = 
+
+[C:/Users/lemue/source/repos/RunWise/RunWise/Pages/NotificationsPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = RunWise.Pages.NotificationsPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Pages\NotificationsPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Pages\NotificationsPage.xaml
 build_metadata.AdditionalFiles.Inflator = SourceGen
 build_metadata.AdditionalFiles.NoWarn = 
 build_metadata.AdditionalFiles.EnableDiagnostics = 
@@ -217,6 +297,16 @@ build_metadata.AdditionalFiles.GenKind = Xaml
 build_metadata.AdditionalFiles.ManifestResourceName = RunWise.Pages.RunPage.xaml
 build_metadata.AdditionalFiles.TargetPath = Pages\RunPage.xaml
 build_metadata.AdditionalFiles.RelativePath = Pages\RunPage.xaml
+build_metadata.AdditionalFiles.Inflator = SourceGen
+build_metadata.AdditionalFiles.NoWarn = 
+build_metadata.AdditionalFiles.EnableDiagnostics = 
+build_metadata.AdditionalFiles.LineInfo = 
+
+[C:/Users/lemue/source/repos/RunWise/RunWise/Pages/StatisticsPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = RunWise.Pages.StatisticsPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Pages\StatisticsPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Pages\StatisticsPage.xaml
 build_metadata.AdditionalFiles.Inflator = SourceGen
 build_metadata.AdditionalFiles.NoWarn = 
 build_metadata.AdditionalFiles.EnableDiagnostics = 

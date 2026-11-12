@@ -1,4 +1,4 @@
-<api type="debug" assembly-name="Xamarin.AndroidX.Lifecycle.Common.Jvm" mvid="08487c7fd57f440b8e859f96df604077">
+<api type="debug" assembly-name="Xamarin.AndroidX.Lifecycle.Common.Jvm" mvid="a7f741d74fe946daa96128ab92d2628a">
   <java-to-managed>
     <entry java-name="androidx/lifecycle/Lifecycle" managed-name="AndroidX.Lifecycle.Lifecycle, Xamarin.AndroidX.Lifecycle.Common.Jvm" managed-type-token-id="33554440" />
     <entry java-name="androidx/lifecycle/Lifecycle$Event" managed-name="AndroidX.Lifecycle.Lifecycle+Event, Xamarin.AndroidX.Lifecycle.Common.Jvm" managed-type-token-id="33554465" />

@@ -68,6 +68,9 @@ public partial class ProfilePage : ContentPage
 	{
 		base.OnAppearing();
 
+		// The user may have changed notification permission in system settings meanwhile
+		NotificationSettings.Refresh();
+
 		if (_auth == null || string.IsNullOrEmpty(_auth.UserId))
 			return;
 
@@ -102,12 +105,12 @@ public partial class ProfilePage : ContentPage
 		}
 
 		UpdateSummary();
+		UpdateStatistics("all");
+	}
 
-		// hook up range picker
-		RangePicker.SelectedIndexChanged -= RangePicker_SelectedIndexChanged;
-		RangePicker.SelectedIndexChanged += RangePicker_SelectedIndexChanged;
-		if (RangePicker.SelectedIndex < 0) RangePicker.SelectedIndex = 0; // default All Time
-		else RangePicker_SelectedIndexChanged(RangePicker, EventArgs.Empty);
+	private async void OnViewStatisticsTapped(object? sender, TappedEventArgs e)
+	{
+		await Shell.Current.GoToAsync("//statistics");
 	}
 
 	private void ShowProfile(Profile profile)
@@ -122,25 +125,53 @@ public partial class ProfilePage : ContentPage
 		UpdateHeader(profile);
 	}
 
-	// Header shows name plus a compact "age · weight · height" line when those are known
+	// Header: initials avatar, name, email, and weight/height pills when known (age is kept off the header)
 	private void UpdateHeader(Profile profile)
 	{
-		HeaderNameLabel.Text = string.IsNullOrWhiteSpace(profile.Username) ? "Your name" : profile.Username;
+		var name = string.IsNullOrWhiteSpace(profile.Username) ? null : profile.Username.Trim();
+		HeaderNameLabel.Text = name ?? "Your name";
+		HeaderInitialsLabel.Text = Initials(name ?? profile.Email);
 
-		var parts = new List<string>();
-		if (profile.DateOfBirth.HasValue)
-		{
-			var dob = profile.DateOfBirth.Value.Date;
-			var age = DateTime.Today.Year - dob.Year;
-			if (dob > DateTime.Today.AddYears(-age)) age--;
-			if (age > 0) parts.Add($"{age} yrs");
-		}
-		if (profile.WeightKg.HasValue) parts.Add($"{profile.WeightKg:0.#} kg");
-		if (profile.HeightCm.HasValue) parts.Add($"{profile.HeightCm:0.#} cm");
-
-		HeaderDetailsLabel.Text = string.Join("  ·  ", parts);
-		HeaderDetailsLabel.IsVisible = parts.Count > 0;
+		HeaderChips.Children.Clear();
+		if (profile.WeightKg.HasValue) HeaderChips.Children.Add(HeaderChip("Weight", $"{profile.WeightKg:0.#} kg"));
+		if (profile.HeightCm.HasValue) HeaderChips.Children.Add(HeaderChip("Height", $"{profile.HeightCm:0.#} cm"));
+		HeaderChips.IsVisible = HeaderChips.Children.Count > 0;
 	}
+
+	// "Lem Mangao" -> "LM", "lemming" -> "L", nothing -> "?"
+	private static string Initials(string? text)
+	{
+		if (string.IsNullOrWhiteSpace(text)) return "?";
+		var words = text.Split('@')[0].Split(new[] { ' ', '.', '_', '-' }, StringSplitOptions.RemoveEmptyEntries);
+		if (words.Length == 0) return "?";
+		var initials = words.Length >= 2 ? $"{words[0][0]}{words[^1][0]}" : $"{words[0][0]}";
+		return initials.ToUpperInvariant();
+	}
+
+	private static Border HeaderChip(string label, string value)
+	{
+		var chip = NewHeaderChip(label, value);
+		SemanticProperties.SetDescription(chip, $"{label} {value}");
+		return chip;
+	}
+
+	private static Border NewHeaderChip(string label, string value) => new()
+	{
+		BackgroundColor = Color.FromArgb("#26FFFFFF"),
+		Stroke = Color.FromArgb("#40FFFFFF"),
+		StrokeThickness = 1,
+		StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 14 },
+		Padding = new Thickness(12, 6),
+		Content = new HorizontalStackLayout
+		{
+			Spacing = 6,
+			Children =
+			{
+				new Label { Text = label, TextColor = Color.FromArgb("#B3FFFFFF"), FontSize = 12, VerticalOptions = LayoutOptions.Center },
+				new Label { Text = value, TextColor = Colors.White, FontSize = 13, FontAttributes = FontAttributes.Bold, VerticalOptions = LayoutOptions.Center }
+			}
+		}
+	};
 
 	private void UpdateSummary()
 	{
@@ -150,6 +181,30 @@ public partial class ProfilePage : ContentPage
 		var runsThisWeek = allRuns.Where(r => ToLocal(r.StartTime).Date >= weekStart).ToList();
 		SetSummaryCard(runsThisWeek, WeeklyDistanceLabel, WeeklyTimeLabel);
 		SetSummaryCard(allRuns, AllTimeDistanceLabel, AllTimeTimeLabel);
+		UpdateAchievements(allRuns);
+	}
+
+	// Achievements card: how many badges, and how far to the next distance milestone
+	private void UpdateAchievements(List<RunSession> runs)
+	{
+		var statuses = Achievements.Evaluate(runs);
+		AchievementsCountLabel.Text = $"{statuses.Count(s => s.Unlocked)} / {statuses.Count}";
+
+		var next = Achievements.NextTotalMilestone(statuses);
+		if (next == null)
+		{
+			AchievementsNextLabel.Text = "Every distance milestone unlocked!";
+			AchievementsNextBar.Progress = 1;
+			return;
+		}
+		var left = next.Achievement.Km - runs.Sum(r => r.DistanceKm);
+		AchievementsNextLabel.Text = $"Next: {next.Achievement.Icon} {next.Achievement.Title} · {left:0.#} km to go";
+		AchievementsNextBar.Progress = next.Progress;
+	}
+
+	private async void OnAchievementsTapped(object? sender, TappedEventArgs e)
+	{
+		try { await Shell.Current.GoToAsync("//achievements"); } catch { }
 	}
 
 	private void SetSummaryCard(List<RunSession> runs, Label distanceLabel, Label detailLabel)
@@ -165,13 +220,6 @@ public partial class ProfilePage : ContentPage
 		var seconds = (int)Math.Round(runs.Sum(r => r.Duration.TotalSeconds));
 		distanceLabel.Text = $"{km:0.00} km";
 		detailLabel.Text = $"{SecondsToHMS(seconds)} · {runs.Count} {(runs.Count == 1 ? "run" : "runs")}";
-	}
-
-	private void RangePicker_SelectedIndexChanged(object? sender, EventArgs e)
-	{
-		var idx = RangePicker.SelectedIndex;
-		string range = idx switch { 1 => "month", 2 => "week", _ => "all" };
-		UpdateStatistics(range);
 	}
 
 	private void UpdateStatistics(string range)
@@ -257,6 +305,11 @@ public partial class ProfilePage : ContentPage
 		// outline the card while editing so it's clear the fields are live
 		PersonalInfoCard.Stroke = editing ? (Color)Resources["Primary"] : Colors.Transparent;
 
+		// editable values get a soft grey fill while editing, and look like plain text otherwise
+		var fieldFill = editing ? (Color)Resources["TileBackground"] : Colors.Transparent;
+		foreach (var field in new[] { NameField, WeightField, HeightField, DobField, GenderField })
+			field.BackgroundColor = fieldFill;
+
 		// live-update header as user types name
 		NameEntry.TextChanged -= NameEntry_TextChanged;
 		if (editing) NameEntry.TextChanged += NameEntry_TextChanged;
@@ -302,6 +355,7 @@ public partial class ProfilePage : ContentPage
 			{
 				await DisplayAlert("Saved", "Profile saved successfully.", "OK");
 				_loadedProfile = profile;
+				HomeViewModel.ForgetUserName(); // Home greeting re-reads the new name
 				UpdateHeader(profile);
 				SetEditing(false);
 			}
@@ -335,6 +389,7 @@ public partial class ProfilePage : ContentPage
 	{
 		try
 		{
+			HomeViewModel.ForgetUserName(); // don't greet the next account with this name
 			await AppShell.LogOutAsync();
 		}
 		catch (Exception ex)

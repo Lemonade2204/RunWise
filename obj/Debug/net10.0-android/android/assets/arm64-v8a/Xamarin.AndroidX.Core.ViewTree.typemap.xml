@@ -1,4 +1,4 @@
-<api type="debug" assembly-name="Xamarin.AndroidX.Core.ViewTree" mvid="aa2f1fd43eee42cd9ef17d0db6fa93d0">
+<api type="debug" assembly-name="Xamarin.AndroidX.Core.ViewTree" mvid="4d3478f329f94280a3b135ba997fd055">
   <java-to-managed>
     <entry java-name="androidx/core/viewtree/ViewTree" managed-name="AndroidX.Core.ViewTree.ViewTree, Xamarin.AndroidX.Core.ViewTree" managed-type-token-id="33554435" />
   </java-to-managed>

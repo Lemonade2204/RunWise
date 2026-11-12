@@ -3,27 +3,57 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="RunWise.Pages.MapPage"
              ControlTemplate="{StaticResource BottomNavPageTemplate}"
-             Title="Run Tracker">
+             Title="Map"
+             BackgroundColor="#F8F9FC">
 
-    <Grid RowDefinitions="*, Auto">
+    <Grid>
+        <!-- map fills the whole page; overlays float on top -->
+        <WebView x:Name="MapWebView" BackgroundColor="#F8F9FC" />
 
-        <WebView x:Name="MapWebView" Grid.Row="0" />
+        <!-- ============ TOP STATUS CARD ============ -->
+        <Border VerticalOptions="Start" Margin="16,14,16,0" Padding="14,12"
+                BackgroundColor="White" Stroke="#E6EAF3" StrokeThickness="1"
+                StrokeShape="RoundRectangle 18">
+            <Border.Shadow>
+                <Shadow Brush="Black" Opacity="0.10" Radius="14" Offset="0,4" />
+            </Border.Shadow>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Border WidthRequest="40" HeightRequest="40" StrokeThickness="0"
+                        StrokeShape="RoundRectangle 12" BackgroundColor="#E8EDFF" VerticalOptions="Center">
+                    <Path Data="M12 21 C12 21 5 14.5 5 9.5 A7 7 0 0 1 19 9.5 C19 14.5 12 21 12 21 Z M12 7 A2.5 2.5 0 1 0 12.01 7 Z"
+                          WidthRequest="24" HeightRequest="24" Aspect="None" Scale="0.85"
+                          HorizontalOptions="Center" VerticalOptions="Center"
+                          Stroke="#4A6CF7" StrokeThickness="1.8" StrokeLineCap="Round" StrokeLineJoin="Round" />
+                </Border>
+                <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                    <Label Text="Your location" FontSize="16" FontAttributes="Bold" TextColor="#1B2237" />
+                    <Label x:Name="StatusLabel" Text="Finding your location…" FontSize="12" TextColor="#9AA3B5"
+                           LineBreakMode="TailTruncation" />
+                </VerticalStackLayout>
+            </Grid>
+        </Border>
 
-        <VerticalStackLayout Grid.Row="1"
-                             BackgroundColor="#1e1e1e"
-                             Padding="16">
+        <!-- ============ LOADING ============ -->
+        <VerticalStackLayout x:Name="LoadingOverlay" VerticalOptions="Center" HorizontalOptions="Center" Spacing="10">
+            <ActivityIndicator IsRunning="True" Color="#4A6CF7" WidthRequest="32" HeightRequest="32" />
+            <Label Text="Getting GPS signal…" FontSize="13" TextColor="#9AA3B5" HorizontalTextAlignment="Center" />
         </VerticalStackLayout>
+
+        <!-- ============ RE-CENTER BUTTON ============ -->
+        <Border x:Name="RecenterButton" HorizontalOptions="End" VerticalOptions="End" Margin="0,0,16,24"
+                WidthRequest="48" HeightRequest="48" BackgroundColor="White" Stroke="#E6EAF3" StrokeThickness="1"
+                StrokeShape="RoundRectangle 24" IsVisible="False">
+            <Border.Shadow>
+                <Shadow Brush="Black" Opacity="0.12" Radius="12" Offset="0,4" />
+            </Border.Shadow>
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnRecenterTapped" />
+            </Border.GestureRecognizers>
+            <!-- crosshair / locate icon -->
+            <Path Data="M12 8 A4 4 0 1 0 12.01 8 Z M12 2 V5 M12 19 V22 M2 12 H5 M19 12 H22"
+                  WidthRequest="24" HeightRequest="24" Aspect="None"
+                  HorizontalOptions="Center" VerticalOptions="Center"
+                  Stroke="#4A6CF7" StrokeThickness="2" StrokeLineCap="Round" StrokeLineJoin="Round" />
+        </Border>
     </Grid>
 </ContentPage>
-    <!--<?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="RunWise.Pages.MapPage"
-             Title="MapPage">
-    <WebView x:Name="MapWebView" 
-             
-    />
-</ContentPage>
-    
--->
-

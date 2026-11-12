@@ -9,8 +9,13 @@
         <Label x:Name="DescLabel" FontSize="14" TextColor="Gray" />
         <Label x:Name="TipsLabel" FontSize="13" TextColor="DarkGray" />
 
-        <Label Text="Instruction video" FontAttributes="Bold" Margin="0,8,0,0" />
+        <Label x:Name="VideoHeading" Text="Instruction video" FontAttributes="Bold" Margin="0,8,0,0" IsVisible="False" />
         <WebView x:Name="VideoWebView" HeightRequest="240" IsVisible="False" />
+
+        <!-- No video of our own yet: search YouTube for this exercise in the browser -->
+        <Button x:Name="WatchButton" Text="▶  Watch how to do it" Clicked="OnWatchClicked"
+                BackgroundColor="#F1EEFC" TextColor="#4A2BCB" FontAttributes="Bold" CornerRadius="12"
+                HorizontalOptions="Start" Padding="16,8" />
 
         <Label x:Name="TimerLabel" Text="" FontSize="18" FontAttributes="Bold" HorizontalOptions="Center" />
 

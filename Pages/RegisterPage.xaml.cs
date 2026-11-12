@@ -29,6 +29,11 @@ public partial class RegisterPage : ContentPage
         EyeIcon.Stroke = hide ? Color.FromArgb("#6B7489") : Color.FromArgb("#4A6CF7");
     }
 
+    // Catches typos like "name@gmail" or "name gmail.com". Whether the address really exists
+    // is checked by the confirmation email, not here.
+    private static bool LooksLikeEmail(string email) =>
+        System.Text.RegularExpressions.Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$");
+
     private void ShowError(string message)
     {
         ErrorLabel.Text = message;
@@ -46,6 +51,7 @@ public partial class RegisterPage : ContentPage
 
         if (fullName.Length == 0) { ShowError("Please enter your full name"); return; }
         if (email.Length == 0) { ShowError("Please enter your email address"); return; }
+        if (!LooksLikeEmail(email)) { ShowError("Please enter a valid email address"); return; }
         if (password != confirm) { ShowError("Passwords do not match"); return; }
         if (!TermsCheckBox.IsChecked) { ShowError("Please agree to the Terms of Service and Privacy Policy"); return; }
 
@@ -56,9 +62,14 @@ public partial class RegisterPage : ContentPage
         try
         {
 
-            var result = await _authService.SignUpAsync(email, password);
+            var result = await _authService.SignUpAsync(email, password, fullName);
 
-            if (result.Success)
+            if (result.Success && result.AccessToken == null)
+            {
+                // "Confirm email" is on: Supabase emailed a code. The account can't be used until it's entered.
+                ShowCodeStep(email);
+            }
+            else if (result.Success)
             {
                 // Try to create the profile row in Supabase (non-fatal)
                 try
@@ -105,5 +116,82 @@ public partial class RegisterPage : ContentPage
             BusyIndicator.IsRunning = false;
             BusyIndicator.IsVisible = false;
         }
+    }
+
+    // ================= Step 2: email confirmation code =================
+
+    private string _pendingEmail = "";
+
+    private void ShowCodeStep(string email)
+    {
+        _pendingEmail = email;
+        CodeSentLabel.Text = $"We sent a code to {email}. Enter it below to finish creating your account. Check your spam folder if it isn't in your inbox.";
+        CodeEntry.Text = "";
+        CodeErrorLabel.IsVisible = false;
+        DetailsStep.IsVisible = false;
+        LoginLinkRow.IsVisible = false;
+        CodeStep.IsVisible = true;
+        CodeEntry.Focus();
+    }
+
+    private void OnChangeEmailTapped(object? sender, EventArgs e)
+    {
+        CodeStep.IsVisible = false;
+        DetailsStep.IsVisible = true;
+        LoginLinkRow.IsVisible = true;
+        EmailEntry.Focus();
+    }
+
+    private async void OnVerifyClicked(object? sender, EventArgs e)
+    {
+        CodeErrorLabel.IsVisible = false;
+        var code = new string((CodeEntry.Text ?? "").Where(char.IsDigit).ToArray());
+        if (code.Length < 6)
+        {
+            CodeErrorLabel.Text = "Enter the code from the email";
+            CodeErrorLabel.IsVisible = true;
+            return;
+        }
+
+        VerifyButton.IsEnabled = false;
+        BusyIndicator.IsVisible = BusyIndicator.IsRunning = true;
+        try
+        {
+            var (ok, err) = await _authService.VerifyEmailCodeAsync(_pendingEmail, code);
+            if (!ok)
+            {
+                CodeErrorLabel.Text = err ?? "Verification failed";
+                CodeErrorLabel.IsVisible = true;
+                return;
+            }
+
+            // Email confirmed and signed in: create the profile row, then open the app
+            try { await _authService.EnsureProfileAsync(_pendingEmail); } catch { }
+            MainThread.BeginInvokeOnMainThread(() => Application.Current!.MainPage = new AppShell());
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[RegisterPage] Verify failed: {ex}");
+            CodeErrorLabel.Text = "Couldn't verify the code. Check your connection and try again.";
+            CodeErrorLabel.IsVisible = true;
+        }
+        finally
+        {
+            VerifyButton.IsEnabled = true;
+            BusyIndicator.IsVisible = BusyIndicator.IsRunning = false;
+        }
+    }
+
+    private async void OnResendTapped(object? sender, EventArgs e)
+    {
+        ResendLabel.IsEnabled = false;
+        var (ok, err) = await _authService.ResendConfirmationAsync(_pendingEmail);
+        CodeErrorLabel.Text = ok ? "A new code is on its way." : err ?? "Couldn't resend. Please wait a minute and try again.";
+        CodeErrorLabel.TextColor = ok ? Color.FromArgb("#16A34A") : Color.FromArgb("#E5484D");
+        CodeErrorLabel.IsVisible = true;
+        // Supabase only allows a resend about once a minute
+        await Task.Delay(TimeSpan.FromSeconds(60));
+        ResendLabel.IsEnabled = true;
+        CodeErrorLabel.TextColor = Color.FromArgb("#E5484D");
     }
 }

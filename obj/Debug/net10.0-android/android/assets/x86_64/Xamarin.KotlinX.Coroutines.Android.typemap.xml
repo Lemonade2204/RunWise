@@ -1,4 +1,4 @@
-<api type="debug" assembly-name="Xamarin.KotlinX.Coroutines.Android" mvid="57ba27a662d04105a6f71e666c04a936">
+<api type="debug" assembly-name="Xamarin.KotlinX.Coroutines.Android" mvid="d30f2cdb06584378801ec90c545a646e">
   <java-to-managed>
     <entry java-name="kotlinx/coroutines/android/HandlerDispatcher" managed-name="Xamarin.KotlinX.Coroutines.CoroutinesAndroid.HandlerDispatcher, Xamarin.KotlinX.Coroutines.Android" managed-type-token-id="33554437" />
     <entry java-name="kotlinx/coroutines/android/HandlerDispatcher" managed-name="Xamarin.KotlinX.Coroutines.CoroutinesAndroid.HandlerDispatcherInvoker, Xamarin.KotlinX.Coroutines.Android" managed-type-token-id="33554438" />

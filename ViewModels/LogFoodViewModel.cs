@@ -32,9 +32,6 @@ namespace RunWise.ViewModels
         public int Calories { get; init; }
         public string Measurement { get; init; } = string.Empty;
         public bool IsMine { get; init; }
-        // Why this food was recommended (Recommended food tab only)
-        public string Reason { get; init; } = string.Empty;
-        public bool HasReason => !string.IsNullOrWhiteSpace(Reason);
         public string ServingText => string.IsNullOrWhiteSpace(Measurement) ? "1 serving" : $"1 serving = {Measurement}";
         public string CaloriesText => $"{Calories:N0} kcal";
 
@@ -52,10 +49,17 @@ namespace RunWise.ViewModels
         // because loading them takes several API requests.
         private static List<FoodOption>? _recommendedCache;
 
+        // Run recommendations by date, meal and calorie target, kept for the app session
+        // so reopening Log food doesn't wait on the calorie API again
+        private static readonly Dictionary<string, List<FoodOption>> _runFoodsCache = new();
+        private static readonly Dictionary<string, List<FoodItem>> _apiTermCache = new(StringComparer.OrdinalIgnoreCase);
+        private const int MaxRunFoods = 10;
+        private static double? _weightKg;
+        private const double DefaultWeightKg = 65;
+
         private readonly MealStore _store;
         private readonly CalorieApiService? _api;
         private readonly Func<Task>? _onLogged;
-        private readonly OpenRouterService? _ai;
         private readonly RunTrackerService _runs;
         private CancellationTokenSource? _searchCts;
         private CancellationTokenSource? _recommendCts;
@@ -66,7 +70,6 @@ namespace RunWise.ViewModels
         {
             _store = MauiProgram.Services.GetService(typeof(MealStore)) as MealStore ?? new MealStore();
             _api = MauiProgram.Services.GetService(typeof(CalorieApiService)) as CalorieApiService;
-            _ai = MauiProgram.Services.GetService(typeof(OpenRouterService)) as OpenRouterService;
             _runs = MauiProgram.Services.GetService(typeof(RunTrackerService)) as RunTrackerService ?? new RunTrackerService();
             _onLogged = onLogged;
             _date = date.Date;
@@ -166,6 +169,14 @@ namespace RunWise.ViewModels
             private set { _runTargetText = value; OnPropertyChanged(nameof(RunTargetText)); OnPropertyChanged(nameof(HasRunTarget)); }
         }
         public bool HasRunTarget => !string.IsNullOrEmpty(RunTargetText);
+
+        private string _budgetText = string.Empty;
+        public string BudgetText
+        {
+            get => _budgetText;
+            private set { _budgetText = value; OnPropertyChanged(nameof(BudgetText)); OnPropertyChanged(nameof(HasBudget)); }
+        }
+        public bool HasBudget => !string.IsNullOrEmpty(BudgetText);
 
         private bool _isRecommending;
         public bool IsRecommending { get => _isRecommending; private set { _isRecommending = value; OnPropertyChanged(nameof(IsRecommending)); } }
@@ -281,15 +292,19 @@ namespace RunWise.ViewModels
             var cts = _recommendCts = new CancellationTokenSource();
             var day = Date.Date == DateTime.Today ? "today" : $"on {Date:ddd, MMM d}";
 
+            // On refresh, ask for dishes other than the ones already showing
+            var previous = force ? RunFoods.Select(f => f.Title).ToList() : new List<string>();
+
             RunFoods.Clear();
             RecommendMessage = string.Empty;
             RunTargetText = string.Empty;
+            BudgetText = string.Empty;
             RunSummary = "Checking your runs…";
             IsRecommending = true;
 
             try
             {
-                var runs = (await _runs.GetAllRunsAsync()).Where(r => r.StartTime.Date == Date.Date).ToList();
+                var runs = (await _runs.GetAllRunsAsync()).Where(r => r.LocalStartTime.Date == Date.Date).ToList();
                 if (cts.IsCancellationRequested) return;
 
                 if (runs.Count == 0)
@@ -301,6 +316,7 @@ namespace RunWise.ViewModels
 
                 var burned = runs.Sum(r => r.Calories);
                 var km = runs.Sum(r => r.DistanceMeters) / 1000.0;
+                var minutes = runs.Sum(r => r.Duration.TotalMinutes);
                 RunSummary = runs.Count == 1
                     ? $"You ran {km:0.##} km {day} and burned {burned:N0} kcal."
                     : $"You ran {runs.Count} times ({km:0.##} km) {day} and burned {burned:N0} kcal.";
@@ -311,28 +327,41 @@ namespace RunWise.ViewModels
                     return;
                 }
 
-                // Aim to refuel what the run burned, kept to a sensible size for one meal
-                var target = Math.Clamp(burned, 150, SelectedMeal == MealType.Snack ? 400 : 900);
-                RunTargetText = $"Target for {SelectedMeal}: about {target:N0} kcal";
-
-                var foods = await AskAiForFoodsAsync(burned, km, target);
+                // What's already logged that day
+                var meals = await _store.GetMealsForDateAsync(Date);
+                var eaten = meals.Sum(m => m.Calories * (int)Math.Max(1, Math.Round(m.Quantity)));
                 if (cts.IsCancellationRequested) return;
 
-                if (foods.Count == 0 && _api != null)
+                // Refuel what the run burned, kept to one meal's size
+                var target = Math.Clamp(burned, 150, SelectedMeal == MealType.Snack ? 400 : 900);
+                RunTargetText = $"Target for {SelectedMeal}: about {target:N0} kcal";
+                BudgetText = $"{eaten:N0} kcal eaten {day}";
+
+                var weight = await GetWeightKgAsync();
+                var (protein, _) = RecoveryMacros(weight, minutes, target);
+
+                var cacheKey = $"{key}|{target}";
+                if (!force && _runFoodsCache.TryGetValue(cacheKey, out var cached))
                 {
-                    List<FoodItem> remote;
-                    try { remote = await _api.GetCandidatesAsync(target, number: 6); }
-                    catch { remote = new List<FoodItem>(); }
-                    if (cts.IsCancellationRequested) return;
-                    foods = remote.Select(f => FoodOption.From(f)).ToList();
+                    foreach (var f in cached) RunFoods.Add(f);
+                    return;
                 }
 
+                // Only real foods from the calorie database, skipping what's already eaten or was just shown
+                var eatenNames = meals.Select(m => m.Name).Where(n => !string.IsNullOrWhiteSpace(n));
+                var apiFoods = await GetApiFoodsAsync(SelectedMeal, target);
+                if (cts.IsCancellationRequested) return;
+
+                // Closest to the target first
+                var foods = PickApiFoods(apiFoods, target, protein, eatenNames.Concat(previous), MaxRunFoods, force)
+                    .OrderBy(f => Math.Abs(f.Calories - target)).ToList();
                 foreach (var f in foods) RunFoods.Add(f);
                 if (RunFoods.Count == 0)
                 {
                     RecommendMessage = "Couldn't load recommendations right now. Tap refresh to try again.";
                     _recommendKey = null;
                 }
+                else _runFoodsCache[cacheKey] = foods;
             }
             finally
             {
@@ -340,51 +369,124 @@ namespace RunWise.ViewModels
             }
         }
 
-        private class AiFood
+        // Calorie database results for each recovery search term, for the app session
+        private async Task<List<FoodItem>> GetApiFoodsAsync(MealType meal, int target)
         {
-            public string? Name { get; set; }
-            public int Calories { get; set; }
-            public string? Serving { get; set; }
-            public string? Reason { get; set; }
+            if (_api == null) return new List<FoodItem>();
+            var terms = RecoveryFoods.SearchTerms(meal, target).ToList();
+            var missing = terms.Where(t => !_apiTermCache.ContainsKey(t)).ToList();
+
+            // A few searches at a time keeps it quick without flooding the API
+            using var gate = new SemaphoreSlim(3);
+            await Task.WhenAll(missing.Select(async term =>
+            {
+                await gate.WaitAsync();
+                try
+                {
+                    var found = await _api.GetCandidatesAsync(target, number: 5, searchTerm: term);
+                    if (found.Count > 0) lock (_apiTermCache) _apiTermCache[term] = found;
+                }
+                catch { }
+                finally { gate.Release(); }
+            }));
+
+            return terms.Where(_apiTermCache.ContainsKey).SelectMany(t => _apiTermCache[t])
+                .GroupBy(f => f.Title.Trim(), StringComparer.OrdinalIgnoreCase)
+                .Select(g => g.First())
+                .ToList();
         }
 
-        private async Task<List<FoodOption>> AskAiForFoodsAsync(int burned, double km, int target)
+        // Database foods sized to the target (1 to 4 servings), closest to the calorie target and protein goal
+        private static IEnumerable<FoodOption> PickApiFoods(List<FoodItem> items, int target, int proteinGoal,
+            IEnumerable<string> exclude, int count, bool shuffle)
         {
-            if (_ai == null) return new List<FoodOption>();
+            if (count <= 0) return Enumerable.Empty<FoodOption>();
+            var skip = exclude.Where(s => !string.IsNullOrWhiteSpace(s)).ToList();
 
-            var prompt =
-                $"A runner just ran {km:0.##} km and burned {burned} kcal. " +
-                $"Suggest 5 {SelectedMeal.ToString().ToLowerInvariant()} options that help them recover, each about {target} kcal per serving " +
-                "(within ±15%). Favor protein plus carbs for recovery, and include some common Filipino dishes. " +
-                "Reply with ONLY a JSON array, no other text, in this format: " +
-                "[{\"name\":\"...\",\"calories\":450,\"serving\":\"1 plate\",\"reason\":\"one short sentence\"}]";
+            return items
+                .Where(f => f.Calories > 0 && !RecoveryFoods.IsNotAMeal(f.Title))
+                .Where(f => !skip.Any(s => f.Title.Contains(s, StringComparison.OrdinalIgnoreCase)
+                                        || s.Contains(f.Title, StringComparison.OrdinalIgnoreCase)))
+                .Select(f =>
+                {
+                    var servings = Math.Clamp((int)Math.Round(target / (double)f.Calories), 1, 4);
+                    var kcal = f.Calories * servings;
+                    var protein = f.Protein * servings;
+                    var score = Math.Abs(kcal - target) / (double)target
+                              + (protein.HasValue ? 0.5 * Math.Abs(protein.Value - proteinGoal) / Math.Max(proteinGoal, 1) : 0.35)
+                              + (shuffle ? Random.Shared.NextDouble() * 0.3 : 0);
+                    return (Food: f, Servings: servings, Kcal: kcal, Score: score);
+                })
+                .Where(x => Math.Abs(x.Kcal - target) <= target * 0.35)
+                .OrderBy(x => x.Score)
+                // One entry per dish name, so five brands of the same adobo don't crowd the list
+                .GroupBy(x => TidyName(x.Food.Title).ToLowerInvariant())
+                .Select(g => g.First())
+                .Take(count)
+                .Select(x => new FoodOption
+                {
+                    Title = TidyName(x.Food.Title),
+                    Calories = x.Kcal,
+                    Measurement = ScaleServing(x.Food.Measurement, x.Servings)
+                })
+                .ToList();
+        }
 
-            string? reply;
-            try { reply = await _ai.GetCoachingCueAsync(prompt); }
-            catch { return new List<FoodOption>(); }
-            if (string.IsNullOrWhiteSpace(reply)) return new List<FoodOption>();
+        // Database names are often all caps ("MILD KARE~KARE"); show them in title case
+        private static string TidyName(string name)
+        {
+            var n = name.Trim().Replace('~', '-');
+            return n.Any(char.IsLower) ? n
+                : System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(n.ToLowerInvariant());
+        }
 
-            var start = reply.IndexOf('[');
-            var end = reply.LastIndexOf(']');
-            if (start < 0 || end <= start) return new List<FoodOption>();
+        // "100 g" × 3 → "300 g"; anything else → "3 × 1 cup"
+        private static string ScaleServing(string measurement, int servings)
+        {
+            if (string.IsNullOrWhiteSpace(measurement)) return servings == 1 ? string.Empty : $"{servings} servings";
+            if (servings == 1) return measurement;
+            var m = System.Text.RegularExpressions.Regex.Match(measurement.Trim(), @"^(\d+(\.\d+)?)\s*(g|grams?|ml)$",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            if (!m.Success) return $"{servings} × {measurement}";
+            var amount = double.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) * servings;
+            var unit = m.Groups[3].Value.StartsWith("g", StringComparison.OrdinalIgnoreCase) ? "g" : "ml";
+            return $"{amount:0} {unit}";
+        }
 
+        // Body weight from the profile, looked up once per app session
+        private static async Task<double> GetWeightKgAsync()
+        {
+            if (_weightKg.HasValue) return _weightKg.Value;
             try
             {
-                var items = System.Text.Json.JsonSerializer.Deserialize<List<AiFood>>(reply.Substring(start, end - start + 1),
-                    new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true,
-                        NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString });
-                return (items ?? new List<AiFood>())
-                    .Where(i => !string.IsNullOrWhiteSpace(i.Name) && i.Calories > 0)
-                    .Select(i => new FoodOption
+                if (MauiProgram.Services.GetService(typeof(SupabaseAuthService)) is SupabaseAuthService auth)
+                {
+                    var (ok, _, profile) = await auth.GetProfileAsync();
+                    if (ok && profile?.WeightKg is double kg and > 20 and < 300)
                     {
-                        Title = i.Name!.Trim(),
-                        Calories = i.Calories,
-                        Measurement = i.Serving?.Trim() ?? string.Empty,
-                        Reason = i.Reason?.Trim() ?? string.Empty
-                    })
-                    .ToList();
+                        _weightKg = kg;
+                        return kg;
+                    }
+                }
             }
-            catch { return new List<FoodOption>(); }
+            catch { }
+            return DefaultWeightKg;
+        }
+
+        // Post-run recovery: ~0.3 g protein per kg, and 1 g carbs per kg after an hour or more
+        // of running (0.6 g/kg for shorter runs), scaled down when that won't fit the meal's calories
+        private static (int Protein, int Carbs) RecoveryMacros(double weightKg, double runMinutes, int targetKcal)
+        {
+            var protein = 0.3 * weightKg;
+            var carbs = (runMinutes >= 60 ? 1.0 : 0.6) * weightKg;
+            var budget = targetKcal * 0.85 / 4; // grams of protein + carbs, leaving room for fat
+            if (protein + carbs > budget)
+            {
+                var scale = budget / (protein + carbs);
+                protein *= scale;
+                carbs *= scale;
+            }
+            return ((int)Math.Round(protein), (int)Math.Round(carbs));
         }
 
         private void SetFoods(IEnumerable<FoodOption> foods)

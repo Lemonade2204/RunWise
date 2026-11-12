@@ -1,4 +1,4 @@
-<api type="debug" assembly-name="Xamarin.Google.ErrorProne.Annotations" mvid="8e284a6f282848e4a1ff4868a17a0dd8">
+<api type="debug" assembly-name="Xamarin.Google.ErrorProne.Annotations" mvid="917807e6e46c489e8b0c9468d4f5aad2">
   <java-to-managed>
     <entry java-name="com/google/errorprone/annotations/CanIgnoreReturnValue" managed-name="Xamarin.Google.ErrorProne.Annotations.ICanIgnoreReturnValue, Xamarin.Google.ErrorProne.Annotations" skip-in-java-to-managed="True" managed-type-token-id="33554446" />
     <entry java-name="com/google/errorprone/annotations/CanIgnoreReturnValue" managed-name="Xamarin.Google.ErrorProne.Annotations.ICanIgnoreReturnValueInvoker, Xamarin.Google.ErrorProne.Annotations" managed-type-token-id="33554447" />

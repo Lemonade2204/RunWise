@@ -1,4 +1,4 @@
-<api type="debug" assembly-name="Xamarin.KotlinX.Coroutines.Core.Jvm" mvid="4480664f8860454081125f14c864caff">
+<api type="debug" assembly-name="Xamarin.KotlinX.Coroutines.Core.Jvm" mvid="bf66ff9604bc4521ad9f98734c400df7">
   <java-to-managed>
     <entry java-name="_COROUTINE/ArtificialStackFrames" managed-name="_COROUTINE.ArtificialStackFrames, Xamarin.KotlinX.Coroutines.Core.Jvm" managed-type-token-id="33554451" />
     <entry java-name="_COROUTINE/CoroutineDebuggingKt" managed-name="_COROUTINE.CoroutineDebuggingKt, Xamarin.KotlinX.Coroutines.Core.Jvm" managed-type-token-id="33554452" />

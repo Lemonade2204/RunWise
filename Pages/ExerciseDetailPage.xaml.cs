@@ -55,10 +55,14 @@ public partial class ExerciseDetailPage : ContentPage
                 VideoWebView.Source = v;
             }
             VideoWebView.IsVisible = true;
+            VideoHeading.IsVisible = true;
+            WatchButton.IsVisible = false;
         }
         else
         {
             VideoWebView.IsVisible = false;
+            VideoHeading.IsVisible = false;
+            WatchButton.IsVisible = true;
         }
 
         // Setup timer duration
@@ -70,6 +74,15 @@ public partial class ExerciseDetailPage : ContentPage
         // Allow navigation to previous exercise; Next enabled only if there are remaining exercises
         PrevButton.IsEnabled = idx > 0;
         NextButton.IsEnabled = idx < _exercises.Count - 1;
+    }
+
+    // Opens a YouTube search for the current exercise in the browser or YouTube app
+    private async void OnWatchClicked(object? sender, System.EventArgs e)
+    {
+        if (_index < 0 || _index >= _exercises.Count) return;
+        var query = System.Uri.EscapeDataString($"how to do {_exercises[_index].Title} exercise");
+        try { await Launcher.Default.OpenAsync($"https://www.youtube.com/results?search_query={query}"); }
+        catch { }
     }
 
     private async void OnPrevClicked(object? sender, System.EventArgs e)

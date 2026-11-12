@@ -1,4 +1,4 @@
-<api type="debug" assembly-name="Xamarin.AndroidX.Lifecycle.ViewModelSavedState.Android" mvid="88aa4bcbb2e84e87b81e5afd83e9d0c9">
+<api type="debug" assembly-name="Xamarin.AndroidX.Lifecycle.ViewModelSavedState.Android" mvid="fe4c718e57df457bb161d6328fc51acb">
   <java-to-managed>
     <entry java-name="androidx/lifecycle/AbstractSavedStateViewModelFactory" managed-name="AndroidX.Lifecycle.AbstractSavedStateViewModelFactory, Xamarin.AndroidX.Lifecycle.ViewModelSavedState.Android" managed-type-token-id="33554438" />
     <entry java-name="androidx/lifecycle/AbstractSavedStateViewModelFactory" managed-name="AndroidX.Lifecycle.AbstractSavedStateViewModelFactoryInvoker, Xamarin.AndroidX.Lifecycle.ViewModelSavedState.Android" managed-type-token-id="33554439" />

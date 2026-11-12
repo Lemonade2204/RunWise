@@ -37,6 +37,9 @@ androidx.activity.contextaware.OnContextAvailableListener;androidx.activity.cont
 AndroidX.Activity.ContextAware.IOnContextAvailableListenerImplementor, Xamarin.AndroidX.Activity;mono.androidx.activity.contextaware.OnContextAvailableListenerImplementor
 AndroidX.Activity.ContextAware.IOnContextAvailableListenerImplementor;mono.androidx.activity.contextaware.OnContextAvailableListenerImplementor
 mono.androidx.activity.contextaware.OnContextAvailableListenerImplementor;mono.androidx.activity.contextaware.OnContextAvailableListenerImplementor
+AndroidX.Activity.IExperimentalActivityApi, Xamarin.AndroidX.Activity;androidx.activity.ExperimentalActivityApi
+AndroidX.Activity.IExperimentalActivityApi;androidx.activity.ExperimentalActivityApi
+androidx.activity.ExperimentalActivityApi;androidx.activity.ExperimentalActivityApi
 AndroidX.Activity.IFullyDrawnReporterOwner, Xamarin.AndroidX.Activity;androidx.activity.FullyDrawnReporterOwner
 AndroidX.Activity.IFullyDrawnReporterOwner;androidx.activity.FullyDrawnReporterOwner
 androidx.activity.FullyDrawnReporterOwner;androidx.activity.FullyDrawnReporterOwner
@@ -46,6 +49,9 @@ androidx.activity.OnBackPressedDispatcherOwner;androidx.activity.OnBackPressedDi
 AndroidX.Activity.Result.Contract.ActivityResultContracts+PickVisualMedia+IVisualMediaType, Xamarin.AndroidX.Activity;androidx.activity.result.contract.ActivityResultContracts$PickVisualMedia$VisualMediaType
 AndroidX.Activity.Result.Contract.ActivityResultContracts.PickVisualMedia.IVisualMediaType;androidx.activity.result.contract.ActivityResultContracts$PickVisualMedia$VisualMediaType
 androidx.activity.result.contract.ActivityResultContracts$PickVisualMedia$VisualMediaType;androidx.activity.result.contract.ActivityResultContracts$PickVisualMedia$VisualMediaType
+AndroidX.Activity.Result.Contract.ActivityResultContracts+PickVisualMedia+MediaCapabilities+Companion+IHdrType, Xamarin.AndroidX.Activity;androidx.activity.result.contract.ActivityResultContracts$PickVisualMedia$MediaCapabilities$Companion$HdrType
+AndroidX.Activity.Result.Contract.ActivityResultContracts.PickVisualMedia.MediaCapabilities.Companion.IHdrType;androidx.activity.result.contract.ActivityResultContracts$PickVisualMedia$MediaCapabilities$Companion$HdrType
+androidx.activity.result.contract.ActivityResultContracts$PickVisualMedia$MediaCapabilities$Companion$HdrType;androidx.activity.result.contract.ActivityResultContracts$PickVisualMedia$MediaCapabilities$Companion$HdrType
 AndroidX.Activity.Result.IActivityResultCallback, Xamarin.AndroidX.Activity;androidx.activity.result.ActivityResultCallback
 AndroidX.Activity.Result.IActivityResultCallback;androidx.activity.result.ActivityResultCallback
 androidx.activity.result.ActivityResultCallback;androidx.activity.result.ActivityResultCallback
@@ -790,6 +796,9 @@ androidx.core.content.res.FontResourcesParserCompat$FamilyResourceEntry;androidx
 AndroidX.Core.Content.Resources.FontResourcesParserCompat+IFetchStrategy, Xamarin.AndroidX.Core;androidx.core.content.res.FontResourcesParserCompat$FetchStrategy
 AndroidX.Core.Content.Resources.FontResourcesParserCompat.IFetchStrategy;androidx.core.content.res.FontResourcesParserCompat$FetchStrategy
 androidx.core.content.res.FontResourcesParserCompat$FetchStrategy;androidx.core.content.res.FontResourcesParserCompat$FetchStrategy
+AndroidX.Core.Flagging.IAconfigPackageCompat, Xamarin.AndroidX.Core;androidx.core.flagging.AconfigPackageCompat
+AndroidX.Core.Flagging.IAconfigPackageCompat;androidx.core.flagging.AconfigPackageCompat
+androidx.core.flagging.AconfigPackageCompat;androidx.core.flagging.AconfigPackageCompat
 AndroidX.Core.Graphics.Drawable.IconCompat+IIconType, Xamarin.AndroidX.Core;androidx.core.graphics.drawable.IconCompat$IconType
 AndroidX.Core.Graphics.Drawable.IconCompat.IIconType;androidx.core.graphics.drawable.IconCompat$IconType
 androidx.core.graphics.drawable.IconCompat$IconType;androidx.core.graphics.drawable.IconCompat$IconType
@@ -1012,6 +1021,9 @@ androidx.core.view.MenuItemCompat$OnActionExpandListener;androidx.core.view.Menu
 AndroidX.Core.View.MenuItemCompat+IOnActionExpandListenerImplementor, Xamarin.AndroidX.Core;mono.androidx.core.view.MenuItemCompat_OnActionExpandListenerImplementor
 AndroidX.Core.View.MenuItemCompat.IOnActionExpandListenerImplementor;mono.androidx.core.view.MenuItemCompat_OnActionExpandListenerImplementor
 mono.androidx.core.view.MenuItemCompat_OnActionExpandListenerImplementor;mono.androidx.core.view.MenuItemCompat_OnActionExpandListenerImplementor
+AndroidX.Core.View.RoundedCornerCompat+IPosition, Xamarin.AndroidX.Core;androidx.core.view.RoundedCornerCompat$Position
+AndroidX.Core.View.RoundedCornerCompat.IPosition;androidx.core.view.RoundedCornerCompat$Position
+androidx.core.view.RoundedCornerCompat$Position;androidx.core.view.RoundedCornerCompat$Position
 AndroidX.Core.View.VelocityTrackerCompat+IVelocityTrackableMotionEventAxis, Xamarin.AndroidX.Core;androidx.core.view.VelocityTrackerCompat$VelocityTrackableMotionEventAxis
 AndroidX.Core.View.VelocityTrackerCompat.IVelocityTrackableMotionEventAxis;androidx.core.view.VelocityTrackerCompat$VelocityTrackableMotionEventAxis
 androidx.core.view.VelocityTrackerCompat$VelocityTrackableMotionEventAxis;androidx.core.view.VelocityTrackerCompat$VelocityTrackableMotionEventAxis
@@ -1177,6 +1189,204 @@ androidx.fragment.app.strictmode.FragmentStrictMode$OnViolationListener;androidx
 AndroidX.Fragment.App.StrictMode.FragmentStrictMode+IOnViolationListenerImplementor, Xamarin.AndroidX.Fragment;mono.androidx.fragment.app.strictmode.FragmentStrictMode_OnViolationListenerImplementor
 AndroidX.Fragment.App.StrictMode.FragmentStrictMode.IOnViolationListenerImplementor;mono.androidx.fragment.app.strictmode.FragmentStrictMode_OnViolationListenerImplementor
 mono.androidx.fragment.app.strictmode.FragmentStrictMode_OnViolationListenerImplementor;mono.androidx.fragment.app.strictmode.FragmentStrictMode_OnViolationListenerImplementor
+AndroidX.Health.Connect.Client.Changes.IChange, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.changes.Change
+AndroidX.Health.Connect.Client.Changes.IChange;androidx.health.connect.client.changes.Change
+androidx.health.connect.client.changes.Change;androidx.health.connect.client.changes.Change
+AndroidX.Health.Connect.Client.Feature.IExperimentalMindfulnessSessionApi, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.feature.ExperimentalMindfulnessSessionApi
+AndroidX.Health.Connect.Client.Feature.IExperimentalMindfulnessSessionApi;androidx.health.connect.client.feature.ExperimentalMindfulnessSessionApi
+androidx.health.connect.client.feature.ExperimentalMindfulnessSessionApi;androidx.health.connect.client.feature.ExperimentalMindfulnessSessionApi
+AndroidX.Health.Connect.Client.Feature.IExperimentalPersonalHealthRecordApi, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.feature.ExperimentalPersonalHealthRecordApi
+AndroidX.Health.Connect.Client.Feature.IExperimentalPersonalHealthRecordApi;androidx.health.connect.client.feature.ExperimentalPersonalHealthRecordApi
+androidx.health.connect.client.feature.ExperimentalPersonalHealthRecordApi;androidx.health.connect.client.feature.ExperimentalPersonalHealthRecordApi
+AndroidX.Health.Connect.Client.HealthConnectClientCompanion+IAvailabilityStatus, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.HealthConnectClient$Companion$AvailabilityStatus
+AndroidX.Health.Connect.Client.HealthConnectClientCompanion.IAvailabilityStatus;androidx.health.connect.client.HealthConnectClient$Companion$AvailabilityStatus
+androidx.health.connect.client.HealthConnectClient$Companion$AvailabilityStatus;androidx.health.connect.client.HealthConnectClient$Companion$AvailabilityStatus
+AndroidX.Health.Connect.Client.HealthConnectFeaturesCompanion+IFeature, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.HealthConnectFeatures$Companion$Feature
+AndroidX.Health.Connect.Client.HealthConnectFeaturesCompanion.IFeature;androidx.health.connect.client.HealthConnectFeatures$Companion$Feature
+androidx.health.connect.client.HealthConnectFeatures$Companion$Feature;androidx.health.connect.client.HealthConnectFeatures$Companion$Feature
+AndroidX.Health.Connect.Client.HealthConnectFeaturesCompanion+IFeatureStatus, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.HealthConnectFeatures$Companion$FeatureStatus
+AndroidX.Health.Connect.Client.HealthConnectFeaturesCompanion.IFeatureStatus;androidx.health.connect.client.HealthConnectFeatures$Companion$FeatureStatus
+androidx.health.connect.client.HealthConnectFeatures$Companion$FeatureStatus;androidx.health.connect.client.HealthConnectFeatures$Companion$FeatureStatus
+AndroidX.Health.Connect.Client.IExperimentalDeduplicationApi, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.ExperimentalDeduplicationApi
+AndroidX.Health.Connect.Client.IExperimentalDeduplicationApi;androidx.health.connect.client.ExperimentalDeduplicationApi
+androidx.health.connect.client.ExperimentalDeduplicationApi;androidx.health.connect.client.ExperimentalDeduplicationApi
+AndroidX.Health.Connect.Client.IHealthConnectClient, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.HealthConnectClient
+AndroidX.Health.Connect.Client.IHealthConnectClient;androidx.health.connect.client.HealthConnectClient
+androidx.health.connect.client.HealthConnectClient;androidx.health.connect.client.HealthConnectClient
+AndroidX.Health.Connect.Client.IHealthConnectFeatures, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.HealthConnectFeatures
+AndroidX.Health.Connect.Client.IHealthConnectFeatures;androidx.health.connect.client.HealthConnectFeatures
+androidx.health.connect.client.HealthConnectFeatures;androidx.health.connect.client.HealthConnectFeatures
+AndroidX.Health.Connect.Client.IPermissionController, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.PermissionController
+AndroidX.Health.Connect.Client.IPermissionController;androidx.health.connect.client.PermissionController
+androidx.health.connect.client.PermissionController;androidx.health.connect.client.PermissionController
+AndroidX.Health.Connect.Client.Records.BloodGlucoseRecord+IRelationToMeals, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.records.BloodGlucoseRecord$RelationToMeals
+AndroidX.Health.Connect.Client.Records.BloodGlucoseRecord.IRelationToMeals;androidx.health.connect.client.records.BloodGlucoseRecord$RelationToMeals
+androidx.health.connect.client.records.BloodGlucoseRecord$RelationToMeals;androidx.health.connect.client.records.BloodGlucoseRecord$RelationToMeals
+AndroidX.Health.Connect.Client.Records.BloodGlucoseRecord+ISpecimenSources, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.records.BloodGlucoseRecord$SpecimenSources
+AndroidX.Health.Connect.Client.Records.BloodGlucoseRecord.ISpecimenSources;androidx.health.connect.client.records.BloodGlucoseRecord$SpecimenSources
+androidx.health.connect.client.records.BloodGlucoseRecord$SpecimenSources;androidx.health.connect.client.records.BloodGlucoseRecord$SpecimenSources
+AndroidX.Health.Connect.Client.Records.BloodPressureRecord+IBodyPositions, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.records.BloodPressureRecord$BodyPositions
+AndroidX.Health.Connect.Client.Records.BloodPressureRecord.IBodyPositions;androidx.health.connect.client.records.BloodPressureRecord$BodyPositions
+androidx.health.connect.client.records.BloodPressureRecord$BodyPositions;androidx.health.connect.client.records.BloodPressureRecord$BodyPositions
+AndroidX.Health.Connect.Client.Records.BloodPressureRecord+IMeasurementLocations, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.records.BloodPressureRecord$MeasurementLocations
+AndroidX.Health.Connect.Client.Records.BloodPressureRecord.IMeasurementLocations;androidx.health.connect.client.records.BloodPressureRecord$MeasurementLocations
+androidx.health.connect.client.records.BloodPressureRecord$MeasurementLocations;androidx.health.connect.client.records.BloodPressureRecord$MeasurementLocations
+AndroidX.Health.Connect.Client.Records.CervicalMucusRecord+IAppearances, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.records.CervicalMucusRecord$Appearances
+AndroidX.Health.Connect.Client.Records.CervicalMucusRecord.IAppearances;androidx.health.connect.client.records.CervicalMucusRecord$Appearances
+androidx.health.connect.client.records.CervicalMucusRecord$Appearances;androidx.health.connect.client.records.CervicalMucusRecord$Appearances
+AndroidX.Health.Connect.Client.Records.CervicalMucusRecord+ISensations, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.records.CervicalMucusRecord$Sensations
+AndroidX.Health.Connect.Client.Records.CervicalMucusRecord.ISensations;androidx.health.connect.client.records.CervicalMucusRecord$Sensations
+androidx.health.connect.client.records.CervicalMucusRecord$Sensations;androidx.health.connect.client.records.CervicalMucusRecord$Sensations
+AndroidX.Health.Connect.Client.Records.ExerciseSegment+Companion+IExerciseSegmentTypes, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.records.ExerciseSegment$Companion$ExerciseSegmentTypes
+AndroidX.Health.Connect.Client.Records.ExerciseSegment.Companion.IExerciseSegmentTypes;androidx.health.connect.client.records.ExerciseSegment$Companion$ExerciseSegmentTypes
+androidx.health.connect.client.records.ExerciseSegment$Companion$ExerciseSegmentTypes;androidx.health.connect.client.records.ExerciseSegment$Companion$ExerciseSegmentTypes
+AndroidX.Health.Connect.Client.Records.ExerciseSessionRecord+IExerciseTypes, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.records.ExerciseSessionRecord$ExerciseTypes
+AndroidX.Health.Connect.Client.Records.ExerciseSessionRecord.IExerciseTypes;androidx.health.connect.client.records.ExerciseSessionRecord$ExerciseTypes
+androidx.health.connect.client.records.ExerciseSessionRecord$ExerciseTypes;androidx.health.connect.client.records.ExerciseSessionRecord$ExerciseTypes
+AndroidX.Health.Connect.Client.Records.FhirResource+Companion+IFhirResourceType, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.records.FhirResource$Companion$FhirResourceType
+AndroidX.Health.Connect.Client.Records.FhirResource.Companion.IFhirResourceType;androidx.health.connect.client.records.FhirResource$Companion$FhirResourceType
+androidx.health.connect.client.records.FhirResource$Companion$FhirResourceType;androidx.health.connect.client.records.FhirResource$Companion$FhirResourceType
+AndroidX.Health.Connect.Client.Records.IBodyTemperatureMeasurementLocations, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.records.BodyTemperatureMeasurementLocations
+AndroidX.Health.Connect.Client.Records.IBodyTemperatureMeasurementLocations;androidx.health.connect.client.records.BodyTemperatureMeasurementLocations
+androidx.health.connect.client.records.BodyTemperatureMeasurementLocations;androidx.health.connect.client.records.BodyTemperatureMeasurementLocations
+AndroidX.Health.Connect.Client.Records.IMealTypes, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.records.MealTypes
+AndroidX.Health.Connect.Client.Records.IMealTypes;androidx.health.connect.client.records.MealTypes
+androidx.health.connect.client.records.MealTypes;androidx.health.connect.client.records.MealTypes
+AndroidX.Health.Connect.Client.Records.IRecord, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.records.Record
+AndroidX.Health.Connect.Client.Records.IRecord;androidx.health.connect.client.records.Record
+androidx.health.connect.client.records.Record;androidx.health.connect.client.records.Record
+AndroidX.Health.Connect.Client.Records.MedicalResource+Companion+IMedicalResourceType, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.records.MedicalResource$Companion$MedicalResourceType
+AndroidX.Health.Connect.Client.Records.MedicalResource.Companion.IMedicalResourceType;androidx.health.connect.client.records.MedicalResource$Companion$MedicalResourceType
+androidx.health.connect.client.records.MedicalResource$Companion$MedicalResourceType;androidx.health.connect.client.records.MedicalResource$Companion$MedicalResourceType
+AndroidX.Health.Connect.Client.Records.MenstruationFlowRecord+IFlows, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.records.MenstruationFlowRecord$Flows
+AndroidX.Health.Connect.Client.Records.MenstruationFlowRecord.IFlows;androidx.health.connect.client.records.MenstruationFlowRecord$Flows
+androidx.health.connect.client.records.MenstruationFlowRecord$Flows;androidx.health.connect.client.records.MenstruationFlowRecord$Flows
+AndroidX.Health.Connect.Client.Records.Metadata.Device+IDeviceType, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.records.metadata.Device$DeviceType
+AndroidX.Health.Connect.Client.Records.Metadata.Device.IDeviceType;androidx.health.connect.client.records.metadata.Device$DeviceType
+androidx.health.connect.client.records.metadata.Device$DeviceType;androidx.health.connect.client.records.metadata.Device$DeviceType
+AndroidX.Health.Connect.Client.Records.Metadata.Metadata+Companion+IRecordingMethod, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.records.metadata.Metadata$Companion$RecordingMethod
+AndroidX.Health.Connect.Client.Records.Metadata.Metadata.Companion.IRecordingMethod;androidx.health.connect.client.records.metadata.Metadata$Companion$RecordingMethod
+androidx.health.connect.client.records.metadata.Metadata$Companion$RecordingMethod;androidx.health.connect.client.records.metadata.Metadata$Companion$RecordingMethod
+AndroidX.Health.Connect.Client.Records.MindfulnessSessionRecord+IMindfulnessSessionTypes, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.records.MindfulnessSessionRecord$MindfulnessSessionTypes
+AndroidX.Health.Connect.Client.Records.MindfulnessSessionRecord.IMindfulnessSessionTypes;androidx.health.connect.client.records.MindfulnessSessionRecord$MindfulnessSessionTypes
+androidx.health.connect.client.records.MindfulnessSessionRecord$MindfulnessSessionTypes;androidx.health.connect.client.records.MindfulnessSessionRecord$MindfulnessSessionTypes
+AndroidX.Health.Connect.Client.Records.OvulationTestRecord+IResults, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.records.OvulationTestRecord$Results
+AndroidX.Health.Connect.Client.Records.OvulationTestRecord.IResults;androidx.health.connect.client.records.OvulationTestRecord$Results
+androidx.health.connect.client.records.OvulationTestRecord$Results;androidx.health.connect.client.records.OvulationTestRecord$Results
+AndroidX.Health.Connect.Client.Records.PlannedExerciseStep+Companion+IExercisePhase, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.records.PlannedExerciseStep$Companion$ExercisePhase
+AndroidX.Health.Connect.Client.Records.PlannedExerciseStep.Companion.IExercisePhase;androidx.health.connect.client.records.PlannedExerciseStep$Companion$ExercisePhase
+androidx.health.connect.client.records.PlannedExerciseStep$Companion$ExercisePhase;androidx.health.connect.client.records.PlannedExerciseStep$Companion$ExercisePhase
+AndroidX.Health.Connect.Client.Records.SexualActivityRecord+IProtections, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.records.SexualActivityRecord$Protections
+AndroidX.Health.Connect.Client.Records.SexualActivityRecord.IProtections;androidx.health.connect.client.records.SexualActivityRecord$Protections
+androidx.health.connect.client.records.SexualActivityRecord$Protections;androidx.health.connect.client.records.SexualActivityRecord$Protections
+AndroidX.Health.Connect.Client.Records.SkinTemperatureRecord+Companion+ISkinTemperatureMeasurementLocation, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.records.SkinTemperatureRecord$Companion$SkinTemperatureMeasurementLocation
+AndroidX.Health.Connect.Client.Records.SkinTemperatureRecord.Companion.ISkinTemperatureMeasurementLocation;androidx.health.connect.client.records.SkinTemperatureRecord$Companion$SkinTemperatureMeasurementLocation
+androidx.health.connect.client.records.SkinTemperatureRecord$Companion$SkinTemperatureMeasurementLocation;androidx.health.connect.client.records.SkinTemperatureRecord$Companion$SkinTemperatureMeasurementLocation
+AndroidX.Health.Connect.Client.Records.SleepSessionRecord+IStageTypes, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.records.SleepSessionRecord$StageTypes
+AndroidX.Health.Connect.Client.Records.SleepSessionRecord.IStageTypes;androidx.health.connect.client.records.SleepSessionRecord$StageTypes
+androidx.health.connect.client.records.SleepSessionRecord$StageTypes;androidx.health.connect.client.records.SleepSessionRecord$StageTypes
+AndroidX.Health.Connect.Client.Records.Vo2MaxRecord+IMeasurementMethods, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.records.Vo2MaxRecord$MeasurementMethods
+AndroidX.Health.Connect.Client.Records.Vo2MaxRecord.IMeasurementMethods;androidx.health.connect.client.records.Vo2MaxRecord$MeasurementMethods
+androidx.health.connect.client.records.Vo2MaxRecord$MeasurementMethods;androidx.health.connect.client.records.Vo2MaxRecord$MeasurementMethods
+AndroidX.Health.Connect.Client.Request.ReadRecordsRequest+IDeduplicationStrategy, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.connect.client.request.ReadRecordsRequest$DeduplicationStrategy
+AndroidX.Health.Connect.Client.Request.ReadRecordsRequest.IDeduplicationStrategy;androidx.health.connect.client.request.ReadRecordsRequest$DeduplicationStrategy
+androidx.health.connect.client.request.ReadRecordsRequest$DeduplicationStrategy;androidx.health.connect.client.request.ReadRecordsRequest$DeduplicationStrategy
+AndroidX.Health.Platform.Client.Error.IErrorCode, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.error.ErrorCode
+AndroidX.Health.Platform.Client.Error.IErrorCode;androidx.health.platform.client.error.ErrorCode
+androidx.health.platform.client.error.ErrorCode;androidx.health.platform.client.error.ErrorCode
+AndroidX.Health.Platform.Client.Impl.Ipc.Client+IServiceGetter, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.impl.ipc.Client$ServiceGetter
+AndroidX.Health.Platform.Client.Impl.Ipc.Client.IServiceGetter;androidx.health.platform.client.impl.ipc.Client$ServiceGetter
+androidx.health.platform.client.impl.ipc.Client$ServiceGetter;androidx.health.platform.client.impl.ipc.Client$ServiceGetter
+AndroidX.Health.Platform.Client.Impl.Ipc.Internal.IExecutionTracker, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.impl.ipc.internal.ExecutionTracker
+AndroidX.Health.Platform.Client.Impl.Ipc.Internal.IExecutionTracker;androidx.health.platform.client.impl.ipc.internal.ExecutionTracker
+androidx.health.platform.client.impl.ipc.internal.ExecutionTracker;androidx.health.platform.client.impl.ipc.internal.ExecutionTracker
+AndroidX.Health.Platform.Client.Impl.Ipc.Internal.IQueueOperation, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.impl.ipc.internal.QueueOperation
+AndroidX.Health.Platform.Client.Impl.Ipc.Internal.IQueueOperation;androidx.health.platform.client.impl.ipc.internal.QueueOperation
+androidx.health.platform.client.impl.ipc.internal.QueueOperation;androidx.health.platform.client.impl.ipc.internal.QueueOperation
+AndroidX.Health.Platform.Client.Impl.Ipc.Internal.ServiceConnection+ICallback, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.impl.ipc.internal.ServiceConnection$Callback
+AndroidX.Health.Platform.Client.Impl.Ipc.Internal.ServiceConnection.ICallback;androidx.health.platform.client.impl.ipc.internal.ServiceConnection$Callback
+androidx.health.platform.client.impl.ipc.internal.ServiceConnection$Callback;androidx.health.platform.client.impl.ipc.internal.ServiceConnection$Callback
+AndroidX.Health.Platform.Client.Impl.Ipc.IRemoteFutureOperation, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.impl.ipc.RemoteFutureOperation
+AndroidX.Health.Platform.Client.Impl.Ipc.IRemoteFutureOperation;androidx.health.platform.client.impl.ipc.RemoteFutureOperation
+androidx.health.platform.client.impl.ipc.RemoteFutureOperation;androidx.health.platform.client.impl.ipc.RemoteFutureOperation
+AndroidX.Health.Platform.Client.Impl.Ipc.IRemoteOperation, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.impl.ipc.RemoteOperation
+AndroidX.Health.Platform.Client.Impl.Ipc.IRemoteOperation;androidx.health.platform.client.impl.ipc.RemoteOperation
+androidx.health.platform.client.impl.ipc.RemoteOperation;androidx.health.platform.client.impl.ipc.RemoteOperation
+AndroidX.Health.Platform.Client.Impl.Ipc.IServiceOperation, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.impl.ipc.ServiceOperation
+AndroidX.Health.Platform.Client.Impl.Ipc.IServiceOperation;androidx.health.platform.client.impl.ipc.ServiceOperation
+androidx.health.platform.client.impl.ipc.ServiceOperation;androidx.health.platform.client.impl.ipc.ServiceOperation
+AndroidX.Health.Platform.Client.Impl.Sdkservice.IGetIsInForegroundCallback, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.impl.sdkservice.IGetIsInForegroundCallback
+AndroidX.Health.Platform.Client.Impl.Sdkservice.IGetIsInForegroundCallback;androidx.health.platform.client.impl.sdkservice.IGetIsInForegroundCallback
+androidx.health.platform.client.impl.sdkservice.IGetIsInForegroundCallback;androidx.health.platform.client.impl.sdkservice.IGetIsInForegroundCallback
+AndroidX.Health.Platform.Client.Impl.Sdkservice.IGetPermissionTokenCallback, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.impl.sdkservice.IGetPermissionTokenCallback
+AndroidX.Health.Platform.Client.Impl.Sdkservice.IGetPermissionTokenCallback;androidx.health.platform.client.impl.sdkservice.IGetPermissionTokenCallback
+androidx.health.platform.client.impl.sdkservice.IGetPermissionTokenCallback;androidx.health.platform.client.impl.sdkservice.IGetPermissionTokenCallback
+AndroidX.Health.Platform.Client.Impl.Sdkservice.ISetPermissionTokenCallback, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.impl.sdkservice.ISetPermissionTokenCallback
+AndroidX.Health.Platform.Client.Impl.Sdkservice.ISetPermissionTokenCallback;androidx.health.platform.client.impl.sdkservice.ISetPermissionTokenCallback
+androidx.health.platform.client.impl.sdkservice.ISetPermissionTokenCallback;androidx.health.platform.client.impl.sdkservice.ISetPermissionTokenCallback
+AndroidX.Health.Platform.Client.Proto.IExperimentalApi, Xamarin.AndroidX.Health.Connect.ConnectClientExternalProtobuf;androidx.health.platform.client.proto.ExperimentalApi
+AndroidX.Health.Platform.Client.Proto.IExperimentalApi;androidx.health.platform.client.proto.ExperimentalApi
+androidx.health.platform.client.proto.ExperimentalApi;androidx.health.platform.client.proto.ExperimentalApi
+AndroidX.Health.Platform.Client.Service.IAggregateDataCallback, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.service.IAggregateDataCallback
+AndroidX.Health.Platform.Client.Service.IAggregateDataCallback;androidx.health.platform.client.service.IAggregateDataCallback
+androidx.health.platform.client.service.IAggregateDataCallback;androidx.health.platform.client.service.IAggregateDataCallback
+AndroidX.Health.Platform.Client.Service.IClearOnChangesListenerCallback, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.service.IClearOnChangesListenerCallback
+AndroidX.Health.Platform.Client.Service.IClearOnChangesListenerCallback;androidx.health.platform.client.service.IClearOnChangesListenerCallback
+androidx.health.platform.client.service.IClearOnChangesListenerCallback;androidx.health.platform.client.service.IClearOnChangesListenerCallback
+AndroidX.Health.Platform.Client.Service.IDeleteDataCallback, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.service.IDeleteDataCallback
+AndroidX.Health.Platform.Client.Service.IDeleteDataCallback;androidx.health.platform.client.service.IDeleteDataCallback
+androidx.health.platform.client.service.IDeleteDataCallback;androidx.health.platform.client.service.IDeleteDataCallback
+AndroidX.Health.Platform.Client.Service.IDeleteDataRangeCallback, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.service.IDeleteDataRangeCallback
+AndroidX.Health.Platform.Client.Service.IDeleteDataRangeCallback;androidx.health.platform.client.service.IDeleteDataRangeCallback
+androidx.health.platform.client.service.IDeleteDataRangeCallback;androidx.health.platform.client.service.IDeleteDataRangeCallback
+AndroidX.Health.Platform.Client.Service.IFilterGrantedPermissionsCallback, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.service.IFilterGrantedPermissionsCallback
+AndroidX.Health.Platform.Client.Service.IFilterGrantedPermissionsCallback;androidx.health.platform.client.service.IFilterGrantedPermissionsCallback
+androidx.health.platform.client.service.IFilterGrantedPermissionsCallback;androidx.health.platform.client.service.IFilterGrantedPermissionsCallback
+AndroidX.Health.Platform.Client.Service.IGetChangesCallback, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.service.IGetChangesCallback
+AndroidX.Health.Platform.Client.Service.IGetChangesCallback;androidx.health.platform.client.service.IGetChangesCallback
+androidx.health.platform.client.service.IGetChangesCallback;androidx.health.platform.client.service.IGetChangesCallback
+AndroidX.Health.Platform.Client.Service.IGetChangesTokenCallback, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.service.IGetChangesTokenCallback
+AndroidX.Health.Platform.Client.Service.IGetChangesTokenCallback;androidx.health.platform.client.service.IGetChangesTokenCallback
+androidx.health.platform.client.service.IGetChangesTokenCallback;androidx.health.platform.client.service.IGetChangesTokenCallback
+AndroidX.Health.Platform.Client.Service.IGetGrantedPermissionsCallback, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.service.IGetGrantedPermissionsCallback
+AndroidX.Health.Platform.Client.Service.IGetGrantedPermissionsCallback;androidx.health.platform.client.service.IGetGrantedPermissionsCallback
+androidx.health.platform.client.service.IGetGrantedPermissionsCallback;androidx.health.platform.client.service.IGetGrantedPermissionsCallback
+AndroidX.Health.Platform.Client.Service.IHealthDataService, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.service.IHealthDataService
+AndroidX.Health.Platform.Client.Service.IHealthDataService;androidx.health.platform.client.service.IHealthDataService
+androidx.health.platform.client.service.IHealthDataService;androidx.health.platform.client.service.IHealthDataService
+AndroidX.Health.Platform.Client.Service.IInsertDataCallback, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.service.IInsertDataCallback
+AndroidX.Health.Platform.Client.Service.IInsertDataCallback;androidx.health.platform.client.service.IInsertDataCallback
+androidx.health.platform.client.service.IInsertDataCallback;androidx.health.platform.client.service.IInsertDataCallback
+AndroidX.Health.Platform.Client.Service.IOnChangesListener, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.service.IOnChangesListener
+AndroidX.Health.Platform.Client.Service.IOnChangesListener;androidx.health.platform.client.service.IOnChangesListener
+androidx.health.platform.client.service.IOnChangesListener;androidx.health.platform.client.service.IOnChangesListener
+AndroidX.Health.Platform.Client.Service.IReadDataCallback, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.service.IReadDataCallback
+AndroidX.Health.Platform.Client.Service.IReadDataCallback;androidx.health.platform.client.service.IReadDataCallback
+androidx.health.platform.client.service.IReadDataCallback;androidx.health.platform.client.service.IReadDataCallback
+AndroidX.Health.Platform.Client.Service.IReadDataRangeCallback, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.service.IReadDataRangeCallback
+AndroidX.Health.Platform.Client.Service.IReadDataRangeCallback;androidx.health.platform.client.service.IReadDataRangeCallback
+androidx.health.platform.client.service.IReadDataRangeCallback;androidx.health.platform.client.service.IReadDataRangeCallback
+AndroidX.Health.Platform.Client.Service.IReadExerciseRouteCallback, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.service.IReadExerciseRouteCallback
+AndroidX.Health.Platform.Client.Service.IReadExerciseRouteCallback;androidx.health.platform.client.service.IReadExerciseRouteCallback
+androidx.health.platform.client.service.IReadExerciseRouteCallback;androidx.health.platform.client.service.IReadExerciseRouteCallback
+AndroidX.Health.Platform.Client.Service.IRegisterForDataNotificationsCallback, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.service.IRegisterForDataNotificationsCallback
+AndroidX.Health.Platform.Client.Service.IRegisterForDataNotificationsCallback;androidx.health.platform.client.service.IRegisterForDataNotificationsCallback
+androidx.health.platform.client.service.IRegisterForDataNotificationsCallback;androidx.health.platform.client.service.IRegisterForDataNotificationsCallback
+AndroidX.Health.Platform.Client.Service.IRevokeAllPermissionsCallback, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.service.IRevokeAllPermissionsCallback
+AndroidX.Health.Platform.Client.Service.IRevokeAllPermissionsCallback;androidx.health.platform.client.service.IRevokeAllPermissionsCallback
+androidx.health.platform.client.service.IRevokeAllPermissionsCallback;androidx.health.platform.client.service.IRevokeAllPermissionsCallback
+AndroidX.Health.Platform.Client.Service.ISetOnChangesListenerCallback, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.service.ISetOnChangesListenerCallback
+AndroidX.Health.Platform.Client.Service.ISetOnChangesListenerCallback;androidx.health.platform.client.service.ISetOnChangesListenerCallback
+androidx.health.platform.client.service.ISetOnChangesListenerCallback;androidx.health.platform.client.service.ISetOnChangesListenerCallback
+AndroidX.Health.Platform.Client.Service.IUnregisterFromDataNotificationsCallback, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.service.IUnregisterFromDataNotificationsCallback
+AndroidX.Health.Platform.Client.Service.IUnregisterFromDataNotificationsCallback;androidx.health.platform.client.service.IUnregisterFromDataNotificationsCallback
+androidx.health.platform.client.service.IUnregisterFromDataNotificationsCallback;androidx.health.platform.client.service.IUnregisterFromDataNotificationsCallback
+AndroidX.Health.Platform.Client.Service.IUpdateDataCallback, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.service.IUpdateDataCallback
+AndroidX.Health.Platform.Client.Service.IUpdateDataCallback;androidx.health.platform.client.service.IUpdateDataCallback
+androidx.health.platform.client.service.IUpdateDataCallback;androidx.health.platform.client.service.IUpdateDataCallback
+AndroidX.Health.Platform.Client.Service.IUpsertExerciseRouteCallback, Xamarin.AndroidX.Health.Connect.ConnectClient;androidx.health.platform.client.service.IUpsertExerciseRouteCallback
+AndroidX.Health.Platform.Client.Service.IUpsertExerciseRouteCallback;androidx.health.platform.client.service.IUpsertExerciseRouteCallback
+androidx.health.platform.client.service.IUpsertExerciseRouteCallback;androidx.health.platform.client.service.IUpsertExerciseRouteCallback
 AndroidX.Lifecycle.IDefaultLifecycleObserver, Xamarin.AndroidX.Lifecycle.Common.Jvm;androidx.lifecycle.DefaultLifecycleObserver
 AndroidX.Lifecycle.IDefaultLifecycleObserver;androidx.lifecycle.DefaultLifecycleObserver
 androidx.lifecycle.DefaultLifecycleObserver;androidx.lifecycle.DefaultLifecycleObserver
@@ -1294,6 +1504,21 @@ mono.androidx.navigation.ui.AppBarConfiguration_OnNavigateUpListenerImplementor;
 AndroidX.Navigation.UI.INavigationUiSaveStateControl, Xamarin.AndroidX.Navigation.UI;androidx.navigation.ui.NavigationUiSaveStateControl
 AndroidX.Navigation.UI.INavigationUiSaveStateControl;androidx.navigation.ui.NavigationUiSaveStateControl
 androidx.navigation.ui.NavigationUiSaveStateControl;androidx.navigation.ui.NavigationUiSaveStateControl
+AndroidX.NavigationEvent.INavigationEventDispatcherOwner, Xamarin.AndroidX.NavigationEvent.Android;androidx.navigationevent.NavigationEventDispatcherOwner
+AndroidX.NavigationEvent.INavigationEventDispatcherOwner;androidx.navigationevent.NavigationEventDispatcherOwner
+androidx.navigationevent.NavigationEventDispatcherOwner;androidx.navigationevent.NavigationEventDispatcherOwner
+AndroidX.NavigationEvent.IOnBackCompletedFallback, Xamarin.AndroidX.NavigationEvent.Android;androidx.navigationevent.OnBackCompletedFallback
+AndroidX.NavigationEvent.IOnBackCompletedFallback;androidx.navigationevent.OnBackCompletedFallback
+androidx.navigationevent.OnBackCompletedFallback;androidx.navigationevent.OnBackCompletedFallback
+AndroidX.NavigationEvent.NavigationEvent+ISwipeEdge, Xamarin.AndroidX.NavigationEvent.Android;androidx.navigationevent.NavigationEvent$SwipeEdge
+AndroidX.NavigationEvent.NavigationEvent.ISwipeEdge;androidx.navigationevent.NavigationEvent$SwipeEdge
+androidx.navigationevent.NavigationEvent$SwipeEdge;androidx.navigationevent.NavigationEvent$SwipeEdge
+AndroidX.NavigationEvent.NavigationEventDispatcher+IPriority, Xamarin.AndroidX.NavigationEvent.Android;androidx.navigationevent.NavigationEventDispatcher$Priority
+AndroidX.NavigationEvent.NavigationEventDispatcher.IPriority;androidx.navigationevent.NavigationEventDispatcher$Priority
+androidx.navigationevent.NavigationEventDispatcher$Priority;androidx.navigationevent.NavigationEventDispatcher$Priority
+AndroidX.NavigationEvent.NavigationEventTransitionState+IDirection, Xamarin.AndroidX.NavigationEvent.Android;androidx.navigationevent.NavigationEventTransitionState$Direction
+AndroidX.NavigationEvent.NavigationEventTransitionState.IDirection;androidx.navigationevent.NavigationEventTransitionState$Direction
+androidx.navigationevent.NavigationEventTransitionState$Direction;androidx.navigationevent.NavigationEventTransitionState$Direction
 AndroidX.ProfileInstallers.ProfileInstaller+IDiagnosticCode, Xamarin.AndroidX.ProfileInstaller.ProfileInstaller;androidx.profileinstaller.ProfileInstaller$DiagnosticCode
 AndroidX.ProfileInstallers.ProfileInstaller.IDiagnosticCode;androidx.profileinstaller.ProfileInstaller$DiagnosticCode
 androidx.profileinstaller.ProfileInstaller$DiagnosticCode;androidx.profileinstaller.ProfileInstaller$DiagnosticCode
@@ -1372,6 +1597,168 @@ androidx.resourceinspection.annotation.Attribute;androidx.resourceinspection.ann
 AndroidX.ResourceInspection.Annotation.IAttributeIntMap, Xamarin.AndroidX.ResourceInspection.Annotation;androidx.resourceinspection.annotation.Attribute$IntMap
 AndroidX.ResourceInspection.Annotation.IAttributeIntMap;androidx.resourceinspection.annotation.Attribute$IntMap
 androidx.resourceinspection.annotation.Attribute$IntMap;androidx.resourceinspection.annotation.Attribute$IntMap
+AndroidX.Room.IAutoMigration, Xamarin.AndroidX.Room.Common.JVM;androidx.room.AutoMigration
+AndroidX.Room.IAutoMigration;androidx.room.AutoMigration
+androidx.room.AutoMigration;androidx.room.AutoMigration
+AndroidX.Room.IBuiltInTypeConverters, Xamarin.AndroidX.Room.Common.JVM;androidx.room.BuiltInTypeConverters
+AndroidX.Room.IBuiltInTypeConverters;androidx.room.BuiltInTypeConverters
+androidx.room.BuiltInTypeConverters;androidx.room.BuiltInTypeConverters
+AndroidX.Room.IColumnInfo, Xamarin.AndroidX.Room.Common.JVM;androidx.room.ColumnInfo
+AndroidX.Room.IColumnInfo;androidx.room.ColumnInfo
+androidx.room.ColumnInfo;androidx.room.ColumnInfo
+AndroidX.Room.IColumnInfoCollate, Xamarin.AndroidX.Room.Common.JVM;androidx.room.ColumnInfo$Collate
+AndroidX.Room.IColumnInfoCollate;androidx.room.ColumnInfo$Collate
+androidx.room.ColumnInfo$Collate;androidx.room.ColumnInfo$Collate
+AndroidX.Room.IColumnInfoSQLiteTypeAffinity, Xamarin.AndroidX.Room.Common.JVM;androidx.room.ColumnInfo$SQLiteTypeAffinity
+AndroidX.Room.IColumnInfoSQLiteTypeAffinity;androidx.room.ColumnInfo$SQLiteTypeAffinity
+androidx.room.ColumnInfo$SQLiteTypeAffinity;androidx.room.ColumnInfo$SQLiteTypeAffinity
+AndroidX.Room.IConstructedBy, Xamarin.AndroidX.Room.Common.JVM;androidx.room.ConstructedBy
+AndroidX.Room.IConstructedBy;androidx.room.ConstructedBy
+androidx.room.ConstructedBy;androidx.room.ConstructedBy
+AndroidX.Room.IDao, Xamarin.AndroidX.Room.Common.JVM;androidx.room.Dao
+AndroidX.Room.IDao;androidx.room.Dao
+androidx.room.Dao;androidx.room.Dao
+AndroidX.Room.IDatabase, Xamarin.AndroidX.Room.Common.JVM;androidx.room.Database
+AndroidX.Room.IDatabase;androidx.room.Database
+androidx.room.Database;androidx.room.Database
+AndroidX.Room.IDatabaseView, Xamarin.AndroidX.Room.Common.JVM;androidx.room.DatabaseView
+AndroidX.Room.IDatabaseView;androidx.room.DatabaseView
+androidx.room.DatabaseView;androidx.room.DatabaseView
+AndroidX.Room.IDelete, Xamarin.AndroidX.Room.Common.JVM;androidx.room.Delete
+AndroidX.Room.IDelete;androidx.room.Delete
+androidx.room.Delete;androidx.room.Delete
+AndroidX.Room.IDeleteColumn, Xamarin.AndroidX.Room.Common.JVM;androidx.room.DeleteColumn
+AndroidX.Room.IDeleteColumn;androidx.room.DeleteColumn
+androidx.room.DeleteColumn;androidx.room.DeleteColumn
+AndroidX.Room.IDeleteColumnEntries, Xamarin.AndroidX.Room.Common.JVM;androidx.room.DeleteColumn$Entries
+AndroidX.Room.IDeleteColumnEntries;androidx.room.DeleteColumn$Entries
+androidx.room.DeleteColumn$Entries;androidx.room.DeleteColumn$Entries
+AndroidX.Room.IDeleteTable, Xamarin.AndroidX.Room.Common.JVM;androidx.room.DeleteTable
+AndroidX.Room.IDeleteTable;androidx.room.DeleteTable
+androidx.room.DeleteTable;androidx.room.DeleteTable
+AndroidX.Room.IDeleteTableEntries, Xamarin.AndroidX.Room.Common.JVM;androidx.room.DeleteTable$Entries
+AndroidX.Room.IDeleteTableEntries;androidx.room.DeleteTable$Entries
+androidx.room.DeleteTable$Entries;androidx.room.DeleteTable$Entries
+AndroidX.Room.IEmbedded, Xamarin.AndroidX.Room.Common.JVM;androidx.room.Embedded
+AndroidX.Room.IEmbedded;androidx.room.Embedded
+androidx.room.Embedded;androidx.room.Embedded
+AndroidX.Room.IEntity, Xamarin.AndroidX.Room.Common.JVM;androidx.room.Entity
+AndroidX.Room.IEntity;androidx.room.Entity
+androidx.room.Entity;androidx.room.Entity
+AndroidX.Room.IExperimentalRoomApi, Xamarin.AndroidX.Room.Runtime.Android;androidx.room.ExperimentalRoomApi
+AndroidX.Room.IExperimentalRoomApi;androidx.room.ExperimentalRoomApi
+androidx.room.ExperimentalRoomApi;androidx.room.ExperimentalRoomApi
+AndroidX.Room.IForeignKey, Xamarin.AndroidX.Room.Common.JVM;androidx.room.ForeignKey
+AndroidX.Room.IForeignKey;androidx.room.ForeignKey
+androidx.room.ForeignKey;androidx.room.ForeignKey
+AndroidX.Room.IForeignKeyAction, Xamarin.AndroidX.Room.Common.JVM;androidx.room.ForeignKey$Action
+AndroidX.Room.IForeignKeyAction;androidx.room.ForeignKey$Action
+androidx.room.ForeignKey$Action;androidx.room.ForeignKey$Action
+AndroidX.Room.IFts3, Xamarin.AndroidX.Room.Common.JVM;androidx.room.Fts3
+AndroidX.Room.IFts3;androidx.room.Fts3
+androidx.room.Fts3;androidx.room.Fts3
+AndroidX.Room.IFts4, Xamarin.AndroidX.Room.Common.JVM;androidx.room.Fts4
+AndroidX.Room.IFts4;androidx.room.Fts4
+androidx.room.Fts4;androidx.room.Fts4
+AndroidX.Room.IIgnore, Xamarin.AndroidX.Room.Common.JVM;androidx.room.Ignore
+AndroidX.Room.IIgnore;androidx.room.Ignore
+androidx.room.Ignore;androidx.room.Ignore
+AndroidX.Room.IIndex, Xamarin.AndroidX.Room.Common.JVM;androidx.room.Index
+AndroidX.Room.IIndex;androidx.room.Index
+androidx.room.Index;androidx.room.Index
+AndroidX.Room.IInsert, Xamarin.AndroidX.Room.Common.JVM;androidx.room.Insert
+AndroidX.Room.IInsert;androidx.room.Insert
+androidx.room.Insert;androidx.room.Insert
+AndroidX.Room.IJunction, Xamarin.AndroidX.Room.Common.JVM;androidx.room.Junction
+AndroidX.Room.IJunction;androidx.room.Junction
+androidx.room.Junction;androidx.room.Junction
+AndroidX.Room.IMapColumn, Xamarin.AndroidX.Room.Common.JVM;androidx.room.MapColumn
+AndroidX.Room.IMapColumn;androidx.room.MapColumn
+androidx.room.MapColumn;androidx.room.MapColumn
+AndroidX.Room.IMapInfo, Xamarin.AndroidX.Room.Common.JVM;androidx.room.MapInfo
+AndroidX.Room.IMapInfo;androidx.room.MapInfo
+androidx.room.MapInfo;androidx.room.MapInfo
+AndroidX.Room.IMultiInstanceInvalidationCallback, Xamarin.AndroidX.Room.Runtime.Android;androidx.room.IMultiInstanceInvalidationCallback
+AndroidX.Room.IMultiInstanceInvalidationCallback;androidx.room.IMultiInstanceInvalidationCallback
+androidx.room.IMultiInstanceInvalidationCallback;androidx.room.IMultiInstanceInvalidationCallback
+AndroidX.Room.IMultiInstanceInvalidationServiceInterface, Xamarin.AndroidX.Room.Runtime.Android;androidx.room.IMultiInstanceInvalidationService
+AndroidX.Room.IMultiInstanceInvalidationServiceInterface;androidx.room.IMultiInstanceInvalidationService
+androidx.room.IMultiInstanceInvalidationService;androidx.room.IMultiInstanceInvalidationService
+AndroidX.Room.IOnConflictStrategy, Xamarin.AndroidX.Room.Common.JVM;androidx.room.OnConflictStrategy
+AndroidX.Room.IOnConflictStrategy;androidx.room.OnConflictStrategy
+androidx.room.OnConflictStrategy;androidx.room.OnConflictStrategy
+AndroidX.Room.IPooledConnection, Xamarin.AndroidX.Room.Runtime.Android;androidx.room.PooledConnection
+AndroidX.Room.IPooledConnection;androidx.room.PooledConnection
+androidx.room.PooledConnection;androidx.room.PooledConnection
+AndroidX.Room.IPrimaryKey, Xamarin.AndroidX.Room.Common.JVM;androidx.room.PrimaryKey
+AndroidX.Room.IPrimaryKey;androidx.room.PrimaryKey
+androidx.room.PrimaryKey;androidx.room.PrimaryKey
+AndroidX.Room.IProvidedAutoMigrationSpec, Xamarin.AndroidX.Room.Common.JVM;androidx.room.ProvidedAutoMigrationSpec
+AndroidX.Room.IProvidedAutoMigrationSpec;androidx.room.ProvidedAutoMigrationSpec
+androidx.room.ProvidedAutoMigrationSpec;androidx.room.ProvidedAutoMigrationSpec
+AndroidX.Room.IProvidedTypeConverter, Xamarin.AndroidX.Room.Common.JVM;androidx.room.ProvidedTypeConverter
+AndroidX.Room.IProvidedTypeConverter;androidx.room.ProvidedTypeConverter
+androidx.room.ProvidedTypeConverter;androidx.room.ProvidedTypeConverter
+AndroidX.Room.IQuery, Xamarin.AndroidX.Room.Common.JVM;androidx.room.Query
+AndroidX.Room.IQuery;androidx.room.Query
+androidx.room.Query;androidx.room.Query
+AndroidX.Room.IRawQuery, Xamarin.AndroidX.Room.Common.JVM;androidx.room.RawQuery
+AndroidX.Room.IRawQuery;androidx.room.RawQuery
+androidx.room.RawQuery;androidx.room.RawQuery
+AndroidX.Room.IRelation, Xamarin.AndroidX.Room.Common.JVM;androidx.room.Relation
+AndroidX.Room.IRelation;androidx.room.Relation
+androidx.room.Relation;androidx.room.Relation
+AndroidX.Room.IRenameColumn, Xamarin.AndroidX.Room.Common.JVM;androidx.room.RenameColumn
+AndroidX.Room.IRenameColumn;androidx.room.RenameColumn
+androidx.room.RenameColumn;androidx.room.RenameColumn
+AndroidX.Room.IRenameColumnEntries, Xamarin.AndroidX.Room.Common.JVM;androidx.room.RenameColumn$Entries
+AndroidX.Room.IRenameColumnEntries;androidx.room.RenameColumn$Entries
+androidx.room.RenameColumn$Entries;androidx.room.RenameColumn$Entries
+AndroidX.Room.IRenameTable, Xamarin.AndroidX.Room.Common.JVM;androidx.room.RenameTable
+AndroidX.Room.IRenameTable;androidx.room.RenameTable
+androidx.room.RenameTable;androidx.room.RenameTable
+AndroidX.Room.IRenameTableEntries, Xamarin.AndroidX.Room.Common.JVM;androidx.room.RenameTable$Entries
+AndroidX.Room.IRenameTableEntries;androidx.room.RenameTable$Entries
+androidx.room.RenameTable$Entries;androidx.room.RenameTable$Entries
+AndroidX.Room.IRewriteQueriesToDropUnusedColumns, Xamarin.AndroidX.Room.Common.JVM;androidx.room.RewriteQueriesToDropUnusedColumns
+AndroidX.Room.IRewriteQueriesToDropUnusedColumns;androidx.room.RewriteQueriesToDropUnusedColumns
+androidx.room.RewriteQueriesToDropUnusedColumns;androidx.room.RewriteQueriesToDropUnusedColumns
+AndroidX.Room.IRoomDatabaseConstructor, Xamarin.AndroidX.Room.Runtime.Android;androidx.room.RoomDatabaseConstructor
+AndroidX.Room.IRoomDatabaseConstructor;androidx.room.RoomDatabaseConstructor
+androidx.room.RoomDatabaseConstructor;androidx.room.RoomDatabaseConstructor
+AndroidX.Room.IRoomOpenDelegateMarker, Xamarin.AndroidX.Room.Runtime.Android;androidx.room.RoomOpenDelegateMarker
+AndroidX.Room.IRoomOpenDelegateMarker;androidx.room.RoomOpenDelegateMarker
+androidx.room.RoomOpenDelegateMarker;androidx.room.RoomOpenDelegateMarker
+AndroidX.Room.ISkipQueryVerification, Xamarin.AndroidX.Room.Common.JVM;androidx.room.SkipQueryVerification
+AndroidX.Room.ISkipQueryVerification;androidx.room.SkipQueryVerification
+androidx.room.SkipQueryVerification;androidx.room.SkipQueryVerification
+AndroidX.Room.ITransaction, Xamarin.AndroidX.Room.Common.JVM;androidx.room.Transaction
+AndroidX.Room.ITransaction;androidx.room.Transaction
+androidx.room.Transaction;androidx.room.Transaction
+AndroidX.Room.ITransactionScope, Xamarin.AndroidX.Room.Runtime.Android;androidx.room.TransactionScope
+AndroidX.Room.ITransactionScope;androidx.room.TransactionScope
+androidx.room.TransactionScope;androidx.room.TransactionScope
+AndroidX.Room.ITransactor, Xamarin.AndroidX.Room.Runtime.Android;androidx.room.Transactor
+AndroidX.Room.ITransactor;androidx.room.Transactor
+androidx.room.Transactor;androidx.room.Transactor
+AndroidX.Room.ITypeConverter, Xamarin.AndroidX.Room.Common.JVM;androidx.room.TypeConverter
+AndroidX.Room.ITypeConverter;androidx.room.TypeConverter
+androidx.room.TypeConverter;androidx.room.TypeConverter
+AndroidX.Room.ITypeConverters, Xamarin.AndroidX.Room.Common.JVM;androidx.room.TypeConverters
+AndroidX.Room.ITypeConverters;androidx.room.TypeConverters
+androidx.room.TypeConverters;androidx.room.TypeConverters
+AndroidX.Room.IUpdate, Xamarin.AndroidX.Room.Common.JVM;androidx.room.Update
+AndroidX.Room.IUpdate;androidx.room.Update
+androidx.room.Update;androidx.room.Update
+AndroidX.Room.IUpsert, Xamarin.AndroidX.Room.Common.JVM;androidx.room.Upsert
+AndroidX.Room.IUpsert;androidx.room.Upsert
+androidx.room.Upsert;androidx.room.Upsert
+AndroidX.Room.Migration.IAutoMigrationSpec, Xamarin.AndroidX.Room.Runtime.Android;androidx.room.migration.AutoMigrationSpec
+AndroidX.Room.Migration.IAutoMigrationSpec;androidx.room.migration.AutoMigrationSpec
+androidx.room.migration.AutoMigrationSpec;androidx.room.migration.AutoMigrationSpec
+AndroidX.Room.RoomDatabase+IQueryCallback, Xamarin.AndroidX.Room.Runtime.Android;androidx.room.RoomDatabase$QueryCallback
+AndroidX.Room.RoomDatabase.IQueryCallback;androidx.room.RoomDatabase$QueryCallback
+androidx.room.RoomDatabase$QueryCallback;androidx.room.RoomDatabase$QueryCallback
 AndroidX.SavedState.ISavedStateRegistryOwner, Xamarin.AndroidX.SavedState.SavedState.Android;androidx.savedstate.SavedStateRegistryOwner
 AndroidX.SavedState.ISavedStateRegistryOwner;androidx.savedstate.SavedStateRegistryOwner
 androidx.savedstate.SavedStateRegistryOwner;androidx.savedstate.SavedStateRegistryOwner
@@ -1387,6 +1774,36 @@ androidx.slidingpanelayout.widget.SlidingPaneLayout$PanelSlideListener;androidx.
 AndroidX.SlidingPaneLayout.Widget.SlidingPaneLayout+IPanelSlideListenerImplementor, Xamarin.AndroidX.SlidingPaneLayout;mono.androidx.slidingpanelayout.widget.SlidingPaneLayout_PanelSlideListenerImplementor
 AndroidX.SlidingPaneLayout.Widget.SlidingPaneLayout.IPanelSlideListenerImplementor;mono.androidx.slidingpanelayout.widget.SlidingPaneLayout_PanelSlideListenerImplementor
 mono.androidx.slidingpanelayout.widget.SlidingPaneLayout_PanelSlideListenerImplementor;mono.androidx.slidingpanelayout.widget.SlidingPaneLayout_PanelSlideListenerImplementor
+AndroidX.Sqlite.Db.ISupportSQLiteDatabase, Xamarin.AndroidX.Sqlite.Android;androidx.sqlite.db.SupportSQLiteDatabase
+AndroidX.Sqlite.Db.ISupportSQLiteDatabase;androidx.sqlite.db.SupportSQLiteDatabase
+androidx.sqlite.db.SupportSQLiteDatabase;androidx.sqlite.db.SupportSQLiteDatabase
+AndroidX.Sqlite.Db.ISupportSQLiteOpenHelper, Xamarin.AndroidX.Sqlite.Android;androidx.sqlite.db.SupportSQLiteOpenHelper
+AndroidX.Sqlite.Db.ISupportSQLiteOpenHelper;androidx.sqlite.db.SupportSQLiteOpenHelper
+androidx.sqlite.db.SupportSQLiteOpenHelper;androidx.sqlite.db.SupportSQLiteOpenHelper
+AndroidX.Sqlite.Db.ISupportSQLiteOpenHelperFactory, Xamarin.AndroidX.Sqlite.Android;androidx.sqlite.db.SupportSQLiteOpenHelper$Factory
+AndroidX.Sqlite.Db.ISupportSQLiteOpenHelperFactory;androidx.sqlite.db.SupportSQLiteOpenHelper$Factory
+androidx.sqlite.db.SupportSQLiteOpenHelper$Factory;androidx.sqlite.db.SupportSQLiteOpenHelper$Factory
+AndroidX.Sqlite.Db.ISupportSQLiteProgram, Xamarin.AndroidX.Sqlite.Android;androidx.sqlite.db.SupportSQLiteProgram
+AndroidX.Sqlite.Db.ISupportSQLiteProgram;androidx.sqlite.db.SupportSQLiteProgram
+androidx.sqlite.db.SupportSQLiteProgram;androidx.sqlite.db.SupportSQLiteProgram
+AndroidX.Sqlite.Db.ISupportSQLiteQuery, Xamarin.AndroidX.Sqlite.Android;androidx.sqlite.db.SupportSQLiteQuery
+AndroidX.Sqlite.Db.ISupportSQLiteQuery;androidx.sqlite.db.SupportSQLiteQuery
+androidx.sqlite.db.SupportSQLiteQuery;androidx.sqlite.db.SupportSQLiteQuery
+AndroidX.Sqlite.Db.ISupportSQLiteStatement, Xamarin.AndroidX.Sqlite.Android;androidx.sqlite.db.SupportSQLiteStatement
+AndroidX.Sqlite.Db.ISupportSQLiteStatement;androidx.sqlite.db.SupportSQLiteStatement
+androidx.sqlite.db.SupportSQLiteStatement;androidx.sqlite.db.SupportSQLiteStatement
+AndroidX.Sqlite.IDataType, Xamarin.AndroidX.Sqlite.Android;androidx.sqlite.DataType
+AndroidX.Sqlite.IDataType;androidx.sqlite.DataType
+androidx.sqlite.DataType;androidx.sqlite.DataType
+AndroidX.Sqlite.ISQLiteConnection, Xamarin.AndroidX.Sqlite.Android;androidx.sqlite.SQLiteConnection
+AndroidX.Sqlite.ISQLiteConnection;androidx.sqlite.SQLiteConnection
+androidx.sqlite.SQLiteConnection;androidx.sqlite.SQLiteConnection
+AndroidX.Sqlite.ISQLiteDriver, Xamarin.AndroidX.Sqlite.Android;androidx.sqlite.SQLiteDriver
+AndroidX.Sqlite.ISQLiteDriver;androidx.sqlite.SQLiteDriver
+androidx.sqlite.SQLiteDriver;androidx.sqlite.SQLiteDriver
+AndroidX.Sqlite.ISQLiteStatement, Xamarin.AndroidX.Sqlite.Android;androidx.sqlite.SQLiteStatement
+AndroidX.Sqlite.ISQLiteStatement;androidx.sqlite.SQLiteStatement
+androidx.sqlite.SQLiteStatement;androidx.sqlite.SQLiteStatement
 AndroidX.Startup.IInitializer, Xamarin.AndroidX.Startup.StartupRuntime;androidx.startup.Initializer
 AndroidX.Startup.IInitializer;androidx.startup.Initializer
 androidx.startup.Initializer;androidx.startup.Initializer
@@ -1549,6 +1966,96 @@ androidx.window.layout.WindowMetricsCalculator;androidx.window.layout.WindowMetr
 AndroidX.Window.Layout.IWindowMetricsCalculatorDecorator, Xamarin.AndroidX.Window;androidx.window.layout.WindowMetricsCalculatorDecorator
 AndroidX.Window.Layout.IWindowMetricsCalculatorDecorator;androidx.window.layout.WindowMetricsCalculatorDecorator
 androidx.window.layout.WindowMetricsCalculatorDecorator;androidx.window.layout.WindowMetricsCalculatorDecorator
+AndroidX.Work.Configuration+IProvider, Xamarin.AndroidX.Work.Runtime;androidx.work.Configuration$Provider
+AndroidX.Work.Configuration.IProvider;androidx.work.Configuration$Provider
+androidx.work.Configuration$Provider;androidx.work.Configuration$Provider
+AndroidX.Work.IClock, Xamarin.AndroidX.Work.Runtime;androidx.work.Clock
+AndroidX.Work.IClock;androidx.work.Clock
+androidx.work.Clock;androidx.work.Clock
+AndroidX.Work.IExperimentalConfigurationApi, Xamarin.AndroidX.Work.Runtime;androidx.work.ExperimentalConfigurationApi
+AndroidX.Work.IExperimentalConfigurationApi;androidx.work.ExperimentalConfigurationApi
+androidx.work.ExperimentalConfigurationApi;androidx.work.ExperimentalConfigurationApi
+AndroidX.Work.IExperimentalWorkRequestBuilderApi, Xamarin.AndroidX.Work.Runtime;androidx.work.ExperimentalWorkRequestBuilderApi
+AndroidX.Work.IExperimentalWorkRequestBuilderApi;androidx.work.ExperimentalWorkRequestBuilderApi
+androidx.work.ExperimentalWorkRequestBuilderApi;androidx.work.ExperimentalWorkRequestBuilderApi
+AndroidX.Work.IForegroundUpdater, Xamarin.AndroidX.Work.Runtime;androidx.work.ForegroundUpdater
+AndroidX.Work.IForegroundUpdater;androidx.work.ForegroundUpdater
+androidx.work.ForegroundUpdater;androidx.work.ForegroundUpdater
+AndroidX.Work.Impl.Constraints.Controllers.IConstraintController, Xamarin.AndroidX.Work.Runtime;androidx.work.impl.constraints.controllers.ConstraintController
+AndroidX.Work.Impl.Constraints.Controllers.IConstraintController;androidx.work.impl.constraints.controllers.ConstraintController
+androidx.work.impl.constraints.controllers.ConstraintController;androidx.work.impl.constraints.controllers.ConstraintController
+AndroidX.Work.Impl.Constraints.IConstraintListener, Xamarin.AndroidX.Work.Runtime;androidx.work.impl.constraints.ConstraintListener
+AndroidX.Work.Impl.Constraints.IConstraintListener;androidx.work.impl.constraints.ConstraintListener
+androidx.work.impl.constraints.ConstraintListener;androidx.work.impl.constraints.ConstraintListener
+AndroidX.Work.Impl.Constraints.IConstraintListenerImplementor, Xamarin.AndroidX.Work.Runtime;mono.androidx.work.impl.constraints.ConstraintListenerImplementor
+AndroidX.Work.Impl.Constraints.IConstraintListenerImplementor;mono.androidx.work.impl.constraints.ConstraintListenerImplementor
+mono.androidx.work.impl.constraints.ConstraintListenerImplementor;mono.androidx.work.impl.constraints.ConstraintListenerImplementor
+AndroidX.Work.Impl.Constraints.IOnConstraintsStateChangedListener, Xamarin.AndroidX.Work.Runtime;androidx.work.impl.constraints.OnConstraintsStateChangedListener
+AndroidX.Work.Impl.Constraints.IOnConstraintsStateChangedListener;androidx.work.impl.constraints.OnConstraintsStateChangedListener
+androidx.work.impl.constraints.OnConstraintsStateChangedListener;androidx.work.impl.constraints.OnConstraintsStateChangedListener
+AndroidX.Work.Impl.Constraints.IOnConstraintsStateChangedListenerImplementor, Xamarin.AndroidX.Work.Runtime;mono.androidx.work.impl.constraints.OnConstraintsStateChangedListenerImplementor
+AndroidX.Work.Impl.Constraints.IOnConstraintsStateChangedListenerImplementor;mono.androidx.work.impl.constraints.OnConstraintsStateChangedListenerImplementor
+mono.androidx.work.impl.constraints.OnConstraintsStateChangedListenerImplementor;mono.androidx.work.impl.constraints.OnConstraintsStateChangedListenerImplementor
+AndroidX.Work.Impl.Foreground.IForegroundProcessor, Xamarin.AndroidX.Work.Runtime;androidx.work.impl.foreground.ForegroundProcessor
+AndroidX.Work.Impl.Foreground.IForegroundProcessor;androidx.work.impl.foreground.ForegroundProcessor
+androidx.work.impl.foreground.ForegroundProcessor;androidx.work.impl.foreground.ForegroundProcessor
+AndroidX.Work.Impl.Model.IDependencyDao, Xamarin.AndroidX.Work.Runtime;androidx.work.impl.model.DependencyDao
+AndroidX.Work.Impl.Model.IDependencyDao;androidx.work.impl.model.DependencyDao
+androidx.work.impl.model.DependencyDao;androidx.work.impl.model.DependencyDao
+AndroidX.Work.Impl.Model.IPreferenceDao, Xamarin.AndroidX.Work.Runtime;androidx.work.impl.model.PreferenceDao
+AndroidX.Work.Impl.Model.IPreferenceDao;androidx.work.impl.model.PreferenceDao
+androidx.work.impl.model.PreferenceDao;androidx.work.impl.model.PreferenceDao
+AndroidX.Work.Impl.Model.IRawWorkInfoDao, Xamarin.AndroidX.Work.Runtime;androidx.work.impl.model.RawWorkInfoDao
+AndroidX.Work.Impl.Model.IRawWorkInfoDao;androidx.work.impl.model.RawWorkInfoDao
+androidx.work.impl.model.RawWorkInfoDao;androidx.work.impl.model.RawWorkInfoDao
+AndroidX.Work.Impl.Model.ISystemIdInfoDao, Xamarin.AndroidX.Work.Runtime;androidx.work.impl.model.SystemIdInfoDao
+AndroidX.Work.Impl.Model.ISystemIdInfoDao;androidx.work.impl.model.SystemIdInfoDao
+androidx.work.impl.model.SystemIdInfoDao;androidx.work.impl.model.SystemIdInfoDao
+AndroidX.Work.Impl.Model.IWorkNameDao, Xamarin.AndroidX.Work.Runtime;androidx.work.impl.model.WorkNameDao
+AndroidX.Work.Impl.Model.IWorkNameDao;androidx.work.impl.model.WorkNameDao
+androidx.work.impl.model.WorkNameDao;androidx.work.impl.model.WorkNameDao
+AndroidX.Work.Impl.Model.IWorkProgressDao, Xamarin.AndroidX.Work.Runtime;androidx.work.impl.model.WorkProgressDao
+AndroidX.Work.Impl.Model.IWorkProgressDao;androidx.work.impl.model.WorkProgressDao
+androidx.work.impl.model.WorkProgressDao;androidx.work.impl.model.WorkProgressDao
+AndroidX.Work.Impl.Model.IWorkSpecDao, Xamarin.AndroidX.Work.Runtime;androidx.work.impl.model.WorkSpecDao
+AndroidX.Work.Impl.Model.IWorkSpecDao;androidx.work.impl.model.WorkSpecDao
+androidx.work.impl.model.WorkSpecDao;androidx.work.impl.model.WorkSpecDao
+AndroidX.Work.Impl.Model.IWorkTagDao, Xamarin.AndroidX.Work.Runtime;androidx.work.impl.model.WorkTagDao
+AndroidX.Work.Impl.Model.IWorkTagDao;androidx.work.impl.model.WorkTagDao
+androidx.work.impl.model.WorkTagDao;androidx.work.impl.model.WorkTagDao
+AndroidX.Work.Impl.Utils.TaskExecutor.ISerialExecutor, Xamarin.AndroidX.Work.Runtime;androidx.work.impl.utils.taskexecutor.SerialExecutor
+AndroidX.Work.Impl.Utils.TaskExecutor.ISerialExecutor;androidx.work.impl.utils.taskexecutor.SerialExecutor
+androidx.work.impl.utils.taskexecutor.SerialExecutor;androidx.work.impl.utils.taskexecutor.SerialExecutor
+AndroidX.Work.Impl.Utils.TaskExecutor.ITaskExecutor, Xamarin.AndroidX.Work.Runtime;androidx.work.impl.utils.taskexecutor.TaskExecutor
+AndroidX.Work.Impl.Utils.TaskExecutor.ITaskExecutor;androidx.work.impl.utils.taskexecutor.TaskExecutor
+androidx.work.impl.utils.taskexecutor.TaskExecutor;androidx.work.impl.utils.taskexecutor.TaskExecutor
+AndroidX.Work.Impl.Utils.WorkTimer+ITimeLimitExceededListener, Xamarin.AndroidX.Work.Runtime;androidx.work.impl.utils.WorkTimer$TimeLimitExceededListener
+AndroidX.Work.Impl.Utils.WorkTimer.ITimeLimitExceededListener;androidx.work.impl.utils.WorkTimer$TimeLimitExceededListener
+androidx.work.impl.utils.WorkTimer$TimeLimitExceededListener;androidx.work.impl.utils.WorkTimer$TimeLimitExceededListener
+AndroidX.Work.Impl.Utils.WorkTimer+ITimeLimitExceededListenerImplementor, Xamarin.AndroidX.Work.Runtime;mono.androidx.work.impl.utils.WorkTimer_TimeLimitExceededListenerImplementor
+AndroidX.Work.Impl.Utils.WorkTimer.ITimeLimitExceededListenerImplementor;mono.androidx.work.impl.utils.WorkTimer_TimeLimitExceededListenerImplementor
+mono.androidx.work.impl.utils.WorkTimer_TimeLimitExceededListenerImplementor;mono.androidx.work.impl.utils.WorkTimer_TimeLimitExceededListenerImplementor
+AndroidX.Work.IOperation, Xamarin.AndroidX.Work.Runtime;androidx.work.Operation
+AndroidX.Work.IOperation;androidx.work.Operation
+androidx.work.Operation;androidx.work.Operation
+AndroidX.Work.IProgressUpdater, Xamarin.AndroidX.Work.Runtime;androidx.work.ProgressUpdater
+AndroidX.Work.IProgressUpdater;androidx.work.ProgressUpdater
+androidx.work.ProgressUpdater;androidx.work.ProgressUpdater
+AndroidX.Work.IRunnableScheduler, Xamarin.AndroidX.Work.Runtime;androidx.work.RunnableScheduler
+AndroidX.Work.IRunnableScheduler;androidx.work.RunnableScheduler
+androidx.work.RunnableScheduler;androidx.work.RunnableScheduler
+AndroidX.Work.ITracer, Xamarin.AndroidX.Work.Runtime;androidx.work.Tracer
+AndroidX.Work.ITracer;androidx.work.Tracer
+androidx.work.Tracer;androidx.work.Tracer
+AndroidX.Work.MultiProcess.IListenableWorkerImpl, Xamarin.AndroidX.Work.Runtime;androidx.work.multiprocess.IListenableWorkerImpl
+AndroidX.Work.MultiProcess.IListenableWorkerImpl;androidx.work.multiprocess.IListenableWorkerImpl
+androidx.work.multiprocess.IListenableWorkerImpl;androidx.work.multiprocess.IListenableWorkerImpl
+AndroidX.Work.MultiProcess.IWorkManagerImpl, Xamarin.AndroidX.Work.Runtime;androidx.work.multiprocess.IWorkManagerImpl
+AndroidX.Work.MultiProcess.IWorkManagerImpl;androidx.work.multiprocess.IWorkManagerImpl
+androidx.work.multiprocess.IWorkManagerImpl;androidx.work.multiprocess.IWorkManagerImpl
+AndroidX.Work.MultiProcess.IWorkManagerImplCallback, Xamarin.AndroidX.Work.Runtime;androidx.work.multiprocess.IWorkManagerImplCallback
+AndroidX.Work.MultiProcess.IWorkManagerImplCallback;androidx.work.multiprocess.IWorkManagerImplCallback
+androidx.work.multiprocess.IWorkManagerImplCallback;androidx.work.multiprocess.IWorkManagerImplCallback
 Bumptech.Glide.GifDecoder.IGifDecoder, Xamarin.Android.Glide.GifDecoder;com.bumptech.glide.gifdecoder.GifDecoder
 Bumptech.Glide.GifDecoder.IGifDecoder;com.bumptech.glide.gifdecoder.GifDecoder
 com.bumptech.glide.gifdecoder.GifDecoder;com.bumptech.glide.gifdecoder.GifDecoder
@@ -2554,6 +3061,12 @@ kotlin.contracts.Effect;kotlin.contracts.Effect
 Kotlin.Contracts.IExperimentalContracts, Xamarin.Kotlin.StdLib;kotlin.contracts.ExperimentalContracts
 Kotlin.Contracts.IExperimentalContracts;kotlin.contracts.ExperimentalContracts
 kotlin.contracts.ExperimentalContracts;kotlin.contracts.ExperimentalContracts
+Kotlin.Contracts.IExperimentalExtendedContracts, Xamarin.Kotlin.StdLib;kotlin.contracts.ExperimentalExtendedContracts
+Kotlin.Contracts.IExperimentalExtendedContracts;kotlin.contracts.ExperimentalExtendedContracts
+kotlin.contracts.ExperimentalExtendedContracts;kotlin.contracts.ExperimentalExtendedContracts
+Kotlin.Contracts.IHoldsIn, Xamarin.Kotlin.StdLib;kotlin.contracts.HoldsIn
+Kotlin.Contracts.IHoldsIn;kotlin.contracts.HoldsIn
+kotlin.contracts.HoldsIn;kotlin.contracts.HoldsIn
 Kotlin.Contracts.IReturns, Xamarin.Kotlin.StdLib;kotlin.contracts.Returns
 Kotlin.Contracts.IReturns;kotlin.contracts.Returns
 kotlin.contracts.Returns;kotlin.contracts.Returns
@@ -2620,6 +3133,9 @@ kotlin.DeprecatedSinceKotlin;kotlin.DeprecatedSinceKotlin
 Kotlin.IDslMarker, Xamarin.Kotlin.StdLib;kotlin.DslMarker
 Kotlin.IDslMarker;kotlin.DslMarker
 kotlin.DslMarker;kotlin.DslMarker
+Kotlin.IExperimentalContextParameters, Xamarin.Kotlin.StdLib;kotlin.ExperimentalContextParameters
+Kotlin.IExperimentalContextParameters;kotlin.ExperimentalContextParameters
+kotlin.ExperimentalContextParameters;kotlin.ExperimentalContextParameters
 Kotlin.IExperimentalMultiplatform, Xamarin.Kotlin.StdLib;kotlin.ExperimentalMultiplatform
 Kotlin.IExperimentalMultiplatform;kotlin.ExperimentalMultiplatform
 kotlin.ExperimentalMultiplatform;kotlin.ExperimentalMultiplatform
@@ -2650,9 +3166,9 @@ kotlin.Lazy;kotlin.Lazy
 Kotlin.IMetadata, Xamarin.Kotlin.StdLib;kotlin.Metadata
 Kotlin.IMetadata;kotlin.Metadata
 kotlin.Metadata;kotlin.Metadata
-Kotlin.IMustUseReturnValue, Xamarin.Kotlin.StdLib;kotlin.MustUseReturnValue
-Kotlin.IMustUseReturnValue;kotlin.MustUseReturnValue
-kotlin.MustUseReturnValue;kotlin.MustUseReturnValue
+Kotlin.IMustUseReturnValues, Xamarin.Kotlin.StdLib;kotlin.MustUseReturnValues
+Kotlin.IMustUseReturnValues;kotlin.MustUseReturnValues
+kotlin.MustUseReturnValues;kotlin.MustUseReturnValues
 Kotlin.IO.Encoding.IExperimentalEncodingApi, Xamarin.Kotlin.StdLib;kotlin.io.encoding.ExperimentalEncodingApi
 Kotlin.IO.Encoding.IExperimentalEncodingApi;kotlin.io.encoding.ExperimentalEncodingApi
 kotlin.io.encoding.ExperimentalEncodingApi;kotlin.io.encoding.ExperimentalEncodingApi
@@ -2713,6 +3229,9 @@ kotlin.js.ExperimentalJsReflectionCreateInstance;kotlin.js.ExperimentalJsReflect
 Kotlin.JS.IExperimentalJsStatic, Xamarin.Kotlin.StdLib;kotlin.js.ExperimentalJsStatic
 Kotlin.JS.IExperimentalJsStatic;kotlin.js.ExperimentalJsStatic
 kotlin.js.ExperimentalJsStatic;kotlin.js.ExperimentalJsStatic
+Kotlin.JS.IJsImplicitExport, Xamarin.Kotlin.StdLib;kotlin.js.JsImplicitExport
+Kotlin.JS.IJsImplicitExport;kotlin.js.JsImplicitExport
+kotlin.js.JsImplicitExport;kotlin.js.JsImplicitExport
 Kotlin.Jvm.Functions.IFunction0, Xamarin.Kotlin.StdLib;kotlin.jvm.functions.Function0
 Kotlin.Jvm.Functions.IFunction0;kotlin.jvm.functions.Function0
 kotlin.jvm.functions.Function0;kotlin.jvm.functions.Function0
@@ -3028,6 +3547,9 @@ kotlin.time.TimeSource$WithComparableMarks;kotlin.time.TimeSource$WithComparable
 Kotlin.Uuid.IExperimentalUuidApi, Xamarin.Kotlin.StdLib;kotlin.uuid.ExperimentalUuidApi
 Kotlin.Uuid.IExperimentalUuidApi;kotlin.uuid.ExperimentalUuidApi
 kotlin.uuid.ExperimentalUuidApi;kotlin.uuid.ExperimentalUuidApi
+KotlinX.AtomicFU.Locks.IExperimentalThreadBlockingApi, Xamarin.KotlinX.AtomicFU.Jvm;kotlinx.atomicfu.locks.ExperimentalThreadBlockingApi
+KotlinX.AtomicFU.Locks.IExperimentalThreadBlockingApi;kotlinx.atomicfu.locks.ExperimentalThreadBlockingApi
+kotlinx.atomicfu.locks.ExperimentalThreadBlockingApi;kotlinx.atomicfu.locks.ExperimentalThreadBlockingApi
 KotlinX.Serialization.Descriptors.ISerialDescriptor, Xamarin.KotlinX.Serialization.Core.Jvm;kotlinx.serialization.descriptors.SerialDescriptor
 KotlinX.Serialization.Descriptors.ISerialDescriptor;kotlinx.serialization.descriptors.SerialDescriptor
 kotlinx.serialization.descriptors.SerialDescriptor;kotlinx.serialization.descriptors.SerialDescriptor
@@ -4150,9 +4672,27 @@ microsoft.maui.essentials.fileProvider;microsoft.maui.essentials.fileProvider
 RunWise.MainActivity, RunWise;crc64040fd1429a0a3407.MainActivity
 RunWise.MainActivity;crc64040fd1429a0a3407.MainActivity
 runwise.MainActivity;crc64040fd1429a0a3407.MainActivity
+RunWise.MainActivity+ResultCallback, RunWise;crc64040fd1429a0a3407.MainActivity_ResultCallback
+RunWise.MainActivity.ResultCallback;crc64040fd1429a0a3407.MainActivity_ResultCallback
+runwise.MainActivity_ResultCallback;crc64040fd1429a0a3407.MainActivity_ResultCallback
 RunWise.MainApplication, RunWise;crc64040fd1429a0a3407.MainApplication
 RunWise.MainApplication;crc64040fd1429a0a3407.MainApplication
 runwise.MainApplication;crc64040fd1429a0a3407.MainApplication
+RunWise.PermissionsRationaleActivity, RunWise;com.larpstone.runwise.PermissionsRationaleActivity
+RunWise.PermissionsRationaleActivity;com.larpstone.runwise.PermissionsRationaleActivity
+com.larpstone.runwise.PermissionsRationaleActivity;com.larpstone.runwise.PermissionsRationaleActivity
+RunWise.Services.HeartRateService+TaskContinuation, RunWise;crc64cb824410d3b466d6.HeartRateService_TaskContinuation
+RunWise.Services.HeartRateService.TaskContinuation;crc64cb824410d3b466d6.HeartRateService_TaskContinuation
+runwise.services.HeartRateService_TaskContinuation;crc64cb824410d3b466d6.HeartRateService_TaskContinuation
+RunWise.Services.InjuryRiskDailyWorker, RunWise;com.larpstone.runwise.InjuryRiskDailyWorker
+RunWise.Services.InjuryRiskDailyWorker;com.larpstone.runwise.InjuryRiskDailyWorker
+com.larpstone.runwise.InjuryRiskDailyWorker;com.larpstone.runwise.InjuryRiskDailyWorker
+RunWise.Services.RemindersWorker, RunWise;com.larpstone.runwise.RemindersWorker
+RunWise.Services.RemindersWorker;com.larpstone.runwise.RemindersWorker
+com.larpstone.runwise.RemindersWorker;com.larpstone.runwise.RemindersWorker
+RunWise.Services.ReportFileService+PdfFilePrintAdapter, RunWise;crc64cb824410d3b466d6.ReportFileService_PdfFilePrintAdapter
+RunWise.Services.ReportFileService.PdfFilePrintAdapter;crc64cb824410d3b466d6.ReportFileService_PdfFilePrintAdapter
+runwise.services.ReportFileService_PdfFilePrintAdapter;crc64cb824410d3b466d6.ReportFileService_PdfFilePrintAdapter
 Xamarin.Google.Crypto.Tink.Aead.Internal.AesGcmSiv+IThrowingSupplier, Xamarin.Google.Crypto.Tink.Android;com.google.crypto.tink.aead.internal.AesGcmSiv$ThrowingSupplier
 Xamarin.Google.Crypto.Tink.Aead.Internal.AesGcmSiv.IThrowingSupplier;com.google.crypto.tink.aead.internal.AesGcmSiv$ThrowingSupplier
 com.google.crypto.tink.aead.internal.AesGcmSiv$ThrowingSupplier;com.google.crypto.tink.aead.internal.AesGcmSiv$ThrowingSupplier

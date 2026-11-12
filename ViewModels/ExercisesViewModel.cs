@@ -220,7 +220,6 @@ namespace RunWise.ViewModels
             {
                 e.Difficulty = MapLevelToDifficulty(level ?? SelectedLevel);
                 e.DurationSeconds = ParseDurationSeconds(e.Description) ?? ParseDurationSeconds(e.Tips);
-                e.InstructionVideoUrl = "https://www.youtube.com/embed/dQw4w9WgXcQ"; // placeholder
                 dest.Add(e);
             }
 

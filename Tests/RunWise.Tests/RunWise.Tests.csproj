@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- Plain net10.0 tests for the injury risk engine. The engine has no MAUI dependencies,
+	     so its source files are linked in directly instead of referencing the Android app project. -->
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<IsPackable>false</IsPackable>
+		<RootNamespace>RunWise.Tests</RootNamespace>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Compile Include="..\..\Services\InjuryRisk\*.cs" Link="InjuryRisk\%(Filename)%(Extension)" />
+		<Compile Include="..\..\Services\TrainingAnalytics.cs" Link="Analytics\TrainingAnalytics.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+		<PackageReference Include="xunit" Version="2.9.3" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+	</ItemGroup>
+
+</Project>

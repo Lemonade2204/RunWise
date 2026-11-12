@@ -1,4 +1,4 @@
-<api type="debug" assembly-name="Xamarin.AndroidX.Startup.StartupRuntime" mvid="895013b1faa547e98aec427a8774360c">
+<api type="debug" assembly-name="Xamarin.AndroidX.Startup.StartupRuntime" mvid="3d789053084d448f8ce12d78f0074d30">
   <java-to-managed>
     <entry java-name="androidx/startup/AppInitializer" managed-name="AndroidX.Startup.AppInitializer, Xamarin.AndroidX.Startup.StartupRuntime" managed-type-token-id="33554437" />
     <entry java-name="androidx/startup/Initializer" managed-name="AndroidX.Startup.IInitializer, Xamarin.AndroidX.Startup.StartupRuntime" skip-in-java-to-managed="True" managed-type-token-id="33554438" />

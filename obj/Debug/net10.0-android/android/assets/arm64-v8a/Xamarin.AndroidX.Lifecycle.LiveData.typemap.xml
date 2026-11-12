@@ -1,4 +1,4 @@
-<api type="debug" assembly-name="Xamarin.AndroidX.Lifecycle.LiveData" mvid="6de38550b25643fe84e6b8a7487c8cb4">
+<api type="debug" assembly-name="Xamarin.AndroidX.Lifecycle.LiveData" mvid="b1ba0fb4b49d4e2d97dc926f6a2dd7f1">
   <java-to-managed>
     <entry java-name="androidx/lifecycle/ComputableLiveData" managed-name="AndroidX.Lifecycle.ComputableLiveData, Xamarin.AndroidX.Lifecycle.LiveData" managed-type-token-id="33554440" />
     <entry java-name="androidx/lifecycle/ComputableLiveData" managed-name="AndroidX.Lifecycle.ComputableLiveDataInvoker, Xamarin.AndroidX.Lifecycle.LiveData" managed-type-token-id="33554441" />

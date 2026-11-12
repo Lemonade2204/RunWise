@@ -2,10 +2,36 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 	<application android:allowBackup="true" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true">
 
+		<!-- Health Connect (Android 14+): shows our privacy rationale from the system permission screen -->
+		<activity-alias
+			android:name="ViewPermissionUsageActivity"
+			android:exported="true"
+			android:targetActivity="com.larpstone.runwise.PermissionsRationaleActivity"
+			android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+			<intent-filter>
+				<action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+				<category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+			</intent-filter>
+		</activity-alias>
+
 	</application>
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 	<uses-permission android:name="android.permission.INTERNET" />
 	<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 	<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 	<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+
+	<!-- Injury risk: HIGH risk alerts (Android 13+ asks the user) -->
+	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+	<!-- Health Connect -->
+	<uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+	<uses-permission android:name="android.permission.health.READ_RESTING_HEART_RATE" />
+	<uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
+	<uses-permission android:name="android.permission.health.WRITE_DISTANCE" />
+
+	<!-- Lets the app see whether the Health Connect app is installed (Android 13 and lower) -->
+	<queries>
+		<package android:name="com.google.android.apps.healthdata" />
+	</queries>
 </manifest>

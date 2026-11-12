@@ -19,6 +19,7 @@ namespace RunWise
             Routing.RegisterRoute("login", typeof(Pages.LoginPage));
             Routing.RegisterRoute("register", typeof(Pages.RegisterPage));
             Routing.RegisterRoute("runfood", typeof(Pages.RunFoodRecommendationPage));
+            Routing.RegisterRoute("notifications", typeof(Pages.NotificationsPage));
             Routing.RegisterRoute("mealplanner", typeof(Pages.MealPlannerPage));
         }
 
@@ -31,8 +32,12 @@ namespace RunWise
         private void UpdateDrawerSelection(string? route)
         {
             SetDrawerState(ExercisesItem, ExercisesIcon, ExercisesLabel, route == "exercises");
-            SetDrawerState(FoodItem, FoodIcon, FoodLabel, route == "food");
             SetDrawerState(MealPlannerItem, MealPlannerIcon, MealPlannerLabel, route == "mealplanner");
+            SetDrawerState(HeartRateItem, HeartRateIcon, HeartRateLabel, route == "heartrate");
+            SetDrawerState(AnalyticsItem, AnalyticsIcon, AnalyticsLabel, route == "analytics");
+            SetDrawerState(StatisticsItem, StatisticsIcon, StatisticsLabel, route == "statistics");
+            SetDrawerState(AchievementsItem, AchievementsIcon, AchievementsLabel, route == "achievements");
+            SetDrawerState(InjuryRiskItem, InjuryRiskIcon, InjuryRiskLabel, route == "injuryrisk");
         }
 
         private static void SetDrawerState(Border item, Microsoft.Maui.Controls.Shapes.Path icon, Label label, bool active)
@@ -83,6 +88,9 @@ namespace RunWise
                     File.Delete(dataPath);
             }
             catch { }
+
+            // Injury risk history belongs to the signed-out user too
+            try { await InjuryRiskService.Instance.ClearAsync(); } catch { }
 
             // Return to login screen
             Application.Current!.MainPage = new NavigationPage(new Pages.LoginPage());

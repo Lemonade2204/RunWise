@@ -1,4 +1,4 @@
-<api type="debug" assembly-name="Xamarin.KotlinX.Serialization.Core.Jvm" mvid="7d37d63ebb504630a84cc7a18e49a05c">
+<api type="debug" assembly-name="Xamarin.KotlinX.Serialization.Core.Jvm" mvid="c7cd59902e354d64b73ca7d9ed2bdca0">
   <java-to-managed>
     <entry java-name="kotlinx/serialization/ContextualSerializer" managed-name="KotlinX.Serialization.ContextualSerializer, Xamarin.KotlinX.Serialization.Core.Jvm" managed-type-token-id="33554480" />
     <entry java-name="kotlinx/serialization/BinaryFormat" managed-name="KotlinX.Serialization.IBinaryFormat, Xamarin.KotlinX.Serialization.Core.Jvm" skip-in-java-to-managed="True" managed-type-token-id="33554483" />

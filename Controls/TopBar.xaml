@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Slim top bar shown on every main page: just the Menu button that opens the side drawer.
+    Transparent so it blends into the page background.
+-->
+<Grid xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+      xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+      x:Class="RunWise.Controls.TopBar"
+      x:Name="Root"
+      HeightRequest="52"
+      ColumnDefinitions="Auto,*,Auto"
+      Padding="8,0,16,0"
+      BackgroundColor="Transparent">
+
+    <!-- Menu: opens the side drawer -->
+    <Border Grid.Column="0"
+            WidthRequest="44"
+            HeightRequest="44"
+            VerticalOptions="Center"
+            BackgroundColor="Transparent"
+            StrokeThickness="0"
+            StrokeShape="RoundRectangle 22"
+            Padding="0">
+        <Border.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnMenuTapped" />
+        </Border.GestureRecognizers>
+        <Path Data="M4 6 H20 M4 12 H20 M4 18 H20"
+              WidthRequest="24"
+              HeightRequest="24"
+              Aspect="None"
+              HorizontalOptions="Center"
+              VerticalOptions="Center"
+              Stroke="#1B2237"
+              StrokeThickness="2"
+              StrokeLineCap="Round" />
+    </Border>
+
+    <!-- Notifications: bell with a badge for new reminders and unread notifications -->
+    <Grid Grid.Column="2" WidthRequest="44" HeightRequest="44" VerticalOptions="Center"
+          SemanticProperties.Description="Notifications">
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnBellTapped" />
+        </Grid.GestureRecognizers>
+        <Path Data="M18 8 A6 6 0 0 0 6 8 C6 15 3 17 3 17 H21 C21 17 18 15 18 8 Z M13.7 21 A2 2 0 0 1 10.3 21"
+              WidthRequest="24" HeightRequest="24" Aspect="None"
+              HorizontalOptions="Center" VerticalOptions="Center"
+              Stroke="#1B2237" StrokeThickness="2" StrokeLineCap="Round" StrokeLineJoin="Round" />
+        <Border x:Name="Badge" IsVisible="False"
+                BackgroundColor="#EF5B65" Stroke="White" StrokeThickness="1.5"
+                StrokeShape="RoundRectangle 9" MinimumWidthRequest="18" HeightRequest="18" Padding="4,0"
+                HorizontalOptions="End" VerticalOptions="Start" Margin="0,4,2,0">
+            <Label x:Name="BadgeLabel" FontSize="10" FontAttributes="Bold" TextColor="White"
+                   HorizontalOptions="Center" VerticalOptions="Center" />
+        </Border>
+    </Grid>
+</Grid>

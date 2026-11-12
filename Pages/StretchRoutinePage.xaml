@@ -71,6 +71,25 @@
                        HorizontalOptions="Center" VerticalOptions="Center" />
             </Grid>
 
+            <!-- ============ INJURY RISK (only when moderate or high) ============ -->
+            <Border IsVisible="{Binding HasRiskNote}" StrokeThickness="0" StrokeShape="RoundRectangle 14"
+                    BackgroundColor="{Binding RiskNoteSoft}" Padding="14">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Border WidthRequest="32" HeightRequest="32" StrokeThickness="0" StrokeShape="RoundRectangle 16"
+                            BackgroundColor="{Binding RiskNoteColor}" VerticalOptions="Start">
+                        <Path Data="M12 3 L19 6 V11 C19 15.5 16 19 12 21 C8 19 5 15.5 5 11 V6 Z M12 8 V12 M12 15.5 V15.6"
+                              WidthRequest="16" HeightRequest="16" Aspect="Uniform"
+                              HorizontalOptions="Center" VerticalOptions="Center"
+                              Stroke="White" StrokeThickness="1.8" StrokeLineCap="Round" StrokeLineJoin="Round" />
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                        <Label Text="{Binding RiskNoteTitle}" FontFamily="OpenSansSemibold" FontSize="14"
+                               TextColor="{Binding RiskNoteColor}" />
+                        <Label Text="{Binding RiskNoteText}" FontSize="12" TextColor="{StaticResource TextDark}" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
             <!-- ============ RECOMMENDATION ============ -->
             <Border StrokeThickness="1" Stroke="#E3DEFA" StrokeShape="RoundRectangle 14"
                     BackgroundColor="{StaticResource AccentTint}" Padding="14">

@@ -1,4 +1,4 @@
-<api type="debug" assembly-name="Xamarin.Jetbrains.Annotations" mvid="988b537d8f9b4a2d9bf815437b3df1aa">
+<api type="debug" assembly-name="Xamarin.Jetbrains.Annotations" mvid="b8cc60b2ecf44357968090e9cc921e0f">
   <java-to-managed>
     <entry java-name="org/jetbrains/annotations/ApiStatus" managed-name="JetBrains.Annotations.ApiStatus, Xamarin.Jetbrains.Annotations" managed-type-token-id="33554439" />
     <entry java-name="org/jetbrains/annotations/ApiStatus$AvailableSince" managed-name="JetBrains.Annotations.ApiStatus+IAvailableSince, Xamarin.Jetbrains.Annotations" skip-in-java-to-managed="True" managed-type-token-id="33554528" />

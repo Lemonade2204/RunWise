@@ -60,9 +60,25 @@ public partial class LoginPage : ContentPage
 			}
 			catch { }
 
+			// First login after confirming the email: create the profile row now
+			try { await _authService.EnsureProfileAsync(email); } catch { }
+
 			// Replace the app's MainPage with the AppShell to show the main app UI
 			// Ensure this runs on the UI thread to avoid fragment/view attach timing issues on Android
 			MainThread.BeginInvokeOnMainThread(() => Application.Current.MainPage = new AppShell());
+		}
+		else if (SupabaseAuthService.IsEmailNotConfirmedError(result.Error))
+		{
+			ErrorLabel.Text = "Please confirm your email first. Check your inbox (and spam folder).";
+			ErrorLabel.IsVisible = true;
+			var resend = await DisplayAlert("Email not confirmed",
+				$"Open the link we sent to {email} to activate your account. Send the email again?", "Resend", "Cancel");
+			if (resend)
+			{
+				var (ok, err) = await _authService.ResendConfirmationAsync(email);
+				await DisplayAlert(ok ? "Sent" : "Couldn't send",
+					ok ? "Check your inbox for a new confirmation link." : err ?? "Please try again in a minute.", "OK");
+			}
 		}
 		else
 		{

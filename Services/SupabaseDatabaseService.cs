@@ -13,6 +13,10 @@ public class SupabaseDatabaseService
 {
     private readonly HttpClient _http;
     private readonly string _apiKey;
+
+    // JsonContent.Create camelCases property names by default; this keeps them exactly as
+    // written so mixed-case columns like "ElevationGain" match the table
+    private static readonly JsonSerializerOptions ExactNames = new();
     private readonly SupabaseAuthService _auth;
 
     public SupabaseDatabaseService(string supabaseUrl, string anonKey, SupabaseAuthService authService)
@@ -317,7 +321,7 @@ public class SupabaseDatabaseService
     {
         if (string.IsNullOrEmpty(_auth.UserId))
             return (false, "User not signed in");
-        var routePoints = run.RoutePoints?.Select(r => new { latitude = r.Latitude, longitude = r.Longitude }).ToList();
+        var routePoints = run.RoutePoints?.Select(r => new { latitude = r.Latitude, longitude = r.Longitude, altitude = r.Altitude, speed = r.Speed }).ToList();
 
         var payload = new
         {
@@ -329,7 +333,12 @@ public class SupabaseDatabaseService
             duration_seconds = (int)run.Duration.TotalSeconds,
             // prefer datecreated column; avoid created_at if not present in schema
             datecreated = run.StartTime,
-            route_points = routePoints
+            route_points = routePoints,
+            avg_heart_rate = run.AvgHeartRate,
+            max_heart_rate = run.MaxHeartRate,
+            min_heart_rate = run.MinHeartRate,
+            avg_speed = Math.Round(run.AveragePaceKmh, 2),
+            max_speed = run.MaxSpeedKmh
         };
 
         // Log payload for debugging (remove or reduce logging in production)
@@ -342,7 +351,7 @@ public class SupabaseDatabaseService
 
         var req = new HttpRequestMessage(HttpMethod.Post, "/rest/v1/runs")
         {
-            Content = JsonContent.Create(payload)
+            Content = JsonContent.Create(payload, options: ExactNames)
         };
 
         SetAuthHeader(req);
@@ -446,7 +455,13 @@ public class SupabaseDatabaseService
                                 if (lonEl.ValueKind == JsonValueKind.Number) lon = lonEl.GetDouble();
                                 else if (lonEl.ValueKind == JsonValueKind.String) double.TryParse(lonEl.GetString(), out lon);
                             }
-                            pts.Add(new RoutePointDto { Latitude = lat, Longitude = lon });
+                            double? alt = null;
+                            if (p.TryGetProperty("altitude", out var altEl))
+                            {
+                                if (altEl.ValueKind == JsonValueKind.Number) alt = altEl.GetDouble();
+                                else if (altEl.ValueKind == JsonValueKind.String && double.TryParse(altEl.GetString(), out var a)) alt = a;
+                            }
+                            pts.Add(new RoutePointDto { Latitude = lat, Longitude = lon, Altitude = alt, Speed = ReadOptionalDouble(p, "speed") });
                         }
                         run.RoutePoints = pts;
                     }
@@ -466,7 +481,14 @@ public class SupabaseDatabaseService
                             run.Steps = sval;
                         else if (stEl.ValueKind == JsonValueKind.String && int.TryParse(stEl.GetString(), out var sstr))
                             run.Steps = sstr;
-                    } 
+                    }
+
+                    run.AvgHeartRate = ReadOptionalInt(el, "avg_heart_rate");
+                    run.MaxHeartRate = ReadOptionalInt(el, "max_heart_rate");
+                    run.MinHeartRate = ReadOptionalInt(el, "min_heart_rate");
+                    run.ElevationGain = ReadOptionalDouble(el, "ElevationGain");
+                    run.ElevationLoss = ReadOptionalDouble(el, "ElevationLoss");
+                    run.MaxSpeed = ReadOptionalDouble(el, "max_speed");
 
                     list.Add(run);
                 }
@@ -492,7 +514,7 @@ public class SupabaseDatabaseService
         if (!Guid.TryParse(run.Id, out var gid))
             return (false, "Invalid run id");
 
-        var routePoints = run.RoutePoints?.Select(r => new { latitude = r.Latitude, longitude = r.Longitude }).ToList();
+        var routePoints = run.RoutePoints?.Select(r => new { latitude = r.Latitude, longitude = r.Longitude, altitude = r.Altitude, speed = r.Speed }).ToList();
 
         var payload = new
         {
@@ -502,13 +524,18 @@ public class SupabaseDatabaseService
             datecreated = run.StartTime,
             steps = run.Steps,
             calories = run.Calories,
-            route_points = routePoints
+            route_points = routePoints,
+            avg_heart_rate = run.AvgHeartRate,
+            max_heart_rate = run.MaxHeartRate,
+            min_heart_rate = run.MinHeartRate,
+            avg_speed = Math.Round(run.AveragePaceKmh, 2),
+            max_speed = run.MaxSpeedKmh
         };
 
         var url = $"/rest/v1/runs?id=eq.{gid}";
         var req = new HttpRequestMessage(new HttpMethod("PATCH"), url)
         {
-            Content = JsonContent.Create(payload)
+            Content = JsonContent.Create(payload, options: ExactNames)
         };
 
         SetAuthHeader(req);
@@ -522,6 +549,58 @@ public class SupabaseDatabaseService
         }
 
         return (true, null);
+    }
+
+    // Only touches the heart rate columns, for when Health Connect readings arrive after the run was saved
+    public async Task<(bool Success, string? Error)> UpdateRunHeartRateAsync(RunWise.Models.RunSession run)
+    {
+        if (string.IsNullOrEmpty(_auth.UserId))
+            return (false, "User not signed in");
+
+        if (!Guid.TryParse(run.Id, out var gid))
+            return (false, "Invalid run id");
+
+        var payload = new
+        {
+            avg_heart_rate = run.AvgHeartRate,
+            max_heart_rate = run.MaxHeartRate,
+            min_heart_rate = run.MinHeartRate
+        };
+
+        var req = new HttpRequestMessage(new HttpMethod("PATCH"), $"/rest/v1/runs?id=eq.{gid}")
+        {
+            Content = JsonContent.Create(payload)
+        };
+
+        SetAuthHeader(req);
+        req.Headers.Add("Accept", "application/json");
+
+        var resp = await _http.SendAsync(req);
+        if (!resp.IsSuccessStatusCode)
+        {
+            var content = await resp.Content.ReadAsStringAsync();
+            return (false, $"Update run heart rate failed: {resp.StatusCode}: {content}");
+        }
+
+        return (true, null);
+    }
+
+    // int2 columns can come back as numbers, strings or null
+    private static int? ReadOptionalInt(JsonElement el, string name)
+    {
+        if (!el.TryGetProperty(name, out var v)) return null;
+        if (v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var i)) return i;
+        if (v.ValueKind == JsonValueKind.String && int.TryParse(v.GetString(), out var s)) return s;
+        return null;
+    }
+
+    // numeric columns can come back as numbers, strings or null
+    private static double? ReadOptionalDouble(JsonElement el, string name)
+    {
+        if (!el.TryGetProperty(name, out var v)) return null;
+        if (v.ValueKind == JsonValueKind.Number) return v.GetDouble();
+        if (v.ValueKind == JsonValueKind.String && double.TryParse(v.GetString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var s)) return s;
+        return null;
     }
 
     public async Task<(bool Success, string? Error)> DeleteRunAsync(Guid id)

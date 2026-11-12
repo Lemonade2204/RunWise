@@ -11,6 +11,10 @@ public class RunSession
     {   
         public double Latitude { get; set; }
         public double Longitude { get; set; }
+        // GPS altitude in metres, null when the fix had none or it was too inaccurate
+        public double? Altitude { get; set; }
+        // GPS speed in km/h at this point, null when it was missing or unreliable
+        public double? Speed { get; set; }
     }
     //This is like list of route points for continuous tracking while running good for trails
     public List<RoutePoint> RoutePoints { get; set; } = new();
@@ -27,7 +31,40 @@ public class RunSession
     public int Steps { get; set; } = 0;
     // calories burned for this run (integer, stored as kcal)
     public int Calories { get; set; } = 0;
-    
+    // heart rate during the run from Health Connect, null when nothing was recorded
+    public int? AvgHeartRate { get; set; }
+    public int? MaxHeartRate { get; set; }
+    public int? MinHeartRate { get; set; }
+
+
+    // Start time in the phone's time zone (Supabase/JSON may hand back UTC or unspecified times)
+    [System.Text.Json.Serialization.JsonIgnore]
+    public DateTime LocalStartTime => StartTime.Kind == DateTimeKind.Local
+        ? StartTime
+        : DateTime.SpecifyKind(StartTime, DateTimeKind.Utc).ToLocalTime();
+
+    // elevation gain/loss in metres, null when the run has no altitude data
+    public double? ElevationGainMeters { get; set; }
+    public double? ElevationLossMeters { get; set; }
+
+    // top speed in km/h, null when the run has no speed data
+    public double? MaxSpeedKmh { get; set; }
+
+    // Works out the top speed from the route point speeds (if any were recorded)
+    public void CalculateMaxSpeed()
+    {
+        if (!RoutePoints.Any(p => p.Speed != null)) return;
+        MaxSpeedKmh = Math.Round(RunWise.Services.SpeedTracker.Calculate(RoutePoints.Select(p => p.Speed)), 1);
+    }
+
+    // Works out elevation gain/loss from the route point altitudes (if any were recorded)
+    public void CalculateElevation()
+    {
+        if (!RoutePoints.Any(p => p.Altitude != null)) return;
+        var (gain, loss) = RunWise.Services.ElevationTracker.Calculate(RoutePoints.Select(p => p.Altitude));
+        ElevationGainMeters = Math.Round(gain, 1);
+        ElevationLossMeters = Math.Round(loss, 1);
+    }
 
     public string DurationFormatted
     {
@@ -55,5 +92,21 @@ public class RunSession
     public string AveragePaceFormatted
     {
         get { return Math.Round(AveragePaceKmh, 2) + " km/h"; }
+    }
+
+    // Pace as minutes per km, e.g. "5:32 /km"
+    public string AveragePaceMinPerKmFormatted
+    {
+        get { return FormatPace(DistanceKm, Duration) + " /km"; }
+    }
+
+    // "m:ss" per km, or "--:--" before there is enough distance to make sense
+    public static string FormatPace(double distanceKm, TimeSpan duration)
+    {
+        if (distanceKm < 0.01 || duration.TotalSeconds <= 0) return "--:--";
+        var secondsPerKm = duration.TotalSeconds / distanceKm;
+        if (secondsPerKm >= 60 * 60) return "--:--";
+        var pace = TimeSpan.FromSeconds(Math.Round(secondsPerKm));
+        return $"{(int)pace.TotalMinutes}:{pace.Seconds:00}";
     }
 }

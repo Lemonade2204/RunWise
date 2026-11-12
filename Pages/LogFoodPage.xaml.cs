@@ -8,16 +8,20 @@ public partial class LogFoodPage : ContentPage
 {
     private readonly LogFoodViewModel _vm;
 
-    public LogFoodPage(DateTime date, MealType meal, Func<Task>? onLogged = null)
+    public LogFoodPage(DateTime date, MealType meal, Func<Task>? onLogged = null, LogFoodTab tab = LogFoodTab.Search)
     {
         InitializeComponent();
         BindingContext = _vm = new LogFoodViewModel(date, meal, onLogged);
+        _vm.Tab = tab;
     }
 
     // Picks a sensible default meal for the current time of day
-    public static MealType MealForNow()
+    public static MealType MealForNow() => MealFor(DateTime.Now);
+
+    // The meal that usually comes next after the given time
+    public static MealType MealFor(DateTime time)
     {
-        var h = DateTime.Now.TimeOfDay;
+        var h = time.TimeOfDay;
         if (h < TimeSpan.FromHours(10.5)) return MealType.Breakfast;
         if (h < TimeSpan.FromHours(15)) return MealType.Lunch;
         if (h < TimeSpan.FromHours(21)) return MealType.Dinner;

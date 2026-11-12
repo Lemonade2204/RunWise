@@ -1,4 +1,4 @@
-<api type="debug" assembly-name="Xamarin.JSpecify" mvid="081fcef144b54e7d9457ba2754039cd5">
+<api type="debug" assembly-name="Xamarin.JSpecify" mvid="b4fadee93e1f49408885b9c0b616ce60">
   <java-to-managed>
     <entry java-name="org/jspecify/annotations/NonNull" managed-name="Xamarin.JSpecify.Annotations.INonNull, Xamarin.JSpecify" skip-in-java-to-managed="True" managed-type-token-id="33554437" />
     <entry java-name="org/jspecify/annotations/NonNull" managed-name="Xamarin.JSpecify.Annotations.INonNullInvoker, Xamarin.JSpecify" managed-type-token-id="33554438" />

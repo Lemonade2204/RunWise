@@ -1,0 +1,16 @@
+# Build output
+bin/
+obj/
+Tests/**/bin/
+Tests/**/obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.Backup.tmp
+
+# Local secrets (never commit)
+.env
+*.env
+supabase/.temp/

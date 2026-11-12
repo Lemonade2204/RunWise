@@ -1,4 +1,4 @@
-<api type="debug" assembly-name="Xamarin.AndroidX.VersionedParcelable" mvid="1df93dcf292d4f3f8f1ec14b9504950c">
+<api type="debug" assembly-name="Xamarin.AndroidX.VersionedParcelable" mvid="c877aec07944446dbe467423cffdbde6">
   <java-to-managed>
     <entry java-name="androidx/versionedparcelable/CustomVersionedParcelable" managed-name="AndroidX.VersionedParcelable.CustomVersionedParcelable, Xamarin.AndroidX.VersionedParcelable" managed-type-token-id="33554468" />
     <entry java-name="androidx/versionedparcelable/CustomVersionedParcelable" managed-name="AndroidX.VersionedParcelable.CustomVersionedParcelableInvoker, Xamarin.AndroidX.VersionedParcelable" managed-type-token-id="33554469" />

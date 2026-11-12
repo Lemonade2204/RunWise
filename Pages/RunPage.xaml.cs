@@ -96,6 +96,7 @@ public partial class RunPage : ContentPage
     <script src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'></script>
     <style>
         html, body, #map {{ height: 100%; margin: 0; }}
+        {RunWise.Services.MapTiles.TileCss()}
     </style>
 </head>
 <body>
@@ -106,9 +107,7 @@ public partial class RunPage : ContentPage
         var startLat = lat;
         var startLon = lon;
         var map = L.map('map').setView([lat, lon], 16);
-        L.tileLayer('https://{{s}}.tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
-            attribution: '© OpenStreetMap'
-        }}).addTo(map);
+        {RunWise.Services.MapTiles.LeafletLayerJs()}
         var polyline = L.polyline([[lat, lon]], {{color:'red', weight: 3}}).addTo(map);
         var marker = L.marker([lat, lon]).addTo(map);
 

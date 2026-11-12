@@ -1,4 +1,4 @@
-<api type="debug" assembly-name="Xamarin.AndroidX.Concurrent.Futures" mvid="2b6757954d0d41a3a23f28be1836f4bd">
+<api type="debug" assembly-name="Xamarin.AndroidX.Concurrent.Futures" mvid="2e197b4622fa48439aa7b64805731834">
   <java-to-managed>
     <entry java-name="androidx/concurrent/futures/AbstractResolvableFuture" managed-name="AndroidX.Concurrent.Futures.AbstractResolvableFuture, Xamarin.AndroidX.Concurrent.Futures" managed-type-token-id="33554439" />
     <entry java-name="androidx/concurrent/futures/AbstractResolvableFuture" managed-name="AndroidX.Concurrent.Futures.AbstractResolvableFutureInvoker, Xamarin.AndroidX.Concurrent.Futures" managed-type-token-id="33554440" />

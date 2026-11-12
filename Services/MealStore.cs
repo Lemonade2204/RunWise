@@ -31,7 +31,10 @@ namespace RunWise.Services
                 {
                     var (suc, err, meals) = await sup.GetMealsForUserDateAsync(date.Date);
                     if (suc && meals != null)
+                    {
+                        if (meals.Count > 0) NotificationService.RememberMealsLogged(date.Date);
                         return meals;
+                    }
                 }
             }
             catch { }
@@ -78,6 +81,8 @@ namespace RunWise.Services
                 list.Add(meal);
             }
             await SaveMealsForDateAsync(meal.Date.Date, list);
+            // Today's meal reminder isn't needed any more
+            NotificationService.RememberMealsLogged(meal.Date.Date);
         }
 
         // Returns an error message when the server could not be updated, otherwise null.

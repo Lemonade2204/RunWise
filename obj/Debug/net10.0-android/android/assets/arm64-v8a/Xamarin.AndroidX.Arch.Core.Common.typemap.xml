@@ -1,4 +1,4 @@
-<api type="debug" assembly-name="Xamarin.AndroidX.Arch.Core.Common" mvid="536f73eff08e4ca9b31465971f9ab33b">
+<api type="debug" assembly-name="Xamarin.AndroidX.Arch.Core.Common" mvid="66f350ef0593466f82828f9af72e48d8">
   <java-to-managed>
     <entry java-name="androidx/arch/core/util/Function" managed-name="AndroidX.Arch.Core.Util.IFunction, Xamarin.AndroidX.Arch.Core.Common" skip-in-java-to-managed="True" managed-type-token-id="33554442" />
     <entry java-name="androidx/arch/core/util/Function" managed-name="AndroidX.Arch.Core.Util.IFunctionInvoker, Xamarin.AndroidX.Arch.Core.Common" managed-type-token-id="33554443" />

@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="RunWise.Pages.StatisticsPage"
+             ControlTemplate="{StaticResource BottomNavPageTemplate}"
+             Title="Statistics"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F8F9FC">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+
+            <Color x:Key="Primary">#4A6CF7</Color>
+            <Color x:Key="PrimarySoft">#E8EDFF</Color>
+            <Color x:Key="TextDark">#1B2237</Color>
+            <Color x:Key="TextMuted">#9AA3B5</Color>
+            <Color x:Key="CardStroke">#E6EAF3</Color>
+            <Color x:Key="TileBackground">#F6F8FC</Color>
+
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="Stroke" Value="Transparent" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 20" />
+                <Setter Property="Padding" Value="16" />
+                <Setter Property="Shadow">
+                    <Setter.Value>
+                        <Shadow Brush="Black" Opacity="0.06" Radius="12" Offset="0,4" />
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="RangeTab" TargetType="Border">
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+                <Setter Property="Padding" Value="0,9" />
+                <Setter Property="BackgroundColor" Value="Transparent" />
+            </Style>
+
+            <Style x:Key="RangeTabLabel" TargetType="Label">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
+                <Setter Property="HorizontalOptions" Value="Center" />
+            </Style>
+
+            <Style x:Key="RoundNavButton" TargetType="Border">
+                <Setter Property="WidthRequest" Value="40" />
+                <Setter Property="HeightRequest" Value="40" />
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="Stroke" Value="{StaticResource CardStroke}" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 20" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+
+            <Style x:Key="ChevronIcon" TargetType="Path">
+                <Setter Property="WidthRequest" Value="20" />
+                <Setter Property="HeightRequest" Value="20" />
+                <Setter Property="Aspect" Value="None" />
+                <Setter Property="HorizontalOptions" Value="Center" />
+                <Setter Property="VerticalOptions" Value="Center" />
+                <Setter Property="Stroke" Value="{StaticResource TextDark}" />
+                <Setter Property="StrokeThickness" Value="2" />
+                <Setter Property="StrokeLineCap" Value="Round" />
+                <Setter Property="StrokeLineJoin" Value="Round" />
+            </Style>
+
+            <Style x:Key="StatTile" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="{StaticResource TileBackground}" />
+                <Setter Property="Stroke" Value="Transparent" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+                <Setter Property="Padding" Value="14,12" />
+            </Style>
+
+            <Style x:Key="StatKey" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
+                <Setter Property="FontSize" Value="12" />
+            </Style>
+
+            <Style x:Key="StatValue" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource TextDark}" />
+                <Setter Property="FontSize" Value="17" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="Text" Value="-" />
+            </Style>
+
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,4,16,40" Spacing="14">
+
+            <!-- ============ HEADER ============ -->
+            <Grid ColumnDefinitions="*,Auto">
+                <HorizontalStackLayout Spacing="10">
+                    <Path WidthRequest="26" HeightRequest="26" Aspect="Uniform" VerticalOptions="Center"
+                          Stroke="{StaticResource Primary}" StrokeThickness="2" StrokeLineJoin="Round"
+                          Data="M21 12 A9 9 0 1 1 12 3 V12 Z M15 3.5 A9 9 0 0 1 20.5 9 H15 Z" />
+                    <Label Text="Statistics" FontSize="24" FontAttributes="Bold"
+                           TextColor="{StaticResource TextDark}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+
+                <!-- Export the selected period: download / print / share as PDF -->
+                <Border x:Name="ExportButton" Grid.Column="1" BackgroundColor="{StaticResource PrimarySoft}"
+                        StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="12,8" VerticalOptions="Center"
+                        SemanticProperties.Description="Export statistics as PDF">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnExportTapped" />
+                    </Border.GestureRecognizers>
+                    <HorizontalStackLayout Spacing="6">
+                        <Path WidthRequest="14" HeightRequest="14" Aspect="Uniform" VerticalOptions="Center"
+                              Stroke="{StaticResource Primary}" StrokeThickness="2" StrokeLineCap="Round" StrokeLineJoin="Round"
+                              Data="M12 3 L12 15 M7 10 L12 15 L17 10 M4 17 L4 20 L20 20 L20 17" />
+                        <Label Text="PDF" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Primary}" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- ============ WEEK / MONTH / YEAR / ALL TIME ============ -->
+            <Border BackgroundColor="White" Stroke="{StaticResource CardStroke}" StrokeThickness="1"
+                    StrokeShape="RoundRectangle 20" Padding="4">
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="4">
+                    <Border x:Name="WeekTab" Grid.Column="0" Style="{StaticResource RangeTab}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnRangeTapped" CommandParameter="week" />
+                        </Border.GestureRecognizers>
+                        <Label x:Name="WeekTabLabel" Text="Week" Style="{StaticResource RangeTabLabel}" />
+                    </Border>
+                    <Border x:Name="MonthTab" Grid.Column="1" Style="{StaticResource RangeTab}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnRangeTapped" CommandParameter="month" />
+                        </Border.GestureRecognizers>
+                        <Label x:Name="MonthTabLabel" Text="Month" Style="{StaticResource RangeTabLabel}" />
+                    </Border>
+                    <Border x:Name="YearTab" Grid.Column="2" Style="{StaticResource RangeTab}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnRangeTapped" CommandParameter="year" />
+                        </Border.GestureRecognizers>
+                        <Label x:Name="YearTabLabel" Text="Year" Style="{StaticResource RangeTabLabel}" />
+                    </Border>
+                    <Border x:Name="AllTimeTab" Grid.Column="3" Style="{StaticResource RangeTab}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnRangeTapped" CommandParameter="all" />
+                        </Border.GestureRecognizers>
+                        <Label x:Name="AllTimeTabLabel" Text="All Time" Style="{StaticResource RangeTabLabel}" />
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- ============ PERIOD NAV (which week / month / year) ============ -->
+            <Grid x:Name="PeriodNav" ColumnDefinitions="Auto,*,Auto">
+                <Border x:Name="PrevButton" Style="{StaticResource RoundNavButton}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnPrevTapped" />
+                    </Border.GestureRecognizers>
+                    <Path Style="{StaticResource ChevronIcon}" Data="M12.5 4 L6.5 10 L12.5 16" />
+                </Border>
+                <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                    <Label x:Name="PeriodLabel" FontSize="16" FontAttributes="Bold"
+                           TextColor="{StaticResource TextDark}" HorizontalOptions="Center" />
+                    <Label x:Name="PeriodSubLabel" FontSize="12"
+                           TextColor="{StaticResource TextMuted}" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+                <Border x:Name="NextButton" Grid.Column="2" Style="{StaticResource RoundNavButton}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnNextTapped" />
+                    </Border.GestureRecognizers>
+                    <Path Style="{StaticResource ChevronIcon}" Data="M7.5 4 L13.5 10 L7.5 16" />
+                </Border>
+            </Grid>
+
+            <!-- ============ SUMMARY + CHART ============ -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="14">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Total distance" Style="{StaticResource StatKey}" />
+                        <Label x:Name="HeroDistance" FontSize="34" FontAttributes="Bold"
+                               TextColor="{StaticResource TextDark}" />
+                        <Label x:Name="HeroDetails" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                    </VerticalStackLayout>
+                    <GraphicsView x:Name="ChartView" HeightRequest="170" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ============ DETAIL TILES ============ -->
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
+                      ColumnSpacing="10" RowSpacing="10">
+
+                    <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource StatTile}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Runs" Style="{StaticResource StatKey}" />
+                            <Label x:Name="StatTotalRuns" Style="{StaticResource StatValue}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource StatTile}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Total time" Style="{StaticResource StatKey}" />
+                            <Label x:Name="StatTotalHours" Style="{StaticResource StatValue}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource StatTile}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Avg speed" Style="{StaticResource StatKey}" />
+                            <Label x:Name="StatAvgPace" Style="{StaticResource StatValue}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource StatTile}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Best speed" Style="{StaticResource StatKey}" />
+                            <Label x:Name="StatBestPace" Style="{StaticResource StatValue}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource StatTile}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Avg distance / run" Style="{StaticResource StatKey}" />
+                            <Label x:Name="StatAvgKmPerRun" Style="{StaticResource StatValue}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource StatTile}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Avg time / run" Style="{StaticResource StatKey}" />
+                            <Label x:Name="StatAvgHoursPerRun" Style="{StaticResource StatValue}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="3" Grid.Column="0" Style="{StaticResource StatTile}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Longest run" Style="{StaticResource StatKey}" />
+                            <Label x:Name="StatLongestRun" Style="{StaticResource StatValue}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="3" Grid.Column="1" Style="{StaticResource StatTile}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Longest duration" Style="{StaticResource StatKey}" />
+                            <Label x:Name="StatLongestDuration" Style="{StaticResource StatValue}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="4" Grid.Column="0" Style="{StaticResource StatTile}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Calories" Style="{StaticResource StatKey}" />
+                            <Label x:Name="StatTotalCalories" Style="{StaticResource StatValue}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="4" Grid.Column="1" Style="{StaticResource StatTile}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Active days" Style="{StaticResource StatKey}" />
+                            <Label x:Name="StatActiveDays" Style="{StaticResource StatValue}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="5" Grid.Column="0" Style="{StaticResource StatTile}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Total steps" Style="{StaticResource StatKey}" />
+                            <Label x:Name="StatTotalSteps" Style="{StaticResource StatValue}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="5" Grid.Column="1" Style="{StaticResource StatTile}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Avg steps / run" Style="{StaticResource StatKey}" />
+                            <Label x:Name="StatAvgStepsPerRun" Style="{StaticResource StatValue}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                </Grid>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

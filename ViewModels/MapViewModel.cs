@@ -16,8 +16,8 @@ public partial class MapViewModel : ObservableObject
     private bool _mapLoaded = false;
 
     // Events to tell the Page what to do
-    public event Action<double, double>? LocationFirstFixed;
-    public event Func<double, double, Task>? LocationUpdated;
+    public event Action<double, double, double?>? LocationFirstFixed;
+    public event Func<double, double, double?, Task>? LocationUpdated;
 
     public async Task StartLocationUpdates()
     {
@@ -47,7 +47,7 @@ public partial class MapViewModel : ObservableObject
             var last = await Geolocation.Default.GetLastKnownLocationAsync();
             if (last != null)
             {
-                LocationFirstFixed?.Invoke(last.Latitude, last.Longitude);
+                LocationFirstFixed?.Invoke(last.Latitude, last.Longitude, last.Accuracy);
                 _mapLoaded = true;
             }
 
@@ -76,13 +76,13 @@ public partial class MapViewModel : ObservableObject
         {
             if (!_mapLoaded)
             {
-                LocationFirstFixed?.Invoke(e.Location.Latitude, e.Location.Longitude);
+                LocationFirstFixed?.Invoke(e.Location.Latitude, e.Location.Longitude, e.Location.Accuracy);
                 _mapLoaded = true;
             }
             else
             {
                 if (LocationUpdated != null)
-                    await LocationUpdated.Invoke(e.Location.Latitude, e.Location.Longitude);
+                    await LocationUpdated.Invoke(e.Location.Latitude, e.Location.Longitude, e.Location.Accuracy);
             }
         });
     }

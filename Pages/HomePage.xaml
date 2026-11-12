@@ -1,108 +1,361 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:RunWise.Controls"
              x:Class="RunWise.Pages.HomePage"
              ControlTemplate="{StaticResource BottomNavPageTemplate}"
-             Title="Home">
+             Title="Home"
+             BackgroundColor="#F8F9FC">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Color x:Key="Primary">#4A6CF7</Color>
+            <Color x:Key="PrimaryDark">#3550D4</Color>
+            <Color x:Key="PrimarySoft">#E8EDFF</Color>
+            <Color x:Key="TextDark">#1B2237</Color>
+            <Color x:Key="TextMuted">#9AA3B5</Color>
+            <Color x:Key="CardStroke">#E6EAF3</Color>
+
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="Stroke" Value="{StaticResource CardStroke}" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 18" />
+                <Setter Property="Padding" Value="16" />
+                <Setter Property="Shadow">
+                    <Setter.Value>
+                        <Shadow Brush="Black" Opacity="0.04" Radius="10" Offset="0,3" />
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="SectionTitle" TargetType="Label">
+                <Setter Property="FontSize" Value="17" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="{StaticResource TextDark}" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+
+            <Style x:Key="StatCaption" TargetType="Label">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
+            </Style>
+
+            <Style x:Key="StatValue" TargetType="Label">
+                <Setter Property="FontSize" Value="17" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="{StaticResource TextDark}" />
+            </Style>
+
+            <Style x:Key="PeriodTab" TargetType="Border">
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+                <Setter Property="Padding" Value="0,9" />
+            </Style>
+
+            <Style x:Key="PeriodTabLabel" TargetType="Label">
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="HorizontalOptions" Value="Center" />
+            </Style>
+
+            <Style x:Key="StatIconBox" TargetType="Border">
+                <Setter Property="WidthRequest" Value="36" />
+                <Setter Property="HeightRequest" Value="36" />
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+                <Setter Property="BackgroundColor" Value="{StaticResource PrimarySoft}" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+
+            <Style x:Key="StatIcon" TargetType="Path">
+                <Setter Property="WidthRequest" Value="24" />
+                <Setter Property="HeightRequest" Value="24" />
+                <Setter Property="Aspect" Value="None" />
+                <Setter Property="HorizontalOptions" Value="Center" />
+                <Setter Property="VerticalOptions" Value="Center" />
+                <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                <Setter Property="StrokeThickness" Value="1.8" />
+                <Setter Property="StrokeLineCap" Value="Round" />
+                <Setter Property="StrokeLineJoin" Value="Round" />
+                <Setter Property="Scale" Value="0.8" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
     <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="16">
+        <VerticalStackLayout Padding="16,12,16,24" Spacing="14">
 
-            <Label Text="Recent Run" FontSize="24" FontAttributes="Bold" TextColor="#333"/>
+            <!-- ============ GREETING ============ -->
+            <VerticalStackLayout Spacing="2">
+                <Label Text="{Binding TodayText}" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                <Label Text="{Binding Greeting}" FontSize="24" FontAttributes="Bold" TextColor="{StaticResource TextDark}"
+                       LineBreakMode="TailTruncation" />
+            </VerticalStackLayout>
 
+            <!-- ============ THIS WEEK ============ -->
+            <Border StrokeThickness="0" StrokeShape="RoundRectangle 20" Padding="18">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="{StaticResource Primary}" Offset="0" />
+                        <GradientStop Color="{StaticResource PrimaryDark}" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.Shadow>
+                    <Shadow Brush="#4A6CF7" Opacity="0.25" Radius="14" Offset="0,6" />
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="This week" FontSize="13" TextColor="#DCE3FF" />
+                    <HorizontalStackLayout Spacing="6">
+                        <Label Text="{Binding WeekDistance}" FontSize="44" FontAttributes="Bold" TextColor="White" />
+                        <Label Text="km" FontSize="16" TextColor="#DCE3FF" VerticalOptions="End" Margin="0,0,0,10" />
+                    </HorizontalStackLayout>
+                    <Label Text="{Binding WeekSummary}" FontSize="13" TextColor="#DCE3FF" />
 
+                    <Border BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 14"
+                            Padding="0,12" Margin="0,10,0,0">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnStartRunTapped" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout HorizontalOptions="Center" Spacing="8">
+                            <Path Data="M7 4.5 L16.5 10 L7 15.5 Z" WidthRequest="20" HeightRequest="20" Aspect="None"
+                                  VerticalOptions="Center" Fill="{StaticResource Primary}" />
+                            <Label Text="Start a run" FontSize="15" FontAttributes="Bold"
+                                   TextColor="{StaticResource Primary}" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
 
-            <!-- No runs state -->
-            <Frame Padding="16" CornerRadius="10" BorderColor="#e0e0e0" HasShadow="True"
-                   IsVisible="{Binding NoRuns}">
-                <Label Text="No runs yet. Start tracking your first run!" FontSize="16" TextColor="#666" HorizontalTextAlignment="Center"/>
-            </Frame>
+            <!-- ============ INJURY RISK ============ -->
+            <controls:RiskCard BindingContext="{Binding RiskCard}" />
 
-            <!-- Today's summary -->
-            <Frame Padding="16" CornerRadius="10" BorderColor="#e0e0e0" HasShadow="True"
-                   IsVisible="{Binding HasRecentRun}">
-                <VerticalStackLayout Spacing="12">
-                    <Label Text="Today" FontSize="18" FontAttributes="Bold" TextColor="#333"/>
-                    <HorizontalStackLayout Spacing="16">
-                        <VerticalStackLayout>
-                            <Label Text="Distance" FontSize="12" TextColor="#666"/>
-                            <Label Text="{Binding TodayDistance}" FontSize="16" FontAttributes="Bold"/>
-                        </VerticalStackLayout>
-                        <VerticalStackLayout>
-                            <Label Text="Steps" FontSize="12" TextColor="#666"/>
-                            <Label Text="{Binding TodaySteps}" FontSize="16" FontAttributes="Bold"/>
-                        </VerticalStackLayout>
-                        <VerticalStackLayout>
-                            <Label Text="Calories" FontSize="12" TextColor="#666"/>
-                            <Label Text="{Binding TodayCalories}" FontSize="16" FontAttributes="Bold"/>
+            <!-- ============ TODAY / THIS WEEK / THIS MONTH ============ -->
+            <Border BackgroundColor="White" Stroke="{StaticResource CardStroke}" StrokeThickness="1"
+                    StrokeShape="RoundRectangle 14" Padding="4" Margin="0,4,0,0">
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
+                    <Border Style="{StaticResource PeriodTab}" BackgroundColor="{Binding TodayTabColor}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnPeriodTapped" CommandParameter="Today" />
+                        </Border.GestureRecognizers>
+                        <Label Text="Today" Style="{StaticResource PeriodTabLabel}" TextColor="{Binding TodayTabTextColor}" />
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource PeriodTab}" BackgroundColor="{Binding WeekTabColor}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnPeriodTapped" CommandParameter="Week" />
+                        </Border.GestureRecognizers>
+                        <Label Text="This week" Style="{StaticResource PeriodTabLabel}" TextColor="{Binding WeekTabTextColor}" />
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource PeriodTab}" BackgroundColor="{Binding MonthTabColor}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnPeriodTapped" CommandParameter="Month" />
+                        </Border.GestureRecognizers>
+                        <Label Text="This month" Style="{StaticResource PeriodTabLabel}" TextColor="{Binding MonthTabTextColor}" />
+                    </Border>
+                </Grid>
+            </Border>
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                <Border Style="{StaticResource Card}" Padding="14">
+                    <HorizontalStackLayout Spacing="10">
+                        <Border Style="{StaticResource StatIconBox}">
+                            <Path Style="{StaticResource StatIcon}" Data="M12 21 C12 21 5 14.5 5 9.5 A7 7 0 0 1 19 9.5 C19 14.5 12 21 12 21 Z M12 7 A2.5 2.5 0 1 0 12.01 7 Z" />
+                        </Border>
+                        <VerticalStackLayout VerticalOptions="Center">
+                            <Label Text="Distance" Style="{StaticResource StatCaption}" />
+                            <Label Text="{Binding StatsDistance}" Style="{StaticResource StatValue}" />
                         </VerticalStackLayout>
                     </HorizontalStackLayout>
-                </VerticalStackLayout>
-            </Frame>
+                </Border>
 
-            <!-- Recent run state -->
-            <Frame Padding="16" CornerRadius="10" BorderColor="#e0e0e0" HasShadow="True"
-                   IsVisible="{Binding HasRecentRun}">
-                <VerticalStackLayout Spacing="12">
-                    <Label Text="{Binding RecentRunDate}" FontSize="16" FontAttributes="Bold" TextColor="#333"/>
-                    <HorizontalStackLayout Spacing="16">
-                        <VerticalStackLayout>
-                            <Label Text="Distance" FontSize="12" TextColor="#666"/>
-                            <Label Text="{Binding RecentDistance}" FontSize="16" FontAttributes="Bold"/>
-                        </VerticalStackLayout>
-                        <VerticalStackLayout>
-                            <Label Text="Duration" FontSize="12" TextColor="#666"/>
-                            <Label Text="{Binding RecentDuration}" FontSize="16" FontAttributes="Bold"/>
-                        </VerticalStackLayout>
-                        <VerticalStackLayout>
-                            <Label Text="Avg Pace" FontSize="12" TextColor="#666"/>
-                            <Label Text="{Binding RecentAvgPace}" FontSize="16" FontAttributes="Bold"/>
+                <Border Grid.Column="1" Style="{StaticResource Card}" Padding="14">
+                    <HorizontalStackLayout Spacing="10">
+                        <Border Style="{StaticResource StatIconBox}">
+                            <Path Style="{StaticResource StatIcon}" Data="M8 3 C10 3 10.5 6 10.5 9 C10.5 11 9 12 8 12 C7 12 5.5 11 5.5 9 C5.5 6 6 3 8 3 Z M5.5 15 H10.5 M16 9 C18 9 18.5 12 18.5 15 C18.5 17 17 18 16 18 C15 18 13.5 17 13.5 15 C13.5 12 14 9 16 9 Z M13.5 21 H18.5" />
+                        </Border>
+                        <VerticalStackLayout VerticalOptions="Center">
+                            <Label Text="Steps" Style="{StaticResource StatCaption}" />
+                            <Label Text="{Binding StatsSteps}" Style="{StaticResource StatValue}" />
                         </VerticalStackLayout>
                     </HorizontalStackLayout>
-                </VerticalStackLayout>
-            </Frame>
+                </Border>
 
-            <!-- Weekly mileage bar chart -->
-            <Frame Padding="16" CornerRadius="10" BorderColor="#e0e0e0" HasShadow="True"
-                   IsVisible="{Binding HasRecentRun}">
-                <VerticalStackLayout Spacing="8">
-                    <Label Text="Weekly Mileage" FontSize="18" FontAttributes="Bold" TextColor="#333"/>
-                    <CollectionView ItemsSource="{Binding WeeklyBars}" ItemsLayout="HorizontalList" HeightRequest="180" HorizontalOptions="Fill">
-                        <CollectionView.ItemTemplate>
-                            <DataTemplate>
-                                <VerticalStackLayout WidthRequest="48" HorizontalOptions="Center" Spacing="6">
-                                    <Label Text="{Binding DistanceLabel}" FontSize="12" HorizontalTextAlignment="Center"/>
-                                    <Grid HeightRequest="120">
-                                        <BoxView HeightRequest="{Binding BarHeight}" WidthRequest="28" BackgroundColor="#4CAF50" VerticalOptions="End" HorizontalOptions="Center" CornerRadius="6"/>
-                                    </Grid>
-                                    <Label Text="{Binding DayLabel}" FontSize="12" HorizontalTextAlignment="Center"/>
-                                </VerticalStackLayout>
-                            </DataTemplate>
-                        </CollectionView.ItemTemplate>
-                    </CollectionView>
-                </VerticalStackLayout>
-            </Frame>
-
-            <!-- Personal Records -->
-            <Frame Padding="16" CornerRadius="10" BorderColor="#e0e0e0" HasShadow="True"
-                   IsVisible="{Binding HasRecentRun}">
-                <VerticalStackLayout Spacing="12">
-                    <Label Text="Personal Records" FontSize="18" FontAttributes="Bold" TextColor="#333"/>
-                    <HorizontalStackLayout Spacing="16">
-                        <VerticalStackLayout>
-                            <Label Text="Longest Distance" FontSize="12" TextColor="#666"/>
-                            <Label Text="{Binding LongestDistance}" FontSize="16" FontAttributes="Bold"/>
-                        </VerticalStackLayout>
-                        <VerticalStackLayout>
-                            <Label Text="Longest Duration" FontSize="12" TextColor="#666"/>
-                            <Label Text="{Binding LongestDuration}" FontSize="16" FontAttributes="Bold"/>
-                        </VerticalStackLayout>
-                        <VerticalStackLayout>
-                            <Label Text="Best Pace" FontSize="12" TextColor="#666"/>
-                            <Label Text="{Binding BestPace}" FontSize="16" FontAttributes="Bold"/>
+                <Border Grid.Row="1" Style="{StaticResource Card}" Padding="14">
+                    <HorizontalStackLayout Spacing="10">
+                        <Border Style="{StaticResource StatIconBox}" BackgroundColor="#FFEDE5">
+                            <Path Style="{StaticResource StatIcon}" Stroke="#F2683C"
+                                  Data="M12 21 C8 21 6 18 6 15 C6 11 9 9.5 9.5 5.5 C11.5 7 12 9 12 10 C13 9 13.5 7.5 13.5 6.5 C16.5 8.5 18 12 18 15 C18 18 16 21 12 21 Z" />
+                        </Border>
+                        <VerticalStackLayout VerticalOptions="Center">
+                            <Label Text="Burned" Style="{StaticResource StatCaption}" />
+                            <Label Text="{Binding StatsBurned}" Style="{StaticResource StatValue}" />
                         </VerticalStackLayout>
                     </HorizontalStackLayout>
+                </Border>
+
+                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}" Padding="14">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnEatenTapped" />
+                    </Border.GestureRecognizers>
+                    <HorizontalStackLayout Spacing="10">
+                        <Border Style="{StaticResource StatIconBox}" BackgroundColor="#E4F7EC">
+                            <Path Style="{StaticResource StatIcon}" Stroke="#22A55B"
+                                  Data="M7 3 V10 A2 2 0 0 0 9 12 V21 M9 3 V8 M11 3 V10 A2 2 0 0 1 9 12 M17 21 V3 C15 4 14 7 14 11 C14 13 15 14 17 14" />
+                        </Border>
+                        <VerticalStackLayout VerticalOptions="Center">
+                            <Label Text="Eaten" Style="{StaticResource StatCaption}" />
+                            <Label Text="{Binding StatsEaten}" Style="{StaticResource StatValue}" />
+                        </VerticalStackLayout>
+                    </HorizontalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- ============ NO RUNS ============ -->
+            <Border Style="{StaticResource Card}" IsVisible="{Binding NoRuns}" Padding="20">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="No runs yet" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource TextDark}"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="Start your first run and your weekly progress and records will show up here."
+                           FontSize="13" TextColor="{StaticResource TextMuted}" HorizontalTextAlignment="Center" />
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
+
+            <!-- ============ WEEKLY MILEAGE ============ -->
+            <Border Style="{StaticResource Card}" IsVisible="{Binding HasRecentRun}">
+                <VerticalStackLayout Spacing="14">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Weekly mileage" Style="{StaticResource SectionTitle}" />
+                        <HorizontalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Start">
+                            <Label Text="{Binding WeekDistance}" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource TextDark}" />
+                            <Label Text="km" FontSize="12" TextColor="{StaticResource TextMuted}" VerticalOptions="End" Margin="0,0,0,3" />
+                        </HorizontalStackLayout>
+                    </Grid>
+
+                    <Grid>
+                        <FlexLayout Direction="Row" JustifyContent="SpaceBetween" BindableLayout.ItemsSource="{Binding WeeklyBars}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate>
+                                    <VerticalStackLayout WidthRequest="36" Spacing="6">
+                                        <Label Text="{Binding DistanceLabel}" FontSize="11" FontAttributes="Bold"
+                                               TextColor="{StaticResource TextDark}" HorizontalTextAlignment="Center" HeightRequest="15" />
+                                        <!-- rounded track with the day's distance filling it from the bottom -->
+                                        <Grid HeightRequest="110" WidthRequest="24" HorizontalOptions="Center">
+                                            <Border BackgroundColor="{Binding TrackColor}" StrokeThickness="0" StrokeShape="RoundRectangle 8" />
+                                            <Border BackgroundColor="{Binding BarColor}" StrokeThickness="0" StrokeShape="RoundRectangle 8"
+                                                    HeightRequest="{Binding BarHeight}" VerticalOptions="End"
+                                                    IsVisible="{Binding HasDistance}" />
+                                        </Grid>
+                                        <Label Text="{Binding DayLabel}" FontSize="11" TextColor="{Binding DayColor}"
+                                               FontAttributes="{Binding DayFont}" HorizontalTextAlignment="Center" />
+                                    </VerticalStackLayout>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </FlexLayout>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ============ LATEST RUN ============ -->
+            <!-- Dark blue hero card with white text -->
+            <Border IsVisible="{Binding HasRecentRun}" StrokeThickness="0" StrokeShape="RoundRectangle 20" Padding="18,16">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#2D2F8C" Offset="0" />
+                        <GradientStop Color="#3E44B5" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.Shadow>
+                    <Shadow Brush="#2D2F8C" Opacity="0.3" Radius="14" Offset="0,6" />
+                </Border.Shadow>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnRecentRunTapped" />
+                </Border.GestureRecognizers>
+                <VerticalStackLayout Spacing="4">
+                    <!-- header: runner icon, title, chevron -->
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                        <Path Data="M14 4.5 A1.6 1.6 0 1 0 14.01 4.5 Z M9 21 L11 15 L14 17 V21 M11 15 L12 9.5 L9 11 L7 14 M12 9.5 L15.5 12 L18 12"
+                              WidthRequest="22" HeightRequest="22" Aspect="Uniform" VerticalOptions="Center"
+                              Stroke="White" StrokeThickness="2" StrokeLineCap="Round" StrokeLineJoin="Round" />
+                        <Label Grid.Column="1" Text="Latest run" FontSize="17" FontAttributes="Bold"
+                               TextColor="White" VerticalOptions="Center" />
+                        <Path Grid.Column="2" Data="M7.5 4 L13.5 10 L7.5 16" WidthRequest="20" HeightRequest="20" Aspect="None"
+                              VerticalOptions="Center" Stroke="White" StrokeThickness="2"
+                              StrokeLineCap="Round" StrokeLineJoin="Round" />
+                    </Grid>
+                    <Label Text="{Binding RecentRunDate}" FontSize="12" TextColor="#B9BEF0" />
+
+                    <!-- hero distance -->
+                    <Label LineBreakMode="NoWrap" Margin="0,2,0,8">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{Binding RecentDistanceValue}" FontSize="44" FontAttributes="Bold" TextColor="White" />
+                                <Span Text="  km" FontSize="16" TextColor="#D5D8F7" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+
+                    <!-- secondary stats on a lighter panel -->
+                    <Border BackgroundColor="#1FFFFFFF" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12,10">
+                        <Grid ColumnDefinitions="*,1,*,1,*" ColumnSpacing="10">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Time" FontSize="11" TextColor="#B9BEF0" />
+                                <Label Text="{Binding RecentDuration}" FontSize="15" FontAttributes="Bold" TextColor="White"
+                                       LineBreakMode="TailTruncation" />
+                            </VerticalStackLayout>
+                            <BoxView Grid.Column="1" Color="#33FFFFFF" WidthRequest="1" />
+                            <VerticalStackLayout Grid.Column="2" Spacing="2">
+                                <Label Text="Avg speed" FontSize="11" TextColor="#B9BEF0" />
+                                <Label LineBreakMode="TailTruncation">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding RecentSpeedValue}" FontSize="15" FontAttributes="Bold" TextColor="White" />
+                                            <Span Text=" km/h" FontSize="15" FontAttributes="Bold" TextColor="White" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                            </VerticalStackLayout>
+                            <BoxView Grid.Column="3" Color="#33FFFFFF" WidthRequest="1" />
+                            <VerticalStackLayout Grid.Column="4" Spacing="2">
+                                <Label Text="Calories" FontSize="11" TextColor="#B9BEF0" />
+                                <Label LineBreakMode="TailTruncation">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding RecentCaloriesValue}" FontSize="15" FontAttributes="Bold" TextColor="White" />
+                                            <Span Text=" kcal" FontSize="15" FontAttributes="Bold" TextColor="White" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ============ PERSONAL RECORDS ============ -->
+            <Border Style="{StaticResource Card}" IsVisible="{Binding HasRecentRun}">
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="Personal records" Style="{StaticResource SectionTitle}" />
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                        <Border BackgroundColor="#F8F9FC" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="10">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Longest" Style="{StaticResource StatCaption}" />
+                                <Label Text="{Binding LongestDistance}" Style="{StaticResource StatValue}" FontSize="15" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" BackgroundColor="#F8F9FC" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="10">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Longest time" Style="{StaticResource StatCaption}" />
+                                <Label Text="{Binding LongestDuration}" Style="{StaticResource StatValue}" FontSize="15" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="2" BackgroundColor="#F8F9FC" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="10">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Top speed" Style="{StaticResource StatCaption}" />
+                                <Label Text="{Binding BestPace}" Style="{StaticResource StatValue}" FontSize="15" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
 
         </VerticalStackLayout>
     </ScrollView>

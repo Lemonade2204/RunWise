@@ -27,9 +27,9 @@ namespace RunWise
             builder.Logging.AddDebug();
 #endif
 
-            // Supabase configuration (replace keys if needed)
-            var supabaseUrl = "https://msfowrhtwzlltjszjcqg.supabase.co";
-            var supabaseAnonKey = "sb_publishable_YITu2bU0pknKgfBqG1Y4mw_LyPf8Jdp";
+            // Supabase configuration
+            var supabaseUrl = SupabaseConfig.Url;
+            var supabaseAnonKey = SupabaseConfig.PublishableKey;
 
             // Register Supabase services
             builder.Services.AddSingleton(sp => new SupabaseAuthService(supabaseUrl, supabaseAnonKey));
@@ -49,6 +49,9 @@ namespace RunWise
             builder.Services.AddSingleton<OpenRouterService>();
             builder.Services.AddSingleton<RunTrackerService>();
 
+            // Injury risk assessment (on-device only)
+            builder.Services.AddSingleton<InjuryRiskService>();
+
             // Register ViewModels
             builder.Services.AddTransient<RunWise.ViewModels.ExercisesViewModel>();
 
@@ -57,6 +60,11 @@ namespace RunWise
 
             var app = builder.Build();
             Services = app.Services;
+
+            // Daily background re-check so the risk updates after rest days
+            InjuryRiskPlatform.ScheduleDailyCheck();
+            // Run / meal reminders and the weekly summary
+            NotificationService.Schedule();
             return app;
         }
     }

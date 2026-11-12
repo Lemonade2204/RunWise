@@ -65,8 +65,6 @@
                                 </Border>
                             </HorizontalStackLayout>
                             <Label Text="{Binding ServingText}" FontSize="12" TextColor="{StaticResource TextMuted}" />
-                            <Label Text="{Binding Reason}" IsVisible="{Binding HasReason}" FontSize="12" TextColor="{StaticResource TextDark}"
-                                   Margin="0,2,0,0" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="6" HorizontalOptions="End">
                             <Label Text="{Binding CaloriesText}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource TextDark}"
@@ -227,7 +225,9 @@
                                     <VerticalStackLayout Spacing="4" VerticalOptions="Center">
                                         <Label Text="Based on your run" FontSize="12" TextColor="{StaticResource TextMuted}" />
                                         <Label Text="{Binding RunSummary}" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource TextDark}" />
-                                        <Label Text="{Binding RunTargetText}" IsVisible="{Binding HasRunTarget}" FontSize="12" TextColor="{StaticResource Primary}" />
+                                        <Label Text="{Binding RunTargetText}" IsVisible="{Binding HasRunTarget}" FontSize="12" FontAttributes="Bold"
+                                               TextColor="{StaticResource Primary}" />
+                                        <Label Text="{Binding BudgetText}" IsVisible="{Binding HasBudget}" FontSize="12" TextColor="{StaticResource TextMuted}" />
                                     </VerticalStackLayout>
                                     <Border Grid.Column="1" Style="{StaticResource StepperButton}" VerticalOptions="Center">
                                         <Border.GestureRecognizers>

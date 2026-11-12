@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Injury risk summary card: level, score, top factors, one tip and the disclaimer.
+    Used on the dashboard (tappable, opens the detail page), the detail page and the debug preview page.
+    Bind its BindingContext to a RiskCardViewModel.
+-->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RunWise.ViewModels"
+             x:Class="RunWise.Controls.RiskCard"
+             x:DataType="vm:RiskCardViewModel">
+
+    <Border BackgroundColor="White" Stroke="#E6EAF3" StrokeThickness="1"
+            StrokeShape="RoundRectangle 18" Padding="16"
+            SemanticProperties.Description="{Binding AccessibilityDescription}">
+        <Border.Shadow>
+            <Shadow Brush="Black" Opacity="0.04" Radius="10" Offset="0,3" />
+        </Border.Shadow>
+        <Border.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnTapped" />
+        </Border.GestureRecognizers>
+
+        <VerticalStackLayout Spacing="12">
+            <!-- Title + level pill -->
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                <Border WidthRequest="36" HeightRequest="36" StrokeThickness="0" StrokeShape="RoundRectangle 12"
+                        BackgroundColor="{Binding SoftColor}" VerticalOptions="Center">
+                    <!-- Shield icon -->
+                    <Path Data="M12 3 L19 6 V11 C19 15.5 16 19 12 21 C8 19 5 15.5 5 11 V6 Z M9 12 L11 14 L15 10"
+                          WidthRequest="24" HeightRequest="24" Aspect="None" Scale="0.85"
+                          HorizontalOptions="Center" VerticalOptions="Center"
+                          Stroke="{Binding AccentColor}" StrokeThickness="1.8"
+                          StrokeLineCap="Round" StrokeLineJoin="Round" />
+                </Border>
+                <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                    <Label Text="Injury risk" FontSize="17" FontAttributes="Bold" TextColor="#1B2237"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <Label Text="{Binding Headline}" FontSize="12" TextColor="#5B6275" />
+                </VerticalStackLayout>
+                <Border Grid.Column="2" BackgroundColor="{Binding SoftColor}" StrokeThickness="0"
+                        StrokeShape="RoundRectangle 12" Padding="12,5" VerticalOptions="Center">
+                    <Label Text="{Binding LevelText}" FontSize="13" FontAttributes="Bold" TextColor="{Binding AccentColor}" />
+                </Border>
+            </Grid>
+
+            <!-- Score + confidence -->
+            <HorizontalStackLayout Spacing="10" IsVisible="{Binding HasScore}">
+                <Label Text="{Binding ScoreText}" FontSize="26" FontAttributes="Bold" TextColor="{Binding AccentColor}"
+                       VerticalOptions="Center" />
+                <Label Text="{Binding ConfidenceText}" FontSize="12" TextColor="#5B6275" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <!-- Top factors -->
+            <VerticalStackLayout Spacing="4" IsVisible="{Binding HasFactors}" BindableLayout.ItemsSource="{Binding TopFactors}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <HorizontalStackLayout Spacing="8">
+                            <Ellipse WidthRequest="6" HeightRequest="6" Fill="#5B6275" VerticalOptions="Center" />
+                            <Label Text="{Binding .}" FontSize="13" TextColor="#2B3040" />
+                        </HorizontalStackLayout>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <!-- Tip -->
+            <Border BackgroundColor="#F8F9FC" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12,10">
+                <Label Text="{Binding Tip}" FontSize="13" TextColor="#2B3040" LineBreakMode="WordWrap" />
+            </Border>
+
+            <Label Text="{Binding Disclaimer}" FontSize="11" TextColor="#5B6275" LineBreakMode="WordWrap" />
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

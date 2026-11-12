@@ -50,10 +50,4 @@ public partial class BottomNavBar : Grid
 
         await Shell.Current.GoToAsync($"//{route}");
     }
-
-    private void OnMenuTapped(object? sender, TappedEventArgs e)
-    {
-        if (Shell.Current != null)
-            Shell.Current.FlyoutIsPresented = true;
-    }
 }

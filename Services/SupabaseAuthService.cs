@@ -27,12 +27,20 @@ public class SupabaseAuthService
     }
 
 
-    public async Task<(bool Success, string? Error, string? AccessToken)> SignUpAsync(string email, string password)
+    // Username saved in the account's metadata at sign-up; read back on sign-in so the
+    // profile row can be created on first login (after the email has been confirmed).
+    public string? MetadataUsername { get; private set; }
+
+    // Returns AccessToken == null on success when Supabase "Confirm email" is on:
+    // the account exists but can't log in until the link in the confirmation email is clicked.
+    public async Task<(bool Success, string? Error, string? AccessToken)> SignUpAsync(string email, string password, string? username = null)
     {
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             return (false, "Email and password are required", null);
 
-        var payload = new { email, password };
+        AccessToken = null;
+        RefreshToken = null;
+        var payload = new { email, password, data = new { username } };
         var resp = await _http.PostAsJsonAsync("/auth/v1/signup", payload);
         var content = await resp.Content.ReadAsStringAsync();
 
@@ -111,9 +119,13 @@ public class SupabaseAuthService
             {
                 if (user.TryGetProperty("id", out var id))
                     UserId = id.GetString();
+                MetadataUsername =
+                    user.TryGetProperty("user_metadata", out var meta) && meta.ValueKind == JsonValueKind.Object &&
+                    meta.TryGetProperty("username", out var un) && un.ValueKind == JsonValueKind.String
+                        ? un.GetString() : null;
             }
 
-            Console.WriteLine($"SignIn: userId={UserId} accessSet={AccessToken != null} refreshSet={RefreshToken != null}");
+            Console.WriteLine($"SignIn:userId={UserId} accessSet={AccessToken != null} refreshSet={RefreshToken != null}");
 
             return (true, null, AccessToken);
         }
@@ -121,6 +133,37 @@ public class SupabaseAuthService
         {
             return (false, $"Failed to parse sign in response: {ex.Message}", null);
         }
+    }
+
+    // Access tokens expire after about an hour. Swaps the refresh token for a new pair;
+    // false when there's no session or Supabase refused (then the user has to sign in again).
+    private readonly SemaphoreSlim _refreshGate = new(1, 1);
+    public async Task<bool> RefreshSessionAsync()
+    {
+        var refreshToken = RefreshToken;
+        if (string.IsNullOrEmpty(refreshToken)) return false;
+
+        await _refreshGate.WaitAsync();
+        try
+        {
+            // Another call refreshed while this one waited
+            if (RefreshToken != refreshToken) return AccessToken != null;
+
+            var resp = await _http.PostAsJsonAsync("/auth/v1/token?grant_type=refresh_token", new { refresh_token = refreshToken });
+            if (!resp.IsSuccessStatusCode) return false;
+
+            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+            if (!doc.RootElement.TryGetProperty("access_token", out var tok) || tok.GetString() is not string access) return false;
+            AccessToken = access;
+            if (doc.RootElement.TryGetProperty("refresh_token", out var rtok)) RefreshToken = rtok.GetString();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Session refresh failed: {ex.Message}");
+            return false;
+        }
+        finally { _refreshGate.Release(); }
     }
 
     public Task SignOutAsync()
@@ -215,6 +258,73 @@ public class SupabaseAuthService
         }
 
         return (true, null);
+    }
+
+    // Checks the code from the sign-up email. On success the user is signed in
+    // (AccessToken/RefreshToken/UserId are set), exactly like after SignInAsync.
+    public async Task<(bool Success, string? Error)> VerifyEmailCodeAsync(string email, string code)
+    {
+        var resp = await _http.PostAsJsonAsync("/auth/v1/verify", new { type = "email", email, token = code.Trim() });
+        var content = await resp.Content.ReadAsStringAsync();
+        try
+        {
+            using var doc = JsonDocument.Parse(content);
+            var root = doc.RootElement;
+            if (!resp.IsSuccessStatusCode)
+            {
+                var msg = root.TryGetProperty("msg", out var m) ? m.GetString()
+                        : root.TryGetProperty("error_description", out var ed) ? ed.GetString() : null;
+                // Supabase says "Token has expired or is invalid" for both wrong and old codes
+                return (false, msg != null && msg.Contains("expired or is invalid", StringComparison.OrdinalIgnoreCase)
+                    ? "That code is wrong or has expired. Check the latest email or tap Resend."
+                    : msg ?? $"Verification failed: {resp.StatusCode}");
+            }
+
+            if (root.TryGetProperty("access_token", out var tok)) AccessToken = tok.GetString();
+            if (root.TryGetProperty("refresh_token", out var rtok)) RefreshToken = rtok.GetString();
+            if (root.TryGetProperty("user", out var user) && user.ValueKind == JsonValueKind.Object)
+            {
+                if (user.TryGetProperty("id", out var id)) UserId = id.GetString();
+                MetadataUsername =
+                    user.TryGetProperty("user_metadata", out var meta) && meta.ValueKind == JsonValueKind.Object &&
+                    meta.TryGetProperty("username", out var un) && un.ValueKind == JsonValueKind.String
+                        ? un.GetString() : null;
+            }
+            return AccessToken != null ? (true, null) : (false, "Verification failed: no session returned");
+        }
+        catch (Exception ex)
+        {
+            return (false, $"Failed to read verification response: {ex.Message}");
+        }
+    }
+
+    // Sends the sign-up confirmation email again
+    public async Task<(bool Success, string? Error)> ResendConfirmationAsync(string email)
+    {
+        var resp = await _http.PostAsJsonAsync("/auth/v1/resend", new { type = "signup", email });
+        if (resp.IsSuccessStatusCode) return (true, null);
+        var content = await resp.Content.ReadAsStringAsync();
+        try
+        {
+            using var doc = JsonDocument.Parse(content);
+            if (doc.RootElement.TryGetProperty("msg", out var msg)) return (false, msg.GetString());
+            if (doc.RootElement.TryGetProperty("error_description", out var ed)) return (false, ed.GetString());
+        }
+        catch { }
+        return (false, $"Resend failed: {resp.StatusCode}");
+    }
+
+    // True when Supabase rejected a sign-in because the email hasn't been confirmed yet
+    public static bool IsEmailNotConfirmedError(string? error) =>
+        error != null && error.Contains("not confirmed", StringComparison.OrdinalIgnoreCase);
+
+    // Creates the profile row if it doesn't exist yet (first login after confirming the email)
+    public async Task EnsureProfileAsync(string email)
+    {
+        var (ok, err, _) = await GetProfileAsync();
+        if (ok || err != "Profile not found") return;
+        var username = string.IsNullOrWhiteSpace(MetadataUsername) ? null : MetadataUsername;
+        await CreateProfileAsync(email, username);
     }
 
     public async Task<(bool Success, string? Error, Profile? Profile)> GetProfileAsync()

@@ -1,4 +1,4 @@
-<api type="debug" assembly-name="Xamarin.AndroidX.Arch.Core.Runtime" mvid="d2039744b132480790d5991ee50adefc">
+<api type="debug" assembly-name="Xamarin.AndroidX.Arch.Core.Runtime" mvid="d77e2ad1acca4a2a8cfa5083688d6b2f">
   <java-to-managed>
     <entry java-name="androidx/arch/core/executor/ArchTaskExecutor" managed-name="AndroidX.Arch.Core.Executor.ArchTaskExecutor, Xamarin.AndroidX.Arch.Core.Runtime" managed-type-token-id="33554437" />
     <entry java-name="androidx/arch/core/executor/DefaultTaskExecutor" managed-name="AndroidX.Arch.Core.Executor.DefaultTaskExecutor, Xamarin.AndroidX.Arch.Core.Runtime" managed-type-token-id="33554438" />

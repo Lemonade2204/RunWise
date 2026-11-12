@@ -1,4 +1,4 @@
-<api type="debug" assembly-name="Xamarin.AndroidX.Lifecycle.Runtime.Android" mvid="e59e13eae8a54a26bee6f124a3791987">
+<api type="debug" assembly-name="Xamarin.AndroidX.Lifecycle.Runtime.Android" mvid="328b77fc039c4dfa8580ebdad733c49f">
   <java-to-managed>
     <entry java-name="androidx/lifecycle/FlowExtKt" managed-name="AndroidX.Lifecycle.FlowExtKt, Xamarin.AndroidX.Lifecycle.Runtime.Android" managed-type-token-id="33554439" />
     <entry java-name="androidx/lifecycle/LifecycleRegistryOwner" managed-name="AndroidX.Lifecycle.ILifecycleRegistryOwner, Xamarin.AndroidX.Lifecycle.Runtime.Android" skip-in-java-to-managed="True" managed-type-token-id="33554440" />

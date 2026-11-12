@@ -1,70 +1,157 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:pages="clr-namespace:RunWise.Pages"
              x:Class="RunWise.Pages.RunDetailsPage"
+             x:DataType="pages:RunDetailsPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F3F1FB"
              Title="Run Details">
 
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Color x:Key="Brand">#512BD4</Color>
+            <Color x:Key="BrandSoft">#E6E1FA</Color>
+            <Color x:Key="TextDark">#1B1D3A</Color>
+            <Color x:Key="TextMuted">#7C7F99</Color>
+            <Color x:Key="Heart">#C62F3A</Color>
+
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 18" />
+                <Setter Property="Padding" Value="14,12" />
+                <Setter Property="Shadow">
+                    <Setter.Value>
+                        <Shadow Brush="Black" Opacity="0.05" Radius="10" Offset="0,3" />
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="MetricTitle" TargetType="Label">
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="FontAttributes" Value="Bold" />
+            </Style>
+            <Style x:Key="MetricValue" TargetType="Label">
+                <Setter Property="FontSize" Value="19" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="{StaticResource TextDark}" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
     <ScrollView>
-        <VerticalStackLayout Spacing="16">
-            <!-- Top distance banner -->
-            <Grid BackgroundColor="{StaticResource Primary}" Padding="28" HorizontalOptions="Fill">
-                <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="6">
-                    <Label Text="DISTANCE" TextColor="White" FontSize="12" HorizontalOptions="Center"/>
-                    <Label Text="{Binding DistanceFormatted}" TextColor="White" FontAttributes="Bold" FontSize="72" HorizontalOptions="Center" />
-                    <Label Text="kilometers" TextColor="White" FontSize="14" HorizontalOptions="Center"/>
+        <VerticalStackLayout Spacing="14" Padding="0,0,0,24">
+
+            <!-- ============ DISTANCE HEADER ============ -->
+            <Border BackgroundColor="{StaticResource Brand}" StrokeThickness="0"
+                    StrokeShape="RoundRectangle 0,0,28,28" Padding="20,28,20,26">
+                <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                    <Label Text="{Binding HeaderText}" TextColor="#DCD3FF" FontSize="12" FontAttributes="Bold"
+                           CharacterSpacing="1" HorizontalOptions="Center" />
+                    <Label Text="{Binding DistanceFormatted}" TextColor="White" FontAttributes="Bold" FontSize="64"
+                           HorizontalOptions="Center" />
+                    <Label Text="kilometers" TextColor="#DCD3FF" FontSize="14" HorizontalOptions="Center" />
+                    <Border BackgroundColor="#6A4BDE" StrokeThickness="0" StrokeShape="RoundRectangle 14"
+                            Padding="12,5" Margin="0,12,0,0" HorizontalOptions="Center">
+                        <HorizontalStackLayout Spacing="6">
+                            <!-- Clock icon -->
+                            <Path WidthRequest="13" HeightRequest="13" Aspect="Uniform" VerticalOptions="Center"
+                                  Stroke="White" StrokeThickness="2" StrokeLineCap="Round" StrokeLineJoin="Round"
+                                  Data="M12 2 A10 10 0 1 1 11.99 2 Z M12 6 L12 12 L16 14" />
+                            <Label Text="{Binding TimeRangeText}" TextColor="White" FontSize="13"
+                                   FontAttributes="Bold" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
                 </VerticalStackLayout>
+            </Border>
+
+            <!-- ============ METRICS ============ -->
+            <Grid Padding="14,0" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,*" RowSpacing="10" ColumnSpacing="10">
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="DURATION" Style="{StaticResource MetricTitle}" TextColor="{StaticResource Brand}" />
+                        <Label Text="{Binding DurationFormatted}" Style="{StaticResource MetricValue}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="AVG PACE" Style="{StaticResource MetricTitle}" TextColor="{StaticResource Brand}" />
+                        <Label Text="{Binding AveragePaceMinPerKmFormatted}" Style="{StaticResource MetricValue}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Row="1" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="AVG SPEED" Style="{StaticResource MetricTitle}" TextColor="{StaticResource Brand}" />
+                        <Label Text="{Binding AveragePaceFormatted}" Style="{StaticResource MetricValue}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="MAX SPEED" Style="{StaticResource MetricTitle}" TextColor="{StaticResource Brand}" />
+                        <Label Text="{Binding MaxSpeedDisplay}" Style="{StaticResource MetricValue}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Row="2" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="CALORIES" Style="{StaticResource MetricTitle}" TextColor="#E0681A" />
+                        <Label Text="{Binding CaloriesDisplay}" Style="{StaticResource MetricValue}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="STEPS" Style="{StaticResource MetricTitle}" TextColor="#16A34A" />
+                        <Label Text="{Binding StepsDisplay}" Style="{StaticResource MetricValue}" />
+                    </VerticalStackLayout>
+                </Border>
             </Grid>
 
-            <!-- Metrics grid -->
-            <Grid Padding="20" RowSpacing="12" ColumnSpacing="12">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
+            <!-- ============ HEART RATE ============ -->
+            <Border Style="{StaticResource Card}" Margin="14,0" Padding="16">
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Heart Rate" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource TextDark}" />
+                        <Label Grid.Column="1" Text="Health Connect" FontSize="12" TextColor="{StaticResource TextMuted}"
+                               VerticalOptions="Center" />
+                    </Grid>
 
-                <!-- Duration -->
-                <Frame Grid.Row="0" Grid.Column="0" CornerRadius="12" HasShadow="False" BackgroundColor="{StaticResource White}" Padding="12">
-                    <VerticalStackLayout>
-                        <Label Text="DURATION" FontSize="12" TextColor="{StaticResource SecondaryDarkText}" />
-                        <Label Text="{Binding DurationFormatted}" FontAttributes="Bold" FontSize="20" TextColor="{StaticResource Gray950}" />
-                    </VerticalStackLayout>
-                </Frame>
+                    <HorizontalStackLayout Spacing="18">
+                        <HorizontalStackLayout Spacing="4">
+                            <Label Text="{Binding AvgBpmText}" FontSize="26" FontAttributes="Bold" TextColor="{StaticResource Heart}" />
+                            <Label Text="avg bpm" FontSize="12" TextColor="{StaticResource TextMuted}" VerticalOptions="End" Margin="0,0,0,4" />
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout Spacing="4">
+                            <Label Text="{Binding MaxBpmText}" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource TextDark}" VerticalOptions="End" Margin="0,0,0,2" />
+                            <Label Text="max" FontSize="12" TextColor="{StaticResource TextMuted}" VerticalOptions="End" Margin="0,0,0,4" />
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout Spacing="4">
+                            <Label Text="{Binding MinBpmText}" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource TextDark}" VerticalOptions="End" Margin="0,0,0,2" />
+                            <Label Text="min" FontSize="12" TextColor="{StaticResource TextMuted}" VerticalOptions="End" Margin="0,0,0,4" />
+                        </HorizontalStackLayout>
+                    </HorizontalStackLayout>
 
-                <!-- Avg Pace -->
-                <Frame Grid.Row="0" Grid.Column="1" CornerRadius="12" HasShadow="False" BackgroundColor="{StaticResource White}" Padding="12">
-                    <VerticalStackLayout>
-                        <Label Text="AVG PACE" FontSize="12" TextColor="#6C33FF" />
-                        <Label Text="{Binding AveragePaceFormatted}" FontAttributes="Bold" FontSize="20" TextColor="{StaticResource Gray950}" />
-                    </VerticalStackLayout>
-                </Frame>
+                    <Label Text="{Binding HeartRateMessage}" IsVisible="{Binding NoHeartRate}"
+                           FontSize="13" TextColor="{StaticResource TextMuted}" />
 
-                <!-- Calories -->
-                <Frame Grid.Row="1" Grid.Column="0" CornerRadius="12" HasShadow="False" BackgroundColor="{StaticResource White}" Padding="12">
-                    <VerticalStackLayout>
-                        <Label Text="CALORIES" FontSize="12" TextColor="#FF6A00" />
-                        <Label Text="{Binding CaloriesDisplay}" FontAttributes="Bold" FontSize="20" TextColor="{StaticResource Gray950}" />
-                    </VerticalStackLayout>
-                </Frame>
+                    <GraphicsView x:Name="HeartRateChart" HeightRequest="140" IsVisible="{Binding HasHeartRate}" />
+                </VerticalStackLayout>
+            </Border>
 
-                <!-- Steps -->
-                <Frame Grid.Row="1" Grid.Column="1" CornerRadius="12" HasShadow="False" BackgroundColor="{StaticResource White}" Padding="12">
-                    <VerticalStackLayout>
-                        <Label Text="STEPS" FontSize="12" TextColor="#1DB954" />
-                        <Label Text="{Binding StepsDisplay}" FontAttributes="Bold" FontSize="20" TextColor="{StaticResource Gray950}" />
-                    </VerticalStackLayout>
-                </Frame>
+            <!-- ============ ACTIONS ============ -->
+            <Button Margin="14,0" Text="Share run" Clicked="OnShareClicked"
+                    BackgroundColor="{StaticResource Brand}" TextColor="White"
+                    FontSize="14" FontAttributes="Bold" CornerRadius="14" HeightRequest="48" />
+            <Grid Padding="14,0" ColumnDefinitions="*,1.35*,*" ColumnSpacing="8">
+                <Button Text="Export PDF" Clicked="OnExportPdfClicked"
+                        BackgroundColor="{StaticResource Brand}" TextColor="White"
+                        FontSize="13" FontAttributes="Bold" CornerRadius="14" HeightRequest="46" Padding="4,0" />
+                <Button Grid.Column="1" Text="Recommend Food" Clicked="OnRecommendFoodClicked"
+                        BackgroundColor="White" TextColor="{StaticResource Brand}"
+                        BorderColor="{StaticResource Brand}" BorderWidth="1"
+                        FontSize="13" FontAttributes="Bold" CornerRadius="14" HeightRequest="46" Padding="4,0" />
+                <Button Grid.Column="2" Text="Close" Clicked="OnCloseClicked"
+                        BackgroundColor="{StaticResource BrandSoft}" TextColor="{StaticResource Brand}"
+                        FontSize="13" FontAttributes="Bold" CornerRadius="14" HeightRequest="46" Padding="4,0" />
             </Grid>
-
-            <!-- Actions -->
-            <HorizontalStackLayout Padding="20" Spacing="12" HorizontalOptions="Center">
-                <Button Text="Export PDF" Clicked="OnExportPdfClicked" />
-                <Button Text="Recommend Food" Clicked="OnRecommendFoodClicked" />
-                <Button Text="Close" Clicked="OnCloseClicked" />
-            </HorizontalStackLayout>
         </VerticalStackLayout>
     </ScrollView>
 

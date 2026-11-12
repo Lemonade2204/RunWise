@@ -66,19 +66,19 @@ public final class R {
 		public static final int ic_call_answer_video_low = 0x7f07008b;
 		public static final int ic_call_decline = 0x7f07008c;
 		public static final int ic_call_decline_low = 0x7f07008d;
-		public static final int notification_action_background = 0x7f0700d7;
-		public static final int notification_bg = 0x7f0700d8;
-		public static final int notification_bg_low = 0x7f0700d9;
-		public static final int notification_bg_low_normal = 0x7f0700da;
-		public static final int notification_bg_low_pressed = 0x7f0700db;
-		public static final int notification_bg_normal = 0x7f0700dc;
-		public static final int notification_bg_normal_pressed = 0x7f0700dd;
-		public static final int notification_icon_background = 0x7f0700de;
-		public static final int notification_oversize_large_icon_bg = 0x7f0700df;
-		public static final int notification_template_icon_bg = 0x7f0700e0;
-		public static final int notification_template_icon_low_bg = 0x7f0700e1;
-		public static final int notification_tile_bg = 0x7f0700e2;
-		public static final int notify_panel_notification_icon_bg = 0x7f0700e3;
+		public static final int notification_action_background = 0x7f0700d8;
+		public static final int notification_bg = 0x7f0700d9;
+		public static final int notification_bg_low = 0x7f0700da;
+		public static final int notification_bg_low_normal = 0x7f0700db;
+		public static final int notification_bg_low_pressed = 0x7f0700dc;
+		public static final int notification_bg_normal = 0x7f0700dd;
+		public static final int notification_bg_normal_pressed = 0x7f0700de;
+		public static final int notification_icon_background = 0x7f0700df;
+		public static final int notification_oversize_large_icon_bg = 0x7f0700e0;
+		public static final int notification_template_icon_bg = 0x7f0700e1;
+		public static final int notification_template_icon_low_bg = 0x7f0700e2;
+		public static final int notification_tile_bg = 0x7f0700e3;
+		public static final int notify_panel_notification_icon_bg = 0x7f0700e4;
 	}
 	public static final class id {
 		public static final int accessibility_action_clickable_span = 0x7f080010;
@@ -221,6 +221,10 @@ public final class R {
 		public static final int FontFamilyFont_fontVariationSettings = 7;
 		public static final int FontFamilyFont_fontWeight = 8;
 		public static final int FontFamilyFont_ttcIndex = 9;
+		public static final int[] FontFamilyProviderFallback = new int[] { 0x7f03021a, 0x7f03021b, 0x7f03021d };
+		public static final int FontFamilyProviderFallback_fontProviderQuery = 0;
+		public static final int FontFamilyProviderFallback_fontProviderSystemFontFamily = 1;
+		public static final int FontFamilyProviderFallback_fontVariationSettings = 2;
 		public static final int[] GradientColor = new int[] { 0x0101019d, 0x0101019e, 0x010101a1, 0x010101a2, 0x010101a3, 0x010101a4, 0x01010201, 0x0101020b, 0x01010510, 0x01010511, 0x01010512, 0x01010513 };
 		public static final int GradientColor_android_centerColor = 7;
 		public static final int GradientColor_android_centerX = 3;

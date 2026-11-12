@@ -10125,7 +10125,11 @@ public final class R {
   public static final class bool {
     public static final int abc_action_bar_embed_tabs=0x7f040000;
     public static final int abc_config_actionMenuItemAllCaps=0x7f040001;
-    public static final int mtrl_btn_textappearance_all_caps=0x7f040002;
+    public static final int enable_system_alarm_service_default=0x7f040002;
+    public static final int enable_system_foreground_service_default=0x7f040003;
+    public static final int enable_system_job_service_default=0x7f040004;
+    public static final int mtrl_btn_textappearance_all_caps=0x7f040005;
+    public static final int workmanager_test_configuration=0x7f040006;
   }
   public static final class color {
     public static final int abc_background_cache_hint_selector_material_dark=0x7f050000;
@@ -11833,85 +11837,86 @@ public final class R {
     public static final int ic_mtrl_chip_checked_circle=0x7f070096;
     public static final int ic_mtrl_chip_close_circle=0x7f070097;
     public static final int ic_search_black_24=0x7f070098;
-    public static final int indeterminate_static=0x7f070099;
-    public static final int m3_avd_hide_password=0x7f07009a;
-    public static final int m3_avd_show_password=0x7f07009b;
-    public static final int m3_bottom_sheet_drag_handle=0x7f07009c;
-    public static final int m3_password_eye=0x7f07009d;
-    public static final int m3_popupmenu_background_overlay=0x7f07009e;
-    public static final int m3_radiobutton_ripple=0x7f07009f;
-    public static final int m3_selection_control_ripple=0x7f0700a0;
-    public static final int m3_tabs_background=0x7f0700a1;
-    public static final int m3_tabs_line_indicator=0x7f0700a2;
-    public static final int m3_tabs_rounded_line_indicator=0x7f0700a3;
-    public static final int m3_tabs_transparent_background=0x7f0700a4;
-    public static final int material_cursor_drawable=0x7f0700a5;
-    public static final int material_ic_calendar_black_24dp=0x7f0700a6;
-    public static final int material_ic_clear_black_24dp=0x7f0700a7;
-    public static final int material_ic_edit_black_24dp=0x7f0700a8;
-    public static final int material_ic_keyboard_arrow_left_black_24dp=0x7f0700a9;
-    public static final int material_ic_keyboard_arrow_next_black_24dp=0x7f0700aa;
-    public static final int material_ic_keyboard_arrow_previous_black_24dp=0x7f0700ab;
-    public static final int material_ic_keyboard_arrow_right_black_24dp=0x7f0700ac;
-    public static final int material_ic_menu_arrow_down_black_24dp=0x7f0700ad;
-    public static final int material_ic_menu_arrow_up_black_24dp=0x7f0700ae;
-    public static final int maui_splash=0x7f0700af;
-    public static final int maui_splash_image=0x7f0700b0;
-    public static final int mtrl_bottomsheet_drag_handle=0x7f0700b1;
-    public static final int mtrl_checkbox_button=0x7f0700b2;
-    public static final int mtrl_checkbox_button_checked_unchecked=0x7f0700b3;
-    public static final int mtrl_checkbox_button_icon=0x7f0700b4;
-    public static final int mtrl_checkbox_button_icon_checked_indeterminate=0x7f0700b5;
-    public static final int mtrl_checkbox_button_icon_checked_unchecked=0x7f0700b6;
-    public static final int mtrl_checkbox_button_icon_indeterminate_checked=0x7f0700b7;
-    public static final int mtrl_checkbox_button_icon_indeterminate_unchecked=0x7f0700b8;
-    public static final int mtrl_checkbox_button_icon_unchecked_checked=0x7f0700b9;
-    public static final int mtrl_checkbox_button_icon_unchecked_indeterminate=0x7f0700ba;
-    public static final int mtrl_checkbox_button_unchecked_checked=0x7f0700bb;
-    public static final int mtrl_dialog_background=0x7f0700bc;
-    public static final int mtrl_dropdown_arrow=0x7f0700bd;
-    public static final int mtrl_ic_arrow_drop_down=0x7f0700be;
-    public static final int mtrl_ic_arrow_drop_up=0x7f0700bf;
-    public static final int mtrl_ic_cancel=0x7f0700c0;
-    public static final int mtrl_ic_check_mark=0x7f0700c1;
-    public static final int mtrl_ic_checkbox_checked=0x7f0700c2;
-    public static final int mtrl_ic_checkbox_unchecked=0x7f0700c3;
-    public static final int mtrl_ic_error=0x7f0700c4;
-    public static final int mtrl_ic_indeterminate=0x7f0700c5;
-    public static final int mtrl_navigation_bar_item_background=0x7f0700c6;
-    public static final int mtrl_popupmenu_background=0x7f0700c7;
-    public static final int mtrl_popupmenu_background_overlay=0x7f0700c8;
-    public static final int mtrl_switch_thumb=0x7f0700c9;
-    public static final int mtrl_switch_thumb_checked=0x7f0700ca;
-    public static final int mtrl_switch_thumb_checked_pressed=0x7f0700cb;
-    public static final int mtrl_switch_thumb_checked_unchecked=0x7f0700cc;
-    public static final int mtrl_switch_thumb_pressed=0x7f0700cd;
-    public static final int mtrl_switch_thumb_pressed_checked=0x7f0700ce;
-    public static final int mtrl_switch_thumb_pressed_unchecked=0x7f0700cf;
-    public static final int mtrl_switch_thumb_unchecked=0x7f0700d0;
-    public static final int mtrl_switch_thumb_unchecked_checked=0x7f0700d1;
-    public static final int mtrl_switch_thumb_unchecked_pressed=0x7f0700d2;
-    public static final int mtrl_switch_track=0x7f0700d3;
-    public static final int mtrl_switch_track_decoration=0x7f0700d4;
-    public static final int mtrl_tabs_default_indicator=0x7f0700d5;
-    public static final int navigation_empty_icon=0x7f0700d6;
-    public static final int notification_action_background=0x7f0700d7;
-    public static final int notification_bg=0x7f0700d8;
-    public static final int notification_bg_low=0x7f0700d9;
-    public static final int notification_bg_low_normal=0x7f0700da;
-    public static final int notification_bg_low_pressed=0x7f0700db;
-    public static final int notification_bg_normal=0x7f0700dc;
-    public static final int notification_bg_normal_pressed=0x7f0700dd;
-    public static final int notification_icon_background=0x7f0700de;
-    public static final int notification_oversize_large_icon_bg=0x7f0700df;
-    public static final int notification_template_icon_bg=0x7f0700e0;
-    public static final int notification_template_icon_low_bg=0x7f0700e1;
-    public static final int notification_tile_bg=0x7f0700e2;
-    public static final int notify_panel_notification_icon_bg=0x7f0700e3;
-    public static final int splash=0x7f0700e4;
-    public static final int test_level_drawable=0x7f0700e5;
-    public static final int tooltip_frame_dark=0x7f0700e6;
-    public static final int tooltip_frame_light=0x7f0700e7;
+    public static final int ic_stat_runwise=0x7f070099;
+    public static final int indeterminate_static=0x7f07009a;
+    public static final int m3_avd_hide_password=0x7f07009b;
+    public static final int m3_avd_show_password=0x7f07009c;
+    public static final int m3_bottom_sheet_drag_handle=0x7f07009d;
+    public static final int m3_password_eye=0x7f07009e;
+    public static final int m3_popupmenu_background_overlay=0x7f07009f;
+    public static final int m3_radiobutton_ripple=0x7f0700a0;
+    public static final int m3_selection_control_ripple=0x7f0700a1;
+    public static final int m3_tabs_background=0x7f0700a2;
+    public static final int m3_tabs_line_indicator=0x7f0700a3;
+    public static final int m3_tabs_rounded_line_indicator=0x7f0700a4;
+    public static final int m3_tabs_transparent_background=0x7f0700a5;
+    public static final int material_cursor_drawable=0x7f0700a6;
+    public static final int material_ic_calendar_black_24dp=0x7f0700a7;
+    public static final int material_ic_clear_black_24dp=0x7f0700a8;
+    public static final int material_ic_edit_black_24dp=0x7f0700a9;
+    public static final int material_ic_keyboard_arrow_left_black_24dp=0x7f0700aa;
+    public static final int material_ic_keyboard_arrow_next_black_24dp=0x7f0700ab;
+    public static final int material_ic_keyboard_arrow_previous_black_24dp=0x7f0700ac;
+    public static final int material_ic_keyboard_arrow_right_black_24dp=0x7f0700ad;
+    public static final int material_ic_menu_arrow_down_black_24dp=0x7f0700ae;
+    public static final int material_ic_menu_arrow_up_black_24dp=0x7f0700af;
+    public static final int maui_splash=0x7f0700b0;
+    public static final int maui_splash_image=0x7f0700b1;
+    public static final int mtrl_bottomsheet_drag_handle=0x7f0700b2;
+    public static final int mtrl_checkbox_button=0x7f0700b3;
+    public static final int mtrl_checkbox_button_checked_unchecked=0x7f0700b4;
+    public static final int mtrl_checkbox_button_icon=0x7f0700b5;
+    public static final int mtrl_checkbox_button_icon_checked_indeterminate=0x7f0700b6;
+    public static final int mtrl_checkbox_button_icon_checked_unchecked=0x7f0700b7;
+    public static final int mtrl_checkbox_button_icon_indeterminate_checked=0x7f0700b8;
+    public static final int mtrl_checkbox_button_icon_indeterminate_unchecked=0x7f0700b9;
+    public static final int mtrl_checkbox_button_icon_unchecked_checked=0x7f0700ba;
+    public static final int mtrl_checkbox_button_icon_unchecked_indeterminate=0x7f0700bb;
+    public static final int mtrl_checkbox_button_unchecked_checked=0x7f0700bc;
+    public static final int mtrl_dialog_background=0x7f0700bd;
+    public static final int mtrl_dropdown_arrow=0x7f0700be;
+    public static final int mtrl_ic_arrow_drop_down=0x7f0700bf;
+    public static final int mtrl_ic_arrow_drop_up=0x7f0700c0;
+    public static final int mtrl_ic_cancel=0x7f0700c1;
+    public static final int mtrl_ic_check_mark=0x7f0700c2;
+    public static final int mtrl_ic_checkbox_checked=0x7f0700c3;
+    public static final int mtrl_ic_checkbox_unchecked=0x7f0700c4;
+    public static final int mtrl_ic_error=0x7f0700c5;
+    public static final int mtrl_ic_indeterminate=0x7f0700c6;
+    public static final int mtrl_navigation_bar_item_background=0x7f0700c7;
+    public static final int mtrl_popupmenu_background=0x7f0700c8;
+    public static final int mtrl_popupmenu_background_overlay=0x7f0700c9;
+    public static final int mtrl_switch_thumb=0x7f0700ca;
+    public static final int mtrl_switch_thumb_checked=0x7f0700cb;
+    public static final int mtrl_switch_thumb_checked_pressed=0x7f0700cc;
+    public static final int mtrl_switch_thumb_checked_unchecked=0x7f0700cd;
+    public static final int mtrl_switch_thumb_pressed=0x7f0700ce;
+    public static final int mtrl_switch_thumb_pressed_checked=0x7f0700cf;
+    public static final int mtrl_switch_thumb_pressed_unchecked=0x7f0700d0;
+    public static final int mtrl_switch_thumb_unchecked=0x7f0700d1;
+    public static final int mtrl_switch_thumb_unchecked_checked=0x7f0700d2;
+    public static final int mtrl_switch_thumb_unchecked_pressed=0x7f0700d3;
+    public static final int mtrl_switch_track=0x7f0700d4;
+    public static final int mtrl_switch_track_decoration=0x7f0700d5;
+    public static final int mtrl_tabs_default_indicator=0x7f0700d6;
+    public static final int navigation_empty_icon=0x7f0700d7;
+    public static final int notification_action_background=0x7f0700d8;
+    public static final int notification_bg=0x7f0700d9;
+    public static final int notification_bg_low=0x7f0700da;
+    public static final int notification_bg_low_normal=0x7f0700db;
+    public static final int notification_bg_low_pressed=0x7f0700dc;
+    public static final int notification_bg_normal=0x7f0700dd;
+    public static final int notification_bg_normal_pressed=0x7f0700de;
+    public static final int notification_icon_background=0x7f0700df;
+    public static final int notification_oversize_large_icon_bg=0x7f0700e0;
+    public static final int notification_template_icon_bg=0x7f0700e1;
+    public static final int notification_template_icon_low_bg=0x7f0700e2;
+    public static final int notification_tile_bg=0x7f0700e3;
+    public static final int notify_panel_notification_icon_bg=0x7f0700e4;
+    public static final int splash=0x7f0700e5;
+    public static final int test_level_drawable=0x7f0700e6;
+    public static final int tooltip_frame_dark=0x7f0700e7;
+    public static final int tooltip_frame_light=0x7f0700e8;
   }
   public static final class id {
     public static final int ALT=0x7f080000;
@@ -12441,20 +12446,21 @@ public final class R {
     public static final int view_transition=0x7f08020c;
     public static final int view_tree_disjoint_parent=0x7f08020d;
     public static final int view_tree_lifecycle_owner=0x7f08020e;
-    public static final int view_tree_on_back_pressed_dispatcher_owner=0x7f08020f;
-    public static final int view_tree_saved_state_registry_owner=0x7f080210;
-    public static final int view_tree_view_model_store_owner=0x7f080211;
-    public static final int visible=0x7f080212;
-    public static final int visible_removing_fragment_view_tag=0x7f080213;
-    public static final int west=0x7f080214;
-    public static final int withText=0x7f080215;
-    public static final int with_icon=0x7f080216;
-    public static final int withinBounds=0x7f080217;
-    public static final int wrap=0x7f080218;
-    public static final int wrap_content=0x7f080219;
-    public static final int wrap_content_constrained=0x7f08021a;
-    public static final int x_left=0x7f08021b;
-    public static final int x_right=0x7f08021c;
+    public static final int view_tree_navigation_event_dispatcher_owner=0x7f08020f;
+    public static final int view_tree_on_back_pressed_dispatcher_owner=0x7f080210;
+    public static final int view_tree_saved_state_registry_owner=0x7f080211;
+    public static final int view_tree_view_model_store_owner=0x7f080212;
+    public static final int visible=0x7f080213;
+    public static final int visible_removing_fragment_view_tag=0x7f080214;
+    public static final int west=0x7f080215;
+    public static final int withText=0x7f080216;
+    public static final int with_icon=0x7f080217;
+    public static final int withinBounds=0x7f080218;
+    public static final int wrap=0x7f080219;
+    public static final int wrap_content=0x7f08021a;
+    public static final int wrap_content_constrained=0x7f08021b;
+    public static final int x_left=0x7f08021c;
+    public static final int x_right=0x7f08021d;
   }
   public static final class integer {
     public static final int abc_config_activityDefaultDur=0x7f090000;
@@ -30461,6 +30467,54 @@ public final class R {
      * @attr name com.companyname.runwise:ttcIndex
      */
     public static final int FontFamilyFont_ttcIndex=9;
+    /**
+     * Attributes that can be used with a FontFamilyProviderFallback.
+     * <p>Includes the following attributes:</p>
+     * <table>
+     * <colgroup align="left" />
+     * <colgroup align="left" />
+     * <tr><th>Attribute</th><th>Description</th></tr>
+     * <tr><td><code>{@link #FontFamilyProviderFallback_fontProviderQuery com.companyname.runwise:fontProviderQuery}</code></td><td></td></tr>
+     * <tr><td><code>{@link #FontFamilyProviderFallback_fontProviderSystemFontFamily com.companyname.runwise:fontProviderSystemFontFamily}</code></td><td></td></tr>
+     * <tr><td><code>{@link #FontFamilyProviderFallback_fontVariationSettings com.companyname.runwise:fontVariationSettings}</code></td><td></td></tr>
+     * </table>
+     * @see #FontFamilyProviderFallback_fontProviderQuery
+     * @see #FontFamilyProviderFallback_fontProviderSystemFontFamily
+     * @see #FontFamilyProviderFallback_fontVariationSettings
+     */
+    public static final int[] FontFamilyProviderFallback={
+      0x7f03021a, 0x7f03021b, 0x7f03021d
+    };
+    /**
+     * <p>This symbol is the offset where the {@link com.companyname.runwise.R.attr#fontProviderQuery}
+     * attribute's value can be found in the {@link #FontFamilyProviderFallback} array.
+     *
+     * <p>May be a string value, using '\\;' to escape characters such as
+     * '\\n' or '\\uxxxx' for a unicode character;
+     *
+     * @attr name com.companyname.runwise:fontProviderQuery
+     */
+    public static final int FontFamilyProviderFallback_fontProviderQuery=0;
+    /**
+     * <p>This symbol is the offset where the {@link com.companyname.runwise.R.attr#fontProviderSystemFontFamily}
+     * attribute's value can be found in the {@link #FontFamilyProviderFallback} array.
+     *
+     * <p>May be a string value, using '\\;' to escape characters such as
+     * '\\n' or '\\uxxxx' for a unicode character;
+     *
+     * @attr name com.companyname.runwise:fontProviderSystemFontFamily
+     */
+    public static final int FontFamilyProviderFallback_fontProviderSystemFontFamily=1;
+    /**
+     * <p>This symbol is the offset where the {@link com.companyname.runwise.R.attr#fontVariationSettings}
+     * attribute's value can be found in the {@link #FontFamilyProviderFallback} array.
+     *
+     * <p>May be a string value, using '\\;' to escape characters such as
+     * '\\n' or '\\uxxxx' for a unicode character;
+     *
+     * @attr name com.companyname.runwise:fontVariationSettings
+     */
+    public static final int FontFamilyProviderFallback_fontVariationSettings=2;
     /**
      * Attributes that can be used with a ForegroundLinearLayout.
      * <p>Includes the following attributes:</p>

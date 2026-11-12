@@ -78,9 +78,6 @@ namespace RunWise.ViewModels
 
     public class MealPlannerViewModel : INotifyPropertyChanged
     {
-        private const string CalorieGoalKey = "runwise_calorie_goal";
-        private const int DefaultCalorieGoal = 2000;
-
         public MealSection Breakfast { get; } = new MealSection(MealType.Breakfast, "Breakfast", "Add breakfast item");
         public MealSection Lunch { get; } = new MealSection(MealType.Lunch, "Lunch", "Add lunch item");
         public MealSection Dinner { get; } = new MealSection(MealType.Dinner, "Dinner", "Add dinner item");
@@ -93,36 +90,7 @@ namespace RunWise.ViewModels
         public int TodayTotalCalories
         {
             get => _todayTotalCalories;
-            private set { _todayTotalCalories = value; OnPropertyChanged(nameof(TodayTotalCalories)); NotifyGoalDerived(); }
-        }
-
-        private int _calorieGoal;
-        public int CalorieGoal
-        {
-            get => _calorieGoal;
-            set
-            {
-                var v = Math.Max(1, value);
-                if (_calorieGoal == v) return;
-                _calorieGoal = v;
-                try { Preferences.Set(CalorieGoalKey, v); } catch { }
-                OnPropertyChanged(nameof(CalorieGoal));
-                NotifyGoalDerived();
-            }
-        }
-
-        public string GoalText => $"Goal: {CalorieGoal:N0} kcal";
-        public double GoalProgress => Math.Clamp(TodayTotalCalories / (double)CalorieGoal, 0, 1);
-        public string GoalCaption
-        {
-            get
-            {
-                if (TodayTotalCalories == 0) return "Your day is ready to plan.";
-                var left = CalorieGoal - TodayTotalCalories;
-                return left >= 0
-                    ? $"{left:N0} kcal left of your {CalorieGoal:N0} goal"
-                    : $"{-left:N0} kcal over your {CalorieGoal:N0} goal";
-            }
+            private set { _todayTotalCalories = value; OnPropertyChanged(nameof(TodayTotalCalories)); }
         }
 
         private int _itemsPlannedCount;
@@ -163,9 +131,6 @@ namespace RunWise.ViewModels
         {
             _store = MauiProgram.Services.GetService(typeof(Services.MealStore)) as Services.MealStore ?? new Services.MealStore();
             Sections = new[] { Breakfast, Lunch, Dinner, Snacks };
-
-            try { _calorieGoal = Preferences.Get(CalorieGoalKey, DefaultCalorieGoal); } catch { _calorieGoal = DefaultCalorieGoal; }
-            if (_calorieGoal <= 0) _calorieGoal = DefaultCalorieGoal;
 
             PrevDateCommand = new Command(() => SelectedDate = SelectedDate.AddDays(-1));
             NextDateCommand = new Command(() => SelectedDate = SelectedDate.AddDays(1));
@@ -236,13 +201,6 @@ namespace RunWise.ViewModels
             var error = await _store.UpdateMealAsync(meal);
             await LoadForDateAsync(SelectedDate);
             return error;
-        }
-
-        private void NotifyGoalDerived()
-        {
-            OnPropertyChanged(nameof(GoalText));
-            OnPropertyChanged(nameof(GoalProgress));
-            OnPropertyChanged(nameof(GoalCaption));
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

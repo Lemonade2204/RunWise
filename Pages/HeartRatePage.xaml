@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RunWise.ViewModels"
+             
+             x:Class="RunWise.Pages.HeartRatePage"
+             x:DataType="vm:HeartRateViewModel"
+             ControlTemplate="{StaticResource BottomNavPageTemplate}"
+             Title="Heart Rate"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F8F9FC">
+
+    <ContentPage.BindingContext>
+        <vm:HeartRateViewModel />
+    </ContentPage.BindingContext>
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Color x:Key="Heart">#E5484D</Color>
+            <Color x:Key="HeartSoft">#FDECEC</Color>
+            <Color x:Key="TextDark">#1B2237</Color>
+            <Color x:Key="TextMuted">#9AA3B5</Color>
+            <Color x:Key="CardStroke">#E6EAF3</Color>
+
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="Stroke" Value="{StaticResource CardStroke}" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 18" />
+                <Setter Property="Padding" Value="16" />
+                <Setter Property="Shadow">
+                    <Setter.Value>
+                        <Shadow Brush="Black" Opacity="0.04" Radius="10" Offset="0,3" />
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="RangeTab" TargetType="Border">
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+                <Setter Property="Padding" Value="0,9" />
+            </Style>
+
+            <Style x:Key="RangeTabLabel" TargetType="Label">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="HorizontalOptions" Value="Center" />
+            </Style>
+
+            <Style x:Key="RoundNavButton" TargetType="Border">
+                <Setter Property="WidthRequest" Value="40" />
+                <Setter Property="HeightRequest" Value="40" />
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="Stroke" Value="{StaticResource CardStroke}" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 20" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+
+            <Style x:Key="ChevronIcon" TargetType="Path">
+                <Setter Property="WidthRequest" Value="20" />
+                <Setter Property="HeightRequest" Value="20" />
+                <Setter Property="Aspect" Value="None" />
+                <Setter Property="HorizontalOptions" Value="Center" />
+                <Setter Property="VerticalOptions" Value="Center" />
+                <Setter Property="Stroke" Value="{StaticResource TextDark}" />
+                <Setter Property="StrokeThickness" Value="2" />
+                <Setter Property="StrokeLineCap" Value="Round" />
+                <Setter Property="StrokeLineJoin" Value="Round" />
+            </Style>
+
+            <Style x:Key="StatTitle" TargetType="Label">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
+            </Style>
+            <Style x:Key="StatValue" TargetType="Label">
+                <Setter Property="FontSize" Value="20" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="{StaticResource TextDark}" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsRefreshing}" RefreshColor="{StaticResource Heart}">
+        <ScrollView>
+            <VerticalStackLayout Padding="16,12,16,16" Spacing="14">
+
+                <!-- ============ HEADER ============ -->
+                <HorizontalStackLayout Spacing="10">
+                    <Path WidthRequest="26" HeightRequest="26" Aspect="Uniform" VerticalOptions="Center"
+                          Fill="{StaticResource Heart}"
+                          Data="M12 21 L10.6 19.7 C5.4 15 2 11.9 2 8.1 C2 5 4.4 2.6 7.5 2.6 C9.2 2.6 10.9 3.4 12 4.7 C13.1 3.4 14.8 2.6 16.5 2.6 C19.6 2.6 22 5 22 8.1 C22 11.9 18.6 15 13.4 19.7 Z" />
+                    <Label Text="Heart rate" FontSize="24" FontAttributes="Bold"
+                           TextColor="{StaticResource TextDark}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+
+                <!-- ============ CONNECT CARD (no permission / Health Connect missing) ============ -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding NeedsConnection}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Connect to Health Connect" FontSize="17" FontAttributes="Bold"
+                               TextColor="{StaticResource TextDark}" />
+                        <Label Text="{Binding StatusMessage}" FontSize="14" TextColor="{StaticResource TextMuted}" />
+                        <Button Text="{Binding ConnectButtonText}" Command="{Binding ConnectCommand}"
+                                BackgroundColor="{StaticResource Heart}" TextColor="White"
+                                FontAttributes="Bold" CornerRadius="14" HeightRequest="46">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding ConnectButtonText}" Value="">
+                                    <Setter Property="IsVisible" Value="False" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                    </VerticalStackLayout>
+                </Border>
+
+                <VerticalStackLayout Spacing="14" IsVisible="{Binding IsConnected}">
+
+                    <!-- ============ DAY / WEEK / MONTH ============ -->
+                    <Border BackgroundColor="White" Stroke="{StaticResource CardStroke}" StrokeThickness="1"
+                            StrokeShape="RoundRectangle 20" Padding="4">
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
+                            <Border Grid.Column="0" Style="{StaticResource RangeTab}" BackgroundColor="{Binding DayTabBackground}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SelectRangeCommand}" CommandParameter="Day" />
+                                </Border.GestureRecognizers>
+                                <Label Text="Day" Style="{StaticResource RangeTabLabel}" TextColor="{Binding DayTabText}" />
+                            </Border>
+                            <Border Grid.Column="1" Style="{StaticResource RangeTab}" BackgroundColor="{Binding WeekTabBackground}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SelectRangeCommand}" CommandParameter="Week" />
+                                </Border.GestureRecognizers>
+                                <Label Text="Week" Style="{StaticResource RangeTabLabel}" TextColor="{Binding WeekTabText}" />
+                            </Border>
+                            <Border Grid.Column="2" Style="{StaticResource RangeTab}" BackgroundColor="{Binding MonthTabBackground}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SelectRangeCommand}" CommandParameter="Month" />
+                                </Border.GestureRecognizers>
+                                <Label Text="Month" Style="{StaticResource RangeTabLabel}" TextColor="{Binding MonthTabText}" />
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- ============ PERIOD NAV ============ -->
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Style="{StaticResource RoundNavButton}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding PrevCommand}" />
+                            </Border.GestureRecognizers>
+                            <Path Style="{StaticResource ChevronIcon}" Data="M12.5 4 L6.5 10 L12.5 16" />
+                        </Border>
+                        <Label Grid.Column="1" Text="{Binding PeriodText}" FontSize="16" FontAttributes="Bold"
+                               TextColor="{StaticResource TextDark}" HorizontalOptions="Center" VerticalOptions="Center" />
+                        <Border Grid.Column="2" Style="{StaticResource RoundNavButton}" IsVisible="{Binding CanGoNext}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding NextCommand}" />
+                            </Border.GestureRecognizers>
+                            <Path Style="{StaticResource ChevronIcon}" Data="M7.5 4 L13.5 10 L7.5 16" />
+                        </Border>
+                    </Grid>
+
+                    <!-- ============ LATEST READING ============ -->
+                    <VerticalStackLayout Spacing="2">
+                        <HorizontalStackLayout Spacing="6">
+                            <Label Text="{Binding LatestBpm}" FontSize="44" FontAttributes="Bold"
+                                   TextColor="{StaticResource Heart}" VerticalOptions="End" />
+                            <Label Text="bpm" FontSize="18" TextColor="{StaticResource Heart}"
+                                   VerticalOptions="End" Margin="0,0,0,8" />
+                        </HorizontalStackLayout>
+                        <Label Text="{Binding LatestTimeText}" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                    </VerticalStackLayout>
+
+                    <!-- ============ CHART ============ -->
+                    <Border Style="{StaticResource Card}" Padding="12,12,8,8">
+                        <GraphicsView x:Name="Chart" HeightRequest="180" />
+                    </Border>
+
+                    <!-- ============ STATS ============ -->
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                        <Border Style="{StaticResource Card}" Padding="12">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Resting" Style="{StaticResource StatTitle}" />
+                                <Label Text="{Binding RestingText}" Style="{StaticResource StatValue}" />
+                                <Label Text="bpm" Style="{StaticResource StatTitle}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource Card}" Padding="12">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Average" Style="{StaticResource StatTitle}" />
+                                <Label Text="{Binding AverageText}" Style="{StaticResource StatValue}" />
+                                <Label Text="bpm" Style="{StaticResource StatTitle}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource Card}" Padding="12">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Range" Style="{StaticResource StatTitle}" />
+                                <Label Text="{Binding RangeText}" Style="{StaticResource StatValue}" />
+                                <Label Text="bpm" Style="{StaticResource StatTitle}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+
+                    <!-- Error from the last read, if any -->
+                    <Label Text="{Binding StatusMessage}" FontSize="13" TextColor="{StaticResource Heart}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding StatusMessage}" Value="">
+                                <Setter Property="IsVisible" Value="False" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+
+                    <!-- ============ RECENT READINGS ============ -->
+                    <Label Text="Recent readings" FontSize="17" FontAttributes="Bold" TextColor="{StaticResource TextDark}" />
+                    <Border Style="{StaticResource Card}" Padding="16,4">
+                        <VerticalStackLayout>
+                            <Label Text="No heart rate readings for this period. Readings from your watch or fitness apps appear here once they sync to Health Connect."
+                                   IsVisible="{Binding IsEmpty}" FontSize="14" TextColor="{StaticResource TextMuted}" Margin="0,12" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding RecentReadings}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:HeartRateRow">
+                                        <Grid ColumnDefinitions="*,Auto" Padding="0,12">
+                                            <Label Text="{Binding BpmText}" FontSize="15" TextColor="{StaticResource TextDark}" />
+                                            <Label Grid.Column="1" Text="{Binding TimeText}" FontSize="14" TextColor="{StaticResource TextMuted}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- ============ CONNECT HEART RATE TO RUNS ============ -->
+                    <Border BackgroundColor="#3B3FD9" StrokeThickness="0" StrokeShape="RoundRectangle 26"
+                            HeightRequest="52" Margin="0,4,0,0">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsLinking}" Value="True">
+                                <Setter Property="Opacity" Value="0.6" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding LinkRunsCommand}" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="10" HorizontalOptions="Center" VerticalOptions="Center">
+                            <Path WidthRequest="18" HeightRequest="18" Aspect="Uniform" VerticalOptions="Center"
+                                  Stroke="White" StrokeThickness="2" StrokeLineCap="Round" StrokeLineJoin="Round"
+                                  Data="M12 21 L10.6 19.7 C5.4 15 2 11.9 2 8.1 C2 5 4.4 2.6 7.5 2.6 C9.2 2.6 10.9 3.4 12 4.7 C13.1 3.4 14.8 2.6 16.5 2.6 C19.6 2.6 22 5 22 8.1 C22 11.9 18.6 15 13.4 19.7 Z M7 11 L10 11 L11.5 8 L13 14 L14.5 11 L17 11" />
+                            <Label Text="{Binding LinkButtonText}" FontSize="16" FontAttributes="Bold"
+                                   TextColor="White" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- ============ RECENT RUNS ============ -->
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="Recent runs" FontSize="17" FontAttributes="Bold" TextColor="{StaticResource TextDark}"
+                           VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="See all" FontSize="14" FontAttributes="Bold"
+                           TextColor="{StaticResource Heart}" VerticalOptions="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SeeAllRunsCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                </Grid>
+                <Border Style="{StaticResource Card}" Padding="16,4">
+                    <VerticalStackLayout>
+                        <Label Text="No runs yet. Your runs will appear here with their average heart rate."
+                               IsVisible="{Binding NoRuns}" FontSize="14" TextColor="{StaticResource TextMuted}" Margin="0,12" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding RecentRuns}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:HeartRateRunRow">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="0,12">
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HeartRateViewModel}}, Path=OpenRunCommand, x:DataType=vm:HeartRateViewModel}"
+                                                CommandParameter="{Binding .}" />
+                                        </Grid.GestureRecognizers>
+                                        <Border WidthRequest="40" HeightRequest="40" StrokeThickness="0"
+                                                BackgroundColor="{StaticResource HeartSoft}" StrokeShape="RoundRectangle 20"
+                                                VerticalOptions="Center">
+                                            <Path WidthRequest="20" HeightRequest="20" Aspect="Uniform"
+                                                  HorizontalOptions="Center" VerticalOptions="Center"
+                                                  Stroke="{StaticResource Heart}" StrokeThickness="2"
+                                                  StrokeLineCap="Round" StrokeLineJoin="Round"
+                                                  Data="M2 12 L6 12 L9 5 L14 19 L17 12 L22 12" />
+                                        </Border>
+                                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                            <Label Text="{Binding TitleText}" FontSize="15" FontAttributes="Bold"
+                                                   TextColor="{StaticResource TextDark}" />
+                                            <Label Text="{Binding DetailText}" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                                        </VerticalStackLayout>
+                                        <VerticalStackLayout Grid.Column="2" Spacing="0" VerticalOptions="Center">
+                                            <Label Text="{Binding AvgBpmText}" FontSize="20" FontAttributes="Bold"
+                                                   TextColor="{StaticResource TextDark}" HorizontalOptions="End" />
+                                            <Label Text="avg bpm" FontSize="12" TextColor="{StaticResource TextMuted}"
+                                                   HorizontalOptions="End" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

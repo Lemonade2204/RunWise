@@ -20,7 +20,7 @@ namespace RunWise.Services
         // A small set of Filipino search terms used to seed searches when no search term is provided.
         private static readonly string[] FilipinoDishes = new[]
         {
-            "adobo", "sinigang","Boiled egg", "KARE-KARE PEANUT SAUCE", "Boiled egg", "pancit", "lumpia", "sisig", "longganisa", "bangus",
+            "adobo", "sinigang", "Boiled egg", "kare-kare", "pancit", "lumpia", "sisig", "longganisa", "bangus",
             "pork blood", "menudo", "caldereta", "bulalo", "tinola", "banana", "Fried egg", "white Rice",
             "palabok", "ginataang gulay", "pork belly", "Tilapia",
             "giniling", "chicken inasal", "afritada",
@@ -28,7 +28,7 @@ namespace RunWise.Services
         };
 
         // Fallback API key: use the key the user provided; prefer environment variable if set.
-        private const string FallbackApiKey = "";
+        private const string FallbackApiKey = "fn_fcJXp6kq1G4ZqXQTmilmf2jTihhDmmyqyc1vvrMWgXM";
 
         public CalorieApiService(HttpClient http)
         {
@@ -208,6 +208,24 @@ namespace RunWise.Services
                             nutrients = string.Join(" • ", parts);
                         }
 
+                        // Protein and carbs for the same portion the calories are for
+                        double portionGrams = 100;
+                        if (c.TryGetProperty("default_portion", out var portion) && portion.ValueKind == JsonValueKind.Object
+                            && portion.TryGetProperty("grams", out var pg) && pg.ValueKind == JsonValueKind.Number)
+                            portionGrams = pg.GetDouble();
+                        double? protein, carbs;
+                        if (c.TryGetProperty("meal", out var mealPart) && mealPart.ValueKind == JsonValueKind.Object
+                            && mealPart.TryGetProperty("macros", out var mm) && mm.ValueKind == JsonValueKind.Object)
+                        {
+                            protein = TryGetDouble(mm, "protein");
+                            carbs = TryGetDouble(mm, "carbs");
+                        }
+                        else
+                        {
+                            protein = TryGetDouble(c, "protein_100g") * portionGrams / 100;
+                            carbs = TryGetDouble(c, "carbs_100g") * portionGrams / 100;
+                        }
+
                         var item = new FoodItem
                         {
                             Title = name,
@@ -215,7 +233,9 @@ namespace RunWise.Services
                             Description = TryGetString(c, new[] { "brand_name", "category", "food_type", "description" }) ?? string.Empty,
                             ImageUrl = string.Empty,
                             NutrientsSummary = nutrients,
-                            Measurement = measurement
+                            Measurement = measurement,
+                            Protein = protein,
+                            Carbs = carbs
                         };
 
                         outList.Add(item);
@@ -267,6 +287,15 @@ namespace RunWise.Services
                 if (el.TryGetProperty("carb", out var c2) && TryGetNumericString(c2, out var c2Str)) parts.Add($"Carbs: {c2Str}");
             }
             return string.Join(" • ", parts);
+        }
+
+        private static double? TryGetDouble(JsonElement el, string key)
+        {
+            if (!el.TryGetProperty(key, out var v)) return null;
+            if (v.ValueKind == JsonValueKind.Number) return v.GetDouble();
+            if (v.ValueKind == JsonValueKind.String && double.TryParse(v.GetString(), System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out var d)) return d;
+            return null;
         }
 
         private static bool TryGetNumericString(JsonElement el, out string value)

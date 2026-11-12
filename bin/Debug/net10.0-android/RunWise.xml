@@ -15,7 +15,172 @@
             Keeps runs that have null/empty UserId (unsynced local runs).
             </summary>
         </member>
+        <member name="T:RunWise.ViewModels.HealthAnalyticsViewModel">
+            <inheritdoc/>
+            <inheritdoc/>
+            <inheritdoc/>
+            <inheritdoc/>
+            <inheritdoc/>
+            <inheritdoc/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.HasZones">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.hasZones"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.ZonesMessage">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.zonesMessage"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.ZonesSubtitle">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.zonesSubtitle"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.HasPaceTrend">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.hasPaceTrend"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.PaceChangeText">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.paceChangeText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.PaceChangeColor">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.paceChangeColor"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.HasRisk">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.hasRisk"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.RiskTitle">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.riskTitle"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.RiskText">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.riskText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.RiskColor">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.riskColor"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.RiskSoft">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.riskSoft"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.IsWeek">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.isWeek"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.IsLoading">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.isLoading"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.DistanceText">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.distanceText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.RunsText">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.runsText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.ActiveTimeText">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.activeTimeText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.AvgSpeedText">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.avgSpeedText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.SpeedTrendText">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.speedTrendText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.SpeedTrendUp">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.speedTrendUp"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.StreakText">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.streakText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.BestRunText">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.bestRunText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.EatenText">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.eatenText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.BurnedText">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.burnedText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.NetText">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.netText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.AvgEatenText">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.avgEatenText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.AvgRunBpmText">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.avgRunBpmText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.MaxBpmText">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.maxBpmText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.RestingBpmText">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.restingBpmText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.HasBmi">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.hasBmi"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.BmiText">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.bmiText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.BmiCategory">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.bmiCategory"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.BmiColor">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.bmiColor"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.WeightText">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.weightText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.HeightText">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.heightText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.IsDetailsOpen">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.isDetailsOpen"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.DetailsTitle">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.detailsTitle"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.ShowActivityDetails">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.showActivityDetails"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.ShowCaloriesDetails">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.showCaloriesDetails"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.ShowHeartDetails">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.showHeartDetails"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.ShowBodyDetails">
+            <inheritdoc cref="F:RunWise.ViewModels.HealthAnalyticsViewModel.showBodyDetails"/>
+        </member>
+        <member name="F:RunWise.ViewModels.HealthAnalyticsViewModel.openDetailsCommand">
+            <summary>The backing field for <see cref="P:RunWise.ViewModels.HealthAnalyticsViewModel.OpenDetailsCommand"/>.</summary>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.OpenDetailsCommand">
+            <summary>Gets an <see cref="T:CommunityToolkit.Mvvm.Input.IRelayCommand`1"/> instance wrapping <see cref="M:RunWise.ViewModels.HealthAnalyticsViewModel.OpenDetails(System.String)"/>.</summary>
+        </member>
+        <member name="F:RunWise.ViewModels.HealthAnalyticsViewModel.closeDetailsCommand">
+            <summary>The backing field for <see cref="P:RunWise.ViewModels.HealthAnalyticsViewModel.CloseDetailsCommand"/>.</summary>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.CloseDetailsCommand">
+            <summary>Gets an <see cref="T:CommunityToolkit.Mvvm.Input.IRelayCommand"/> instance wrapping <see cref="M:RunWise.ViewModels.HealthAnalyticsViewModel.CloseDetails"/>.</summary>
+        </member>
+        <member name="F:RunWise.ViewModels.HealthAnalyticsViewModel.openRunCommand">
+            <summary>The backing field for <see cref="P:RunWise.ViewModels.HealthAnalyticsViewModel.OpenRunCommand"/>.</summary>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.OpenRunCommand">
+            <summary>Gets an <see cref="T:CommunityToolkit.Mvvm.Input.IAsyncRelayCommand`1"/> instance wrapping <see cref="M:RunWise.ViewModels.HealthAnalyticsViewModel.OpenRun(System.String)"/>.</summary>
+        </member>
+        <member name="F:RunWise.ViewModels.HealthAnalyticsViewModel.setRangeCommand">
+            <summary>The backing field for <see cref="P:RunWise.ViewModels.HealthAnalyticsViewModel.SetRangeCommand"/>.</summary>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.SetRangeCommand">
+            <summary>Gets an <see cref="T:CommunityToolkit.Mvvm.Input.IAsyncRelayCommand`1"/> instance wrapping <see cref="M:RunWise.ViewModels.HealthAnalyticsViewModel.SetRange(System.String)"/>.</summary>
+        </member>
+        <member name="F:RunWise.ViewModels.HealthAnalyticsViewModel.loadCommand">
+            <summary>The backing field for <see cref="P:RunWise.ViewModels.HealthAnalyticsViewModel.LoadCommand"/>.</summary>
+        </member>
+        <member name="P:RunWise.ViewModels.HealthAnalyticsViewModel.LoadCommand">
+            <summary>Gets an <see cref="T:CommunityToolkit.Mvvm.Input.IAsyncRelayCommand"/> instance wrapping <see cref="M:RunWise.ViewModels.HealthAnalyticsViewModel.Load"/>.</summary>
+        </member>
+        <member name="T:RunWise.ViewModels.HistoryRunItem">
+            <inheritdoc/>
+        </member>
+        <member name="P:RunWise.ViewModels.HistoryRunItem.AvgBpm">
+            <inheritdoc cref="F:RunWise.ViewModels.HistoryRunItem.avgBpm"/>
+        </member>
         <member name="T:RunWise.ViewModels.HistoryViewModel">
+            <inheritdoc/>
             <inheritdoc/>
             <inheritdoc/>
             <inheritdoc/>
@@ -23,8 +188,25 @@
         <member name="P:RunWise.ViewModels.HistoryViewModel.RunHistory">
             <inheritdoc cref="F:RunWise.ViewModels.HistoryViewModel.runHistory"/>
         </member>
+        <member name="P:RunWise.ViewModels.HistoryViewModel.Periods">
+            <inheritdoc cref="F:RunWise.ViewModels.HistoryViewModel.periods"/>
+        </member>
+        <member name="P:RunWise.ViewModels.HistoryViewModel.SelectedView">
+            <inheritdoc cref="F:RunWise.ViewModels.HistoryViewModel.selectedView"/>
+        </member>
         <member name="P:RunWise.ViewModels.HistoryViewModel.IsLoading">
             <inheritdoc cref="F:RunWise.ViewModels.HistoryViewModel.isLoading"/>
+        </member>
+        <member name="M:RunWise.ViewModels.HistoryViewModel.OnSelectedViewChanged(RunWise.ViewModels.HistoryView)">
+            <summary>Executes the logic for when <see cref="P:RunWise.ViewModels.HistoryViewModel.SelectedView"/> just changed.</summary>
+            <param name="value">The new property value that was set.</param>
+            <remarks>This method is invoked right after the value of <see cref="P:RunWise.ViewModels.HistoryViewModel.SelectedView"/> is changed.</remarks>
+        </member>
+        <member name="F:RunWise.ViewModels.HistoryViewModel.showViewCommand">
+            <summary>The backing field for <see cref="P:RunWise.ViewModels.HistoryViewModel.ShowViewCommand"/>.</summary>
+        </member>
+        <member name="P:RunWise.ViewModels.HistoryViewModel.ShowViewCommand">
+            <summary>Gets an <see cref="T:CommunityToolkit.Mvvm.Input.IRelayCommand`1"/> instance wrapping <see cref="M:RunWise.ViewModels.HistoryViewModel.ShowView(RunWise.ViewModels.HistoryView)"/>.</summary>
         </member>
         <member name="F:RunWise.ViewModels.HistoryViewModel.loadHistoryCommand">
             <summary>The backing field for <see cref="P:RunWise.ViewModels.HistoryViewModel.LoadHistoryCommand"/>.</summary>
@@ -36,7 +218,81 @@
             <summary>The backing field for <see cref="P:RunWise.ViewModels.HistoryViewModel.DeleteRunCommand"/>.</summary>
         </member>
         <member name="P:RunWise.ViewModels.HistoryViewModel.DeleteRunCommand">
-            <summary>Gets an <see cref="T:CommunityToolkit.Mvvm.Input.IAsyncRelayCommand`1"/> instance wrapping <see cref="M:RunWise.ViewModels.HistoryViewModel.DeleteRun(RunWise.Models.RunSession)"/>.</summary>
+            <summary>Gets an <see cref="T:CommunityToolkit.Mvvm.Input.IAsyncRelayCommand`1"/> instance wrapping <see cref="M:RunWise.ViewModels.HistoryViewModel.DeleteRun(RunWise.ViewModels.HistoryRunItem)"/>.</summary>
+        </member>
+        <member name="T:RunWise.ViewModels.InjuryRiskViewModel">
+            <inheritdoc/>
+        </member>
+        <member name="P:RunWise.ViewModels.InjuryRiskViewModel.UpdatedText">
+            <inheritdoc cref="F:RunWise.ViewModels.InjuryRiskViewModel.updatedText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.InjuryRiskViewModel.TrendDescription">
+            <inheritdoc cref="F:RunWise.ViewModels.InjuryRiskViewModel.trendDescription"/>
+        </member>
+        <member name="P:RunWise.ViewModels.InjuryRiskViewModel.ShowHeartRateHint">
+            <inheritdoc cref="F:RunWise.ViewModels.InjuryRiskViewModel.showHeartRateHint"/>
+        </member>
+        <member name="P:RunWise.ViewModels.InjuryRiskViewModel.ShowNotEnoughData">
+            <inheritdoc cref="F:RunWise.ViewModels.InjuryRiskViewModel.showNotEnoughData"/>
+        </member>
+        <member name="P:RunWise.ViewModels.InjuryRiskViewModel.NotificationsEnabled">
+            <inheritdoc cref="F:RunWise.ViewModels.InjuryRiskViewModel.notificationsEnabled"/>
+        </member>
+        <member name="P:RunWise.ViewModels.InjuryRiskViewModel.NotificationsBlocked">
+            <inheritdoc cref="F:RunWise.ViewModels.InjuryRiskViewModel.notificationsBlocked"/>
+        </member>
+        <member name="P:RunWise.ViewModels.InjuryRiskViewModel.ShareWithCoach">
+            <inheritdoc cref="F:RunWise.ViewModels.InjuryRiskViewModel.shareWithCoach"/>
+        </member>
+        <member name="P:RunWise.ViewModels.InjuryRiskViewModel.SuggestionTitle">
+            <inheritdoc cref="F:RunWise.ViewModels.InjuryRiskViewModel.suggestionTitle"/>
+        </member>
+        <member name="P:RunWise.ViewModels.InjuryRiskViewModel.SuggestionDetail">
+            <inheritdoc cref="F:RunWise.ViewModels.InjuryRiskViewModel.suggestionDetail"/>
+        </member>
+        <member name="P:RunWise.ViewModels.InjuryRiskViewModel.SuggestionAccent">
+            <inheritdoc cref="F:RunWise.ViewModels.InjuryRiskViewModel.suggestionAccent"/>
+        </member>
+        <member name="P:RunWise.ViewModels.InjuryRiskViewModel.SuggestionSoft">
+            <inheritdoc cref="F:RunWise.ViewModels.InjuryRiskViewModel.suggestionSoft"/>
+        </member>
+        <member name="P:RunWise.ViewModels.InjuryRiskViewModel.SuggestionByAi">
+            <inheritdoc cref="F:RunWise.ViewModels.InjuryRiskViewModel.suggestionByAi"/>
+        </member>
+        <member name="P:RunWise.ViewModels.InjuryRiskViewModel.SuggestionLoading">
+            <inheritdoc cref="F:RunWise.ViewModels.InjuryRiskViewModel.suggestionLoading"/>
+        </member>
+        <member name="P:RunWise.ViewModels.InjuryRiskViewModel.ShowAiSummary">
+            <inheritdoc cref="F:RunWise.ViewModels.InjuryRiskViewModel.showAiSummary"/>
+        </member>
+        <member name="P:RunWise.ViewModels.InjuryRiskViewModel.AiSummaryLoading">
+            <inheritdoc cref="F:RunWise.ViewModels.InjuryRiskViewModel.aiSummaryLoading"/>
+        </member>
+        <member name="P:RunWise.ViewModels.InjuryRiskViewModel.AiSummary">
+            <inheritdoc cref="F:RunWise.ViewModels.InjuryRiskViewModel.aiSummary"/>
+        </member>
+        <member name="M:RunWise.ViewModels.InjuryRiskViewModel.OnNotificationsEnabledChanged(System.Boolean)">
+            <summary>Executes the logic for when <see cref="P:RunWise.ViewModels.InjuryRiskViewModel.NotificationsEnabled"/> just changed.</summary>
+            <param name="value">The new property value that was set.</param>
+            <remarks>This method is invoked right after the value of <see cref="P:RunWise.ViewModels.InjuryRiskViewModel.NotificationsEnabled"/> is changed.</remarks>
+        </member>
+        <member name="M:RunWise.ViewModels.InjuryRiskViewModel.OnShareWithCoachChanged(System.Boolean)">
+            <summary>Executes the logic for when <see cref="P:RunWise.ViewModels.InjuryRiskViewModel.ShareWithCoach"/> just changed.</summary>
+            <param name="value">The new property value that was set.</param>
+            <remarks>This method is invoked right after the value of <see cref="P:RunWise.ViewModels.InjuryRiskViewModel.ShareWithCoach"/> is changed.</remarks>
+        </member>
+        <member name="T:RunWise.ViewModels.RiskFactorItem">
+            <inheritdoc/>
+            <inheritdoc/>
+        </member>
+        <member name="P:RunWise.ViewModels.RiskFactorItem.IsExpanded">
+            <inheritdoc cref="F:RunWise.ViewModels.RiskFactorItem.isExpanded"/>
+        </member>
+        <member name="F:RunWise.ViewModels.RiskFactorItem.toggleCommand">
+            <summary>The backing field for <see cref="P:RunWise.ViewModels.RiskFactorItem.ToggleCommand"/>.</summary>
+        </member>
+        <member name="P:RunWise.ViewModels.RiskFactorItem.ToggleCommand">
+            <summary>Gets an <see cref="T:CommunityToolkit.Mvvm.Input.IRelayCommand"/> instance wrapping <see cref="M:RunWise.ViewModels.RiskFactorItem.Toggle"/>.</summary>
         </member>
         <member name="T:RunWise.ViewModels.MapViewModel">
             <inheritdoc/>
@@ -47,11 +303,62 @@
         <member name="P:RunWise.ViewModels.MapViewModel.MapLoaded">
             <inheritdoc cref="F:RunWise.ViewModels.MapViewModel._mapLoaded"/>
         </member>
+        <member name="T:RunWise.ViewModels.RiskCardViewModel">
+            <inheritdoc/>
+        </member>
+        <member name="P:RunWise.ViewModels.RiskCardViewModel.LevelText">
+            <inheritdoc cref="F:RunWise.ViewModels.RiskCardViewModel.levelText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.RiskCardViewModel.ScoreText">
+            <inheritdoc cref="F:RunWise.ViewModels.RiskCardViewModel.scoreText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.RiskCardViewModel.Headline">
+            <inheritdoc cref="F:RunWise.ViewModels.RiskCardViewModel.headline"/>
+        </member>
+        <member name="P:RunWise.ViewModels.RiskCardViewModel.Tip">
+            <inheritdoc cref="F:RunWise.ViewModels.RiskCardViewModel.tip"/>
+        </member>
+        <member name="P:RunWise.ViewModels.RiskCardViewModel.ConfidenceText">
+            <inheritdoc cref="F:RunWise.ViewModels.RiskCardViewModel.confidenceText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.RiskCardViewModel.AccentColor">
+            <inheritdoc cref="F:RunWise.ViewModels.RiskCardViewModel.accentColor"/>
+        </member>
+        <member name="P:RunWise.ViewModels.RiskCardViewModel.SoftColor">
+            <inheritdoc cref="F:RunWise.ViewModels.RiskCardViewModel.softColor"/>
+        </member>
+        <member name="P:RunWise.ViewModels.RiskCardViewModel.HasFactors">
+            <inheritdoc cref="F:RunWise.ViewModels.RiskCardViewModel.hasFactors"/>
+        </member>
+        <member name="P:RunWise.ViewModels.RiskCardViewModel.HasScore">
+            <inheritdoc cref="F:RunWise.ViewModels.RiskCardViewModel.hasScore"/>
+        </member>
+        <member name="P:RunWise.ViewModels.RiskCardViewModel.AccessibilityDescription">
+            <inheritdoc cref="F:RunWise.ViewModels.RiskCardViewModel.accessibilityDescription"/>
+        </member>
+        <member name="P:RunWise.ViewModels.RiskCardViewModel.IsTappable">
+            <inheritdoc cref="F:RunWise.ViewModels.RiskCardViewModel.isTappable"/>
+        </member>
         <member name="T:RunWise.ViewModels.RunViewModel">
             <inheritdoc/>
             <inheritdoc/>
             <inheritdoc/>
             <inheritdoc/>
+            <inheritdoc/>
+            <inheritdoc/>
+            <inheritdoc/>
+        </member>
+        <member name="P:RunWise.ViewModels.RunViewModel.CurrentHeartRate">
+            <inheritdoc cref="F:RunWise.ViewModels.RunViewModel.currentHeartRate"/>
+        </member>
+        <member name="P:RunWise.ViewModels.RunViewModel.ShowRiskWarning">
+            <inheritdoc cref="F:RunWise.ViewModels.RunViewModel.showRiskWarning"/>
+        </member>
+        <member name="P:RunWise.ViewModels.RunViewModel.RiskWarningText">
+            <inheritdoc cref="F:RunWise.ViewModels.RunViewModel.riskWarningText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.RunViewModel.IsEasySession">
+            <inheritdoc cref="F:RunWise.ViewModels.RunViewModel.isEasySession"/>
         </member>
         <member name="P:RunWise.ViewModels.RunViewModel.ElapsedTime">
             <inheritdoc cref="F:RunWise.ViewModels.RunViewModel.elapsedTime"/>
@@ -61,6 +368,15 @@
         </member>
         <member name="P:RunWise.ViewModels.RunViewModel.CurrentPaceKmh">
             <inheritdoc cref="F:RunWise.ViewModels.RunViewModel.currentPaceKmh"/>
+        </member>
+        <member name="P:RunWise.ViewModels.RunViewModel.CurrentPaceMinPerKm">
+            <inheritdoc cref="F:RunWise.ViewModels.RunViewModel.currentPaceMinPerKm"/>
+        </member>
+        <member name="P:RunWise.ViewModels.RunViewModel.ElevationGainMeters">
+            <inheritdoc cref="F:RunWise.ViewModels.RunViewModel.elevationGainMeters"/>
+        </member>
+        <member name="P:RunWise.ViewModels.RunViewModel.MaxSpeedKmh">
+            <inheritdoc cref="F:RunWise.ViewModels.RunViewModel.maxSpeedKmh"/>
         </member>
         <member name="P:RunWise.ViewModels.RunViewModel.IsTracking">
             <inheritdoc cref="F:RunWise.ViewModels.RunViewModel.isTracking"/>
@@ -76,6 +392,24 @@
         </member>
         <member name="P:RunWise.ViewModels.RunViewModel.StartTrackingCommand">
             <summary>Gets an <see cref="T:CommunityToolkit.Mvvm.Input.IAsyncRelayCommand"/> instance wrapping <see cref="M:RunWise.ViewModels.RunViewModel.StartTracking"/>.</summary>
+        </member>
+        <member name="F:RunWise.ViewModels.RunViewModel.continueAnywayCommand">
+            <summary>The backing field for <see cref="P:RunWise.ViewModels.RunViewModel.ContinueAnywayCommand"/>.</summary>
+        </member>
+        <member name="P:RunWise.ViewModels.RunViewModel.ContinueAnywayCommand">
+            <summary>Gets an <see cref="T:CommunityToolkit.Mvvm.Input.IAsyncRelayCommand"/> instance wrapping <see cref="M:RunWise.ViewModels.RunViewModel.ContinueAnyway"/>.</summary>
+        </member>
+        <member name="F:RunWise.ViewModels.RunViewModel.startEasyRunCommand">
+            <summary>The backing field for <see cref="P:RunWise.ViewModels.RunViewModel.StartEasyRunCommand"/>.</summary>
+        </member>
+        <member name="P:RunWise.ViewModels.RunViewModel.StartEasyRunCommand">
+            <summary>Gets an <see cref="T:CommunityToolkit.Mvvm.Input.IAsyncRelayCommand"/> instance wrapping <see cref="M:RunWise.ViewModels.RunViewModel.StartEasyRun"/>.</summary>
+        </member>
+        <member name="F:RunWise.ViewModels.RunViewModel.skipTodayCommand">
+            <summary>The backing field for <see cref="P:RunWise.ViewModels.RunViewModel.SkipTodayCommand"/>.</summary>
+        </member>
+        <member name="P:RunWise.ViewModels.RunViewModel.SkipTodayCommand">
+            <summary>Gets an <see cref="T:CommunityToolkit.Mvvm.Input.IAsyncRelayCommand"/> instance wrapping <see cref="M:RunWise.ViewModels.RunViewModel.SkipToday"/>.</summary>
         </member>
         <member name="F:RunWise.ViewModels.RunViewModel.pauseTrackingCommand">
             <summary>The backing field for <see cref="P:RunWise.ViewModels.RunViewModel.PauseTrackingCommand"/>.</summary>
@@ -107,6 +441,21 @@
         </member>
         <member name="P:RunWise.ViewModels.StretchRoutineViewModel.MovesText">
             <inheritdoc cref="F:RunWise.ViewModels.StretchRoutineViewModel._movesText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.StretchRoutineViewModel.HasRiskNote">
+            <inheritdoc cref="F:RunWise.ViewModels.StretchRoutineViewModel._hasRiskNote"/>
+        </member>
+        <member name="P:RunWise.ViewModels.StretchRoutineViewModel.RiskNoteTitle">
+            <inheritdoc cref="F:RunWise.ViewModels.StretchRoutineViewModel._riskNoteTitle"/>
+        </member>
+        <member name="P:RunWise.ViewModels.StretchRoutineViewModel.RiskNoteText">
+            <inheritdoc cref="F:RunWise.ViewModels.StretchRoutineViewModel._riskNoteText"/>
+        </member>
+        <member name="P:RunWise.ViewModels.StretchRoutineViewModel.RiskNoteColor">
+            <inheritdoc cref="F:RunWise.ViewModels.StretchRoutineViewModel._riskNoteColor"/>
+        </member>
+        <member name="P:RunWise.ViewModels.StretchRoutineViewModel.RiskNoteSoft">
+            <inheritdoc cref="F:RunWise.ViewModels.StretchRoutineViewModel._riskNoteSoft"/>
         </member>
         <member name="F:RunWise.ViewModels.StretchRoutineViewModel.selectLevelCommand">
             <summary>The backing field for <see cref="P:RunWise.ViewModels.StretchRoutineViewModel.SelectLevelCommand"/>.</summary>
@@ -147,6 +496,33 @@
         <member name="T:HomeViewModel">
             <inheritdoc/>
         </member>
+        <member name="P:HomeViewModel.Greeting">
+            <inheritdoc cref="F:HomeViewModel.greeting"/>
+        </member>
+        <member name="P:HomeViewModel.TodayText">
+            <inheritdoc cref="F:HomeViewModel.todayText"/>
+        </member>
+        <member name="P:HomeViewModel.WeekDistance">
+            <inheritdoc cref="F:HomeViewModel.weekDistance"/>
+        </member>
+        <member name="P:HomeViewModel.WeekSummary">
+            <inheritdoc cref="F:HomeViewModel.weekSummary"/>
+        </member>
+        <member name="P:HomeViewModel.StatsDistance">
+            <inheritdoc cref="F:HomeViewModel.statsDistance"/>
+        </member>
+        <member name="P:HomeViewModel.StatsSteps">
+            <inheritdoc cref="F:HomeViewModel.statsSteps"/>
+        </member>
+        <member name="P:HomeViewModel.StatsBurned">
+            <inheritdoc cref="F:HomeViewModel.statsBurned"/>
+        </member>
+        <member name="P:HomeViewModel.StatsEaten">
+            <inheritdoc cref="F:HomeViewModel.statsEaten"/>
+        </member>
+        <member name="P:HomeViewModel.RecentRunId">
+            <inheritdoc cref="F:HomeViewModel.recentRunId"/>
+        </member>
         <member name="P:HomeViewModel.RecentRunDate">
             <inheritdoc cref="F:HomeViewModel.recentRunDate"/>
         </member>
@@ -159,14 +535,17 @@
         <member name="P:HomeViewModel.RecentAvgPace">
             <inheritdoc cref="F:HomeViewModel.recentAvgPace"/>
         </member>
-        <member name="P:HomeViewModel.TodayDistance">
-            <inheritdoc cref="F:HomeViewModel.todayDistance"/>
+        <member name="P:HomeViewModel.RecentCalories">
+            <inheritdoc cref="F:HomeViewModel.recentCalories"/>
         </member>
-        <member name="P:HomeViewModel.TodaySteps">
-            <inheritdoc cref="F:HomeViewModel.todaySteps"/>
+        <member name="P:HomeViewModel.RecentDistanceValue">
+            <inheritdoc cref="F:HomeViewModel.recentDistanceValue"/>
         </member>
-        <member name="P:HomeViewModel.TodayCalories">
-            <inheritdoc cref="F:HomeViewModel.todayCalories"/>
+        <member name="P:HomeViewModel.RecentSpeedValue">
+            <inheritdoc cref="F:HomeViewModel.recentSpeedValue"/>
+        </member>
+        <member name="P:HomeViewModel.RecentCaloriesValue">
+            <inheritdoc cref="F:HomeViewModel.recentCaloriesValue"/>
         </member>
         <member name="P:HomeViewModel.LongestDistance">
             <inheritdoc cref="F:HomeViewModel.longestDistance"/>
@@ -309,11 +688,188 @@
             for all properties generated with <see cref="T:CommunityToolkit.Mvvm.ComponentModel.ObservablePropertyAttribute"/>.
             </summary>
         </member>
-        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.RunHistory">
-            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "RunHistory" generated properties.</summary>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.HasZones">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "HasZones" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.NoZones">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "NoZones" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.ZonesMessage">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "ZonesMessage" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.ZonesSubtitle">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "ZonesSubtitle" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.HasPaceTrend">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "HasPaceTrend" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.NoPaceTrend">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "NoPaceTrend" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.PaceChangeText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "PaceChangeText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.PaceChangeColor">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "PaceChangeColor" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.HasRisk">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "HasRisk" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.RiskTitle">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "RiskTitle" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.RiskText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "RiskText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.RiskColor">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "RiskColor" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.RiskSoft">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "RiskSoft" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.IsWeek">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "IsWeek" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.RangeTitle">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "RangeTitle" generated properties.</summary>
         </member>
         <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.IsLoading">
             <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "IsLoading" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.DistanceText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "DistanceText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.RunsText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "RunsText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.ActiveTimeText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "ActiveTimeText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.AvgSpeedText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "AvgSpeedText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.SpeedTrendText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "SpeedTrendText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.SpeedTrendUp">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "SpeedTrendUp" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.StreakText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "StreakText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.BestRunText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "BestRunText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.EatenText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "EatenText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.BurnedText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "BurnedText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.NetText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "NetText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.AvgEatenText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "AvgEatenText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.AvgRunBpmText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "AvgRunBpmText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.MaxBpmText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "MaxBpmText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.RestingBpmText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "RestingBpmText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.HasBmi">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "HasBmi" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.BmiText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "BmiText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.BmiCategory">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "BmiCategory" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.BmiColor">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "BmiColor" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.WeightText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "WeightText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.HeightText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "HeightText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.IsDetailsOpen">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "IsDetailsOpen" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.DetailsTitle">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "DetailsTitle" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.ShowActivityDetails">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "ShowActivityDetails" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.ShowCaloriesDetails">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "ShowCaloriesDetails" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.ShowHeartDetails">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "ShowHeartDetails" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.ShowBodyDetails">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "ShowBodyDetails" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.AvgBpm">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "AvgBpm" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.AvgBpmText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "AvgBpmText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.RunHistory">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "RunHistory" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.Periods">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "Periods" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.SelectedView">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "SelectedView" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.IsRunsView">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "IsRunsView" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.IsWeeklyView">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "IsWeeklyView" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.IsMonthlyView">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "IsMonthlyView" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.IsPeriodView">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "IsPeriodView" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.Greeting">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "Greeting" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.TodayText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "TodayText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.WeekDistance">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "WeekDistance" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.WeekSummary">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "WeekSummary" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.StatsDistance">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "StatsDistance" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.StatsSteps">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "StatsSteps" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.StatsBurned">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "StatsBurned" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.StatsEaten">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "StatsEaten" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.RecentRunId">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "RecentRunId" generated properties.</summary>
         </member>
         <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.RecentRunDate">
             <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "RecentRunDate" generated properties.</summary>
@@ -327,14 +883,17 @@
         <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.RecentAvgPace">
             <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "RecentAvgPace" generated properties.</summary>
         </member>
-        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.TodayDistance">
-            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "TodayDistance" generated properties.</summary>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.RecentCalories">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "RecentCalories" generated properties.</summary>
         </member>
-        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.TodaySteps">
-            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "TodaySteps" generated properties.</summary>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.RecentDistanceValue">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "RecentDistanceValue" generated properties.</summary>
         </member>
-        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.TodayCalories">
-            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "TodayCalories" generated properties.</summary>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.RecentSpeedValue">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "RecentSpeedValue" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.RecentCaloriesValue">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "RecentCaloriesValue" generated properties.</summary>
         </member>
         <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.LongestDistance">
             <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "LongestDistance" generated properties.</summary>
@@ -351,11 +910,110 @@
         <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.NoRuns">
             <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "NoRuns" generated properties.</summary>
         </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.UpdatedText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "UpdatedText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.TrendDescription">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "TrendDescription" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.ShowHeartRateHint">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "ShowHeartRateHint" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.ShowNotEnoughData">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "ShowNotEnoughData" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.NotificationsEnabled">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "NotificationsEnabled" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.NotificationsBlocked">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "NotificationsBlocked" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.ShareWithCoach">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "ShareWithCoach" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.SuggestionTitle">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "SuggestionTitle" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.SuggestionDetail">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "SuggestionDetail" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.SuggestionAccent">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "SuggestionAccent" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.SuggestionSoft">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "SuggestionSoft" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.SuggestionByAi">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "SuggestionByAi" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.SuggestionLoading">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "SuggestionLoading" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.ShowAiSummary">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "ShowAiSummary" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.AiSummaryLoading">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "AiSummaryLoading" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.AiSummary">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "AiSummary" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.IsExpanded">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "IsExpanded" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.Chevron">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "Chevron" generated properties.</summary>
+        </member>
         <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.IsListening">
             <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "IsListening" generated properties.</summary>
         </member>
         <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.MapLoaded">
             <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "MapLoaded" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.LevelText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "LevelText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.ScoreText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "ScoreText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.Headline">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "Headline" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.Tip">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "Tip" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.ConfidenceText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "ConfidenceText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.AccentColor">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "AccentColor" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.SoftColor">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "SoftColor" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.HasFactors">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "HasFactors" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.HasScore">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "HasScore" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.AccessibilityDescription">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "AccessibilityDescription" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.IsTappable">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "IsTappable" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.CurrentHeartRate">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "CurrentHeartRate" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.ShowRiskWarning">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "ShowRiskWarning" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.RiskWarningText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "RiskWarningText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.IsEasySession">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "IsEasySession" generated properties.</summary>
         </member>
         <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.ElapsedTime">
             <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "ElapsedTime" generated properties.</summary>
@@ -365,6 +1023,15 @@
         </member>
         <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.CurrentPaceKmh">
             <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "CurrentPaceKmh" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.CurrentPaceMinPerKm">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "CurrentPaceMinPerKm" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.ElevationGainMeters">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "ElevationGainMeters" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.MaxSpeedKmh">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "MaxSpeedKmh" generated properties.</summary>
         </member>
         <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.IsTracking">
             <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "IsTracking" generated properties.</summary>
@@ -404,6 +1071,21 @@
         </member>
         <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.MovesText">
             <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "MovesText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.HasRiskNote">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "HasRiskNote" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.RiskNoteTitle">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "RiskNoteTitle" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.RiskNoteText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "RiskNoteText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.RiskNoteColor">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "RiskNoteColor" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.RiskNoteSoft">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "RiskNoteSoft" generated properties.</summary>
         </member>
         <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.CurrentIndex">
             <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "CurrentIndex" generated properties.</summary>
@@ -456,11 +1138,188 @@
             for all properties generated with <see cref="T:CommunityToolkit.Mvvm.ComponentModel.ObservablePropertyAttribute"/>.
             </summary>
         </member>
-        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.RunHistory">
-            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "RunHistory" generated properties.</summary>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.HasZones">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "HasZones" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.NoZones">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "NoZones" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.ZonesMessage">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "ZonesMessage" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.ZonesSubtitle">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "ZonesSubtitle" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.HasPaceTrend">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "HasPaceTrend" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.NoPaceTrend">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "NoPaceTrend" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.PaceChangeText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "PaceChangeText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.PaceChangeColor">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "PaceChangeColor" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.HasRisk">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "HasRisk" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.RiskTitle">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "RiskTitle" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.RiskText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "RiskText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.RiskColor">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "RiskColor" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.RiskSoft">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "RiskSoft" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.IsWeek">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "IsWeek" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.RangeTitle">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "RangeTitle" generated properties.</summary>
         </member>
         <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.IsLoading">
             <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "IsLoading" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.DistanceText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "DistanceText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.RunsText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "RunsText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.ActiveTimeText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "ActiveTimeText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.AvgSpeedText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "AvgSpeedText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.SpeedTrendText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "SpeedTrendText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.SpeedTrendUp">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "SpeedTrendUp" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.StreakText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "StreakText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.BestRunText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "BestRunText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.EatenText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "EatenText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.BurnedText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "BurnedText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.NetText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "NetText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.AvgEatenText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "AvgEatenText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.AvgRunBpmText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "AvgRunBpmText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.MaxBpmText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "MaxBpmText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.RestingBpmText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "RestingBpmText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.HasBmi">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "HasBmi" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.BmiText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "BmiText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.BmiCategory">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "BmiCategory" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.BmiColor">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "BmiColor" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.WeightText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "WeightText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.HeightText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "HeightText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.IsDetailsOpen">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "IsDetailsOpen" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.DetailsTitle">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "DetailsTitle" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.ShowActivityDetails">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "ShowActivityDetails" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.ShowCaloriesDetails">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "ShowCaloriesDetails" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.ShowHeartDetails">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "ShowHeartDetails" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.ShowBodyDetails">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "ShowBodyDetails" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.AvgBpm">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "AvgBpm" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.AvgBpmText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "AvgBpmText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.RunHistory">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "RunHistory" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.Periods">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "Periods" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.SelectedView">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "SelectedView" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.IsRunsView">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "IsRunsView" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.IsWeeklyView">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "IsWeeklyView" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.IsMonthlyView">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "IsMonthlyView" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.IsPeriodView">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "IsPeriodView" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.Greeting">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "Greeting" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.TodayText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "TodayText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.WeekDistance">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "WeekDistance" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.WeekSummary">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "WeekSummary" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.StatsDistance">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "StatsDistance" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.StatsSteps">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "StatsSteps" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.StatsBurned">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "StatsBurned" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.StatsEaten">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "StatsEaten" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.RecentRunId">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "RecentRunId" generated properties.</summary>
         </member>
         <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.RecentRunDate">
             <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "RecentRunDate" generated properties.</summary>
@@ -474,14 +1333,17 @@
         <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.RecentAvgPace">
             <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "RecentAvgPace" generated properties.</summary>
         </member>
-        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.TodayDistance">
-            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "TodayDistance" generated properties.</summary>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.RecentCalories">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "RecentCalories" generated properties.</summary>
         </member>
-        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.TodaySteps">
-            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "TodaySteps" generated properties.</summary>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.RecentDistanceValue">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "RecentDistanceValue" generated properties.</summary>
         </member>
-        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.TodayCalories">
-            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "TodayCalories" generated properties.</summary>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.RecentSpeedValue">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "RecentSpeedValue" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.RecentCaloriesValue">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "RecentCaloriesValue" generated properties.</summary>
         </member>
         <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.LongestDistance">
             <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "LongestDistance" generated properties.</summary>
@@ -498,11 +1360,110 @@
         <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.NoRuns">
             <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "NoRuns" generated properties.</summary>
         </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.UpdatedText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "UpdatedText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.TrendDescription">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "TrendDescription" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.ShowHeartRateHint">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "ShowHeartRateHint" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.ShowNotEnoughData">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "ShowNotEnoughData" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.NotificationsEnabled">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "NotificationsEnabled" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.NotificationsBlocked">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "NotificationsBlocked" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.ShareWithCoach">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "ShareWithCoach" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.SuggestionTitle">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "SuggestionTitle" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.SuggestionDetail">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "SuggestionDetail" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.SuggestionAccent">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "SuggestionAccent" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.SuggestionSoft">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "SuggestionSoft" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.SuggestionByAi">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "SuggestionByAi" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.SuggestionLoading">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "SuggestionLoading" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.ShowAiSummary">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "ShowAiSummary" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.AiSummaryLoading">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "AiSummaryLoading" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.AiSummary">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "AiSummary" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.IsExpanded">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "IsExpanded" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.Chevron">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "Chevron" generated properties.</summary>
+        </member>
         <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.IsListening">
             <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "IsListening" generated properties.</summary>
         </member>
         <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.MapLoaded">
             <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "MapLoaded" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.LevelText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "LevelText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.ScoreText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "ScoreText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.Headline">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "Headline" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.Tip">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "Tip" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.ConfidenceText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "ConfidenceText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.AccentColor">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "AccentColor" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.SoftColor">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "SoftColor" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.HasFactors">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "HasFactors" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.HasScore">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "HasScore" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.AccessibilityDescription">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "AccessibilityDescription" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.IsTappable">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "IsTappable" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.CurrentHeartRate">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "CurrentHeartRate" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.ShowRiskWarning">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "ShowRiskWarning" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.RiskWarningText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "RiskWarningText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.IsEasySession">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "IsEasySession" generated properties.</summary>
         </member>
         <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.ElapsedTime">
             <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "ElapsedTime" generated properties.</summary>
@@ -512,6 +1473,15 @@
         </member>
         <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.CurrentPaceKmh">
             <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "CurrentPaceKmh" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.CurrentPaceMinPerKm">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "CurrentPaceMinPerKm" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.ElevationGainMeters">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "ElevationGainMeters" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.MaxSpeedKmh">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "MaxSpeedKmh" generated properties.</summary>
         </member>
         <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.IsTracking">
             <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "IsTracking" generated properties.</summary>
@@ -551,6 +1521,21 @@
         </member>
         <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.MovesText">
             <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "MovesText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.HasRiskNote">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "HasRiskNote" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.RiskNoteTitle">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "RiskNoteTitle" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.RiskNoteText">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "RiskNoteText" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.RiskNoteColor">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "RiskNoteColor" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.RiskNoteSoft">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "RiskNoteSoft" generated properties.</summary>
         </member>
         <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.CurrentIndex">
             <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "CurrentIndex" generated properties.</summary>

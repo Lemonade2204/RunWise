@@ -11,12 +11,15 @@
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- Wraps a page's content with the custom bottom navigation bar.
-                 The bar overlays the bottom so its raised Run button can float above the content. -->
+            <!-- Wraps a page's content with the top bar (Menu) and the custom bottom navigation bar.
+                 The bottom bar overlays the content so its raised Run button can float above it. -->
             <ControlTemplate x:Key="BottomNavPageTemplate">
-                <Grid RowSpacing="0">
-                    <ContentPresenter Margin="0,0,0,64" />
-                    <controls:BottomNavBar />
+                <Grid RowDefinitions="Auto,*"
+                      RowSpacing="0"
+                      BackgroundColor="{Binding BackgroundColor, Source={RelativeSource TemplatedParent}}">
+                    <controls:TopBar Grid.Row="0" />
+                    <ContentPresenter Grid.Row="1" Margin="0,0,0,64" />
+                    <controls:BottomNavBar Grid.Row="1" />
                 </Grid>
             </ControlTemplate>
         </ResourceDictionary>

@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:pages="clr-namespace:RunWise.Pages"
+             x:Class="RunWise.Pages.NotificationsPage"
+             x:DataType="pages:NotificationsPage"
+             x:Name="ThisPage"
+             Title="Notifications"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F8F9FC">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Color x:Key="Brand">#4A6CF7</Color>
+            <Color x:Key="TextDark">#1B2237</Color>
+            <Color x:Key="TextMuted">#9AA3B5</Color>
+            <Color x:Key="CardStroke">#E6EAF3</Color>
+
+            <Style x:Key="SectionLabel" TargetType="Label">
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
+                <Setter Property="Margin" Value="4,8,0,0" />
+            </Style>
+            <Style x:Key="EmptyLabel" TargetType="Label">
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
+                <Setter Property="Margin" Value="4,0" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Header: back, title, clear history -->
+        <Grid ColumnDefinitions="Auto,*,Auto" Padding="8,8,16,8" ColumnSpacing="4">
+            <Border WidthRequest="44" HeightRequest="44" StrokeThickness="0" BackgroundColor="Transparent"
+                    StrokeShape="RoundRectangle 22" SemanticProperties.Description="Back">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnBackTapped" />
+                </Border.GestureRecognizers>
+                <Path Data="M15 5 L8 12 L15 19" WidthRequest="24" HeightRequest="24" Aspect="None"
+                      HorizontalOptions="Center" VerticalOptions="Center"
+                      Stroke="{StaticResource TextDark}" StrokeThickness="2.2" StrokeLineCap="Round" StrokeLineJoin="Round" />
+            </Border>
+            <Label Grid.Column="1" Text="Notifications" FontSize="22" FontAttributes="Bold"
+                   TextColor="{StaticResource TextDark}" VerticalOptions="Center" />
+            <Label Grid.Column="2" Text="Clear" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource Brand}"
+                   VerticalOptions="Center" Padding="8" IsVisible="{Binding HasHistory}">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnClearTapped" />
+                </Label.GestureRecognizers>
+            </Label>
+        </Grid>
+
+        <RefreshView Grid.Row="1" x:Name="Refresher" Refreshing="OnRefreshing" RefreshColor="{StaticResource Brand}">
+            <ScrollView>
+                <VerticalStackLayout Padding="16,4,16,32" Spacing="12">
+
+                    <!-- ============ FOR YOU NOW ============ -->
+                    <Label Text="FOR YOU NOW" Style="{StaticResource SectionLabel}" />
+                    <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
+                                       Color="{StaticResource Brand}" HeightRequest="28" />
+                    <Label Text="You're all caught up. Nice work!" Style="{StaticResource EmptyLabel}"
+                           IsVisible="{Binding ShowNoLive}" />
+
+                    <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding Live}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="pages:LiveCard">
+                                <Border BackgroundColor="{Binding Soft}" StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 18" Padding="16,14">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                        <Border WidthRequest="40" HeightRequest="40" BackgroundColor="White" StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 20" VerticalOptions="Start">
+                                            <Label Text="{Binding Icon}" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" />
+                                        </Border>
+                                        <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                            <Label Text="{Binding Title}" FontSize="15" FontAttributes="Bold" TextColor="{Binding Accent}" />
+                                            <Label Text="{Binding Body}" FontSize="13" TextColor="{StaticResource TextDark}" LineHeight="1.25" />
+                                            <Border BackgroundColor="{Binding Accent}" StrokeThickness="0" StrokeShape="RoundRectangle 14"
+                                                    Padding="14,7" HorizontalOptions="Start" Margin="0,6,0,0"
+                                                    IsVisible="{Binding HasAction}">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding OpenCommand, Source={x:Reference ThisPage}, x:DataType=pages:NotificationsPage}"
+                                                                          CommandParameter="{Binding Route}" />
+                                                </Border.GestureRecognizers>
+                                                <Label Text="{Binding ActionText}" FontSize="13" FontAttributes="Bold" TextColor="White" />
+                                            </Border>
+                                        </VerticalStackLayout>
+                                        <!-- Dismiss for today -->
+                                        <Label Grid.Column="2" Text="✕" FontSize="15" TextColor="{StaticResource TextMuted}"
+                                               VerticalOptions="Start" Padding="6,0,0,6">
+                                            <Label.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding DismissCommand, Source={x:Reference ThisPage}, x:DataType=pages:NotificationsPage}"
+                                                                      CommandParameter="{Binding .}" />
+                                            </Label.GestureRecognizers>
+                                        </Label>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <!-- ============ EARLIER ============ -->
+                    <Label Text="EARLIER" Style="{StaticResource SectionLabel}" Margin="4,12,0,0" />
+                    <Label Text="Reminders, weekly summaries and personal bests will show up here."
+                           Style="{StaticResource EmptyLabel}" IsVisible="{Binding ShowNoHistory}" />
+
+                    <Border BackgroundColor="White" Stroke="{StaticResource CardStroke}" StrokeThickness="1"
+                            StrokeShape="RoundRectangle 18" Padding="0" IsVisible="{Binding HasHistory}">
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding History}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="pages:HistoryCard">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,12">
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding OpenCommand, Source={x:Reference ThisPage}, x:DataType=pages:NotificationsPage}"
+                                                                  CommandParameter="{Binding Route}" />
+                                        </Grid.GestureRecognizers>
+                                        <Label Text="{Binding Icon}" FontSize="20" VerticalOptions="Start" />
+                                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                            <Label Text="{Binding Title}" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource TextDark}" />
+                                            <Label Text="{Binding Body}" FontSize="12" TextColor="#5B6275" MaxLines="3" LineBreakMode="TailTruncation" />
+                                            <Label Text="{Binding TimeText}" FontSize="11" TextColor="{StaticResource TextMuted}" />
+                                        </VerticalStackLayout>
+                                        <Ellipse Grid.Column="2" WidthRequest="8" HeightRequest="8" Fill="{StaticResource Brand}"
+                                                 VerticalOptions="Start" Margin="0,6,0,0" IsVisible="{Binding IsNew}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

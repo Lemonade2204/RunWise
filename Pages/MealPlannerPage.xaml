@@ -150,22 +150,11 @@
                         <Shadow Brush="#4A6CF7" Opacity="0.25" Radius="14" Offset="0,6" />
                     </Border.Shadow>
                     <VerticalStackLayout Spacing="8">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <Label Text="Daily calories" FontSize="13" TextColor="#DCE3FF" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="{Binding GoalText}" FontSize="13" TextColor="White"
-                                   TextDecorations="Underline" VerticalOptions="Center">
-                                <Label.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnGoalTapped" />
-                                </Label.GestureRecognizers>
-                            </Label>
-                        </Grid>
+                        <Label Text="Daily calories" FontSize="13" TextColor="#DCE3FF" VerticalOptions="Center" />
                         <HorizontalStackLayout Spacing="6">
                             <Label Text="{Binding TodayTotalCalories, StringFormat='{0:N0}'}" FontSize="44" FontAttributes="Bold" TextColor="White" />
                             <Label Text="kcal" FontSize="16" TextColor="#DCE3FF" VerticalOptions="End" Margin="0,0,0,10" />
-                        </HorizontalStackLayout>
-                        <ProgressBar Progress="{Binding GoalProgress}" ProgressColor="White" BackgroundColor="#6F8BFA" HeightRequest="6" />
-                        <Label Text="{Binding GoalCaption}" FontSize="12" TextColor="#DCE3FF" />
-                    </VerticalStackLayout>
+                        </HorizontalStackLayout>                    </VerticalStackLayout>
                 </Border>
 
                 <!-- ============ YOUR MEALS ============ -->
@@ -193,9 +182,6 @@
                                             <DataTemplate x:DataType="vm:MealRow">
                                                 <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
                                                     <VerticalStackLayout Spacing="1" VerticalOptions="Center">
-                                                        <VerticalStackLayout.GestureRecognizers>
-                                                            <TapGestureRecognizer Tapped="OnMealTapped" CommandParameter="{Binding .}" />
-                                                        </VerticalStackLayout.GestureRecognizers>
                                                         <Label Text="{Binding Name}" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource TextDark}" LineBreakMode="TailTruncation" />
                                                         <Label Text="{Binding Detail}" FontSize="12" TextColor="{StaticResource TextMuted}" />
                                                     </VerticalStackLayout>

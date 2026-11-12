@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="RunWise.Pages.AchievementsPage"
+             ControlTemplate="{StaticResource BottomNavPageTemplate}"
+             Title="Achievements"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F8F9FC">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,4,16,40" Spacing="16">
+
+            <!-- Header -->
+            <Grid ColumnDefinitions="*,Auto">
+                <HorizontalStackLayout Spacing="10">
+                    <Label Text="🏆" FontSize="24" VerticalOptions="Center" />
+                    <Label Text="Achievements" FontSize="24" FontAttributes="Bold"
+                           TextColor="#1B2237" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <Border Grid.Column="1" BackgroundColor="#E8EDFF" StrokeThickness="0"
+                        StrokeShape="RoundRectangle 14" Padding="12,6" VerticalOptions="Center">
+                    <Label x:Name="CountLabel" Text="0 / 0" FontSize="13" FontAttributes="Bold" TextColor="#4A6CF7" />
+                </Border>
+            </Grid>
+
+            <!-- Hero: lifetime distance and the next milestone -->
+            <Border StrokeThickness="0" StrokeShape="RoundRectangle 22" Padding="20">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#4A6CF7" Offset="0" />
+                        <GradientStop Color="#7B93FF" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Lifetime distance" FontSize="13" TextColor="#E3E8FF" />
+                    <Label x:Name="TotalLabel" Text="0 km" FontSize="34" FontAttributes="Bold" TextColor="White" />
+                    <Label x:Name="NextLabel" FontSize="13" TextColor="White" />
+                    <Grid x:Name="NextTrack" HeightRequest="8" Margin="0,4,0,0">
+                        <BoxView Color="#33FFFFFF" CornerRadius="4" />
+                        <BoxView x:Name="NextBar" Color="White" CornerRadius="4" HorizontalOptions="Start" WidthRequest="0" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <ActivityIndicator x:Name="Loading" IsRunning="True" Color="#4A6CF7" HeightRequest="32" />
+
+            <!-- Badge groups are added in code -->
+            <VerticalStackLayout x:Name="GroupsHost" Spacing="16" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

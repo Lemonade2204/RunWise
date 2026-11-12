@@ -1,4 +1,4 @@
-<api type="debug" assembly-name="Xamarin.AndroidX.Lifecycle.LiveData.Core" mvid="d1448f36a17e4ff58f0bdf606e75ec4e">
+<api type="debug" assembly-name="Xamarin.AndroidX.Lifecycle.LiveData.Core" mvid="43323454324844f1b651be62fc5f47b7">
   <java-to-managed>
     <entry java-name="androidx/lifecycle/Observer" managed-name="AndroidX.Lifecycle.IObserver, Xamarin.AndroidX.Lifecycle.LiveData.Core" skip-in-java-to-managed="True" managed-type-token-id="33554440" />
     <entry java-name="androidx/lifecycle/Observer" managed-name="AndroidX.Lifecycle.IObserverInvoker, Xamarin.AndroidX.Lifecycle.LiveData.Core" managed-type-token-id="33554441" />
