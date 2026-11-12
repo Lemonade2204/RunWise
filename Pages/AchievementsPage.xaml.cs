@@ -155,14 +155,87 @@ public partial class AchievementsPage : ContentPage
             });
         }
 
-        stack.GestureRecognizers.Add(new TapGestureRecognizer
-        {
-            Command = new Command(async () => await DisplayAlertAsync(
-                $"{s.Achievement.Icon} {s.Achievement.Title}",
-                $"{s.Achievement.Description}\n\n{TierName(s.Achievement.Tier)} · {(s.Unlocked ? s.ProgressText : $"{s.Progress:P0} done\n{s.ProgressText}")}",
-                "OK")),
-        });
+        stack.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(async () => await ShowDetailAsync(s)) });
         return stack;
+    }
+
+    // ---------- Badge details pop-up ----------
+
+    private async Task ShowDetailAsync(AchievementStatus s)
+    {
+        var a = s.Achievement;
+        var (ring, soft) = TierColors(a.Tier);
+
+        DetailMedal.Stroke = s.Unlocked ? ring : TrackColor;
+        DetailMedal.BackgroundColor = s.Unlocked ? soft : Color.FromArgb("#F6F7FA");
+        DetailIcon.Text = a.Icon;
+        DetailIcon.Opacity = s.Unlocked ? 1 : 0.4;
+
+        DetailTierChip.BackgroundColor = soft;
+        DetailTier.Text = TierName(a.Tier).ToUpperInvariant();
+        DetailTier.TextColor = ring;
+
+        DetailTitle.Text = a.Title;
+        DetailGroup.Text = Achievements.GroupTitle(a.Group);
+        DetailDescription.Text = a.Description;
+
+        DetailEarned.IsVisible = s.Unlocked;
+        DetailProgress.IsVisible = !s.Unlocked;
+        if (s.Unlocked)
+        {
+            DetailEarnedText.Text = $"✓  Earned {s.UnlockedOn:MMMM d, yyyy}";
+        }
+        else
+        {
+            // Progress is value / target, so the current value and what's left follow from it
+            var current = s.Progress * a.Km;
+            var left = Math.Max(0, a.Km - current);
+            DetailPercent.Text = $"{s.Progress:P0}";
+            DetailPercent.TextColor = ring;
+            DetailBar.ProgressColor = ring;
+            DetailBar.Progress = 0;
+            DetailAmount.Text = a.Group switch
+            {
+                AchievementGroup.LongestRun => $"Longest run {current:0.##} km",
+                AchievementGroup.MonthlyDistance => $"Best month {current:0.#} km",
+                _ => $"{current:0.#} of {a.Km:N0} km",
+            };
+            DetailLeft.Text = $"{left:0.##} km to go";
+            // This month's distance matters most for the monthly badges
+            DetailHint.Text = a.Group == AchievementGroup.MonthlyDistance ? s.ProgressText : string.Empty;
+            DetailHint.IsVisible = DetailHint.Text.Length > 0;
+        }
+
+        // Fade the backdrop in and pop the card up
+        DetailOverlay.Opacity = 0;
+        DetailCard.Scale = 0.9;
+        DetailOverlay.IsVisible = true;
+        await Task.WhenAll(
+            DetailOverlay.FadeToAsync(1, 160),
+            DetailCard.ScaleToAsync(1, 200, Easing.CubicOut));
+        if (!s.Unlocked) await DetailBar.ProgressTo(s.Progress, 450, Easing.CubicOut);
+    }
+
+    private async Task HideDetailAsync()
+    {
+        if (!DetailOverlay.IsVisible) return;
+        await DetailOverlay.FadeToAsync(0, 140);
+        DetailOverlay.IsVisible = false;
+    }
+
+    private async void OnDetailCloseTapped(object? sender, TappedEventArgs e) => await HideDetailAsync();
+
+    private async void OnDetailCloseClicked(object? sender, EventArgs e) => await HideDetailAsync();
+
+    // Android back button closes the pop-up first
+    protected override bool OnBackButtonPressed()
+    {
+        if (DetailOverlay.IsVisible)
+        {
+            _ = HideDetailAsync();
+            return true;
+        }
+        return base.OnBackButtonPressed();
     }
 
     private static (Color Ring, Color Soft) TierColors(AchievementTier tier) => tier switch

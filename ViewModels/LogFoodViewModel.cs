@@ -30,13 +30,41 @@ namespace RunWise.ViewModels
     {
         public string Title { get; init; } = string.Empty;
         public int Calories { get; init; }
+        // Size of one serving as the food database gives it: "1 serving", "1 pack", "100g", "2 pieces"
         public string Measurement { get; init; } = string.Empty;
+        // Weight of one serving when known (50, "g")
+        public double? ServingAmount { get; init; }
+        public string ServingUnit { get; init; } = string.Empty;
+        // Recommended foods may be scaled up to hit a calorie target; Calories is already for all of them
+        public int Servings { get; init; } = 1;
+        public string Brand { get; init; } = string.Empty;
         public bool IsMine { get; init; }
-        public string ServingText => string.IsNullOrWhiteSpace(Measurement) ? "1 serving" : $"1 serving = {Measurement}";
+
+        // The amount the calories are for: "1 large = 50 g", "100g", "2 × 1 cup = 316 g" when scaled;
+        // brand in front when known ("Lucky Me · 1 pack = 60 g")
+        public string ServingText => PortionText;
+
+        // What gets saved with the meal: the full amount eaten
+        public string PortionText => FoodItem.Portion(Measurement, ServingAmount, ServingUnit, Servings);
+
         public string CaloriesText => $"{Calories:N0} kcal";
 
-        public static FoodOption From(FoodItem f, bool mine = false) =>
-            new FoodOption { Title = f.Title, Calories = f.Calories, Measurement = f.Measurement, IsMine = mine };
+        // Second line of the card: "1 serving = 305 kcal", "2 × 1 cup = 410 kcal"
+        public string ServingLine
+        {
+            get
+            {
+                var m = string.IsNullOrWhiteSpace(Measurement) ? "1 serving" : Measurement.Trim();
+                return $"{(Servings > 1 ? $"{Servings} × {m}" : m)} = {Calories:N0} kcal";
+            }
+        }
+
+        public static FoodOption From(FoodItem f, bool mine = false) => new FoodOption
+        {
+            Title = f.Title, Calories = f.Calories, Measurement = f.Measurement,
+            ServingAmount = f.ServingAmount, ServingUnit = f.ServingUnit,
+            Brand = f.Description?.Trim() ?? string.Empty, IsMine = mine
+        };
     }
 
     public enum LogFoodTab { Search, Recommended, Own }
@@ -427,7 +455,11 @@ namespace RunWise.ViewModels
                 {
                     Title = TidyName(x.Food.Title),
                     Calories = x.Kcal,
-                    Measurement = ScaleServing(x.Food.Measurement, x.Servings)
+                    Measurement = x.Food.Measurement,
+                    ServingAmount = x.Food.ServingAmount,
+                    ServingUnit = x.Food.ServingUnit,
+                    Servings = x.Servings,
+                    Brand = x.Food.Description?.Trim() ?? string.Empty
                 })
                 .ToList();
         }
@@ -438,19 +470,6 @@ namespace RunWise.ViewModels
             var n = name.Trim().Replace('~', '-');
             return n.Any(char.IsLower) ? n
                 : System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(n.ToLowerInvariant());
-        }
-
-        // "100 g" × 3 → "300 g"; anything else → "3 × 1 cup"
-        private static string ScaleServing(string measurement, int servings)
-        {
-            if (string.IsNullOrWhiteSpace(measurement)) return servings == 1 ? string.Empty : $"{servings} servings";
-            if (servings == 1) return measurement;
-            var m = System.Text.RegularExpressions.Regex.Match(measurement.Trim(), @"^(\d+(\.\d+)?)\s*(g|grams?|ml)$",
-                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-            if (!m.Success) return $"{servings} × {measurement}";
-            var amount = double.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) * servings;
-            var unit = m.Groups[3].Value.StartsWith("g", StringComparison.OrdinalIgnoreCase) ? "g" : "ml";
-            return $"{amount:0} {unit}";
         }
 
         // Body weight from the profile, looked up once per app session
@@ -548,7 +567,7 @@ namespace RunWise.ViewModels
                 Type = SelectedMeal,
                 Quantity = Servings,
                 Date = Date,
-                Notes = string.IsNullOrWhiteSpace(food.Measurement) ? null : food.Measurement
+                Notes = string.IsNullOrWhiteSpace(food.PortionText) ? null : food.PortionText
             };
             await LogAsync(meal);
             StatusMessage = Servings == 1

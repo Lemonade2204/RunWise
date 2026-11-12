@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:RunWise.Controls"
              x:Class="RunWise.Pages.FoodRecommendationPage"
              ControlTemplate="{StaticResource BottomNavPageTemplate}"
              Title="Food Recommendation">
@@ -41,21 +42,21 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
                                 <Label Text="{Binding Title}" FontAttributes="Bold" LineBreakMode="TailTruncation" />
-                                <Label Text="{Binding Guidance}" FontAttributes="Italic" FontSize="Small" LineBreakMode="TailTruncation" />
-                                <Label Text="{Binding Description}" FontSize="Small" TextColor="#666" LineBreakMode="TailTruncation" />
+                                <!-- "1 serving = 305 kcal" -->
+                                <Label Text="{Binding ServingLine}" FontSize="13" TextColor="#666"
+                                       LineBreakMode="TailTruncation" MaxLines="1" />
                             </VerticalStackLayout>
 
-                            <VerticalStackLayout Grid.Column="1" HorizontalOptions="End" VerticalOptions="Center" Spacing="2">
-                                <Label Text="{Binding CaloriesDisplay}" HorizontalTextAlignment="End" />
-                                <Button Text="Add" Clicked="OnAddToMealClicked" FontSize="Small" />
-                            </VerticalStackLayout>
+                            <Button Grid.Column="1" Text="Add" Clicked="OnAddToMealClicked" FontSize="Small" VerticalOptions="Center" />
                         </Grid>
                     </Frame>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
+
+        <controls:FatSecretAttribution />
     </VerticalStackLayout>
 
 </ContentPage>

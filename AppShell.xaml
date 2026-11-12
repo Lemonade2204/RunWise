@@ -46,16 +46,20 @@
                         <GradientStop Color="#7B93FF" Offset="1" />
                     </LinearGradientBrush>
                 </Grid.Background>
-                <VerticalStackLayout Spacing="6">
-                    <Border WidthRequest="52" HeightRequest="52" HorizontalOptions="Start"
-                            BackgroundColor="#33FFFFFF" StrokeThickness="0" Padding="0"
-                            StrokeShape="RoundRectangle 26" Margin="0,0,0,8">
-                        <Path Data="M9 6.5 L17.5 12 L9 17.5 Z" WidthRequest="24" HeightRequest="24" Aspect="None"
-                              HorizontalOptions="Center" VerticalOptions="Center"
-                              Stroke="White" StrokeThickness="2" StrokeLineJoin="Round" />
+                <VerticalStackLayout Spacing="10">
+                    <!-- RunWise logo on a white card (the logo is grey, so it needs a light background) -->
+                    <Border BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 18"
+                            Padding="14,10" HorizontalOptions="Start">
+                        <Border.Shadow>
+                            <Shadow Brush="Black" Opacity="0.15" Radius="10" Offset="0,3" />
+                        </Border.Shadow>
+                        <Image Source="runwise_logo.png" HeightRequest="56" Aspect="AspectFit"
+                               SemanticProperties.Description="RunWise logo" />
                     </Border>
-                    <Label Text="RunWise" FontSize="24" FontAttributes="Bold" TextColor="White" />
-                    <Label Text="Run smarter, eat better" FontSize="13" TextColor="#E3E8FF" />
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="RunWise" FontSize="24" FontAttributes="Bold" TextColor="White" />
+                        <Label Text="Run smarter, eat better" FontSize="13" TextColor="#E3E8FF" />
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
             </Grid>
 

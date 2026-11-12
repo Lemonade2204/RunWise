@@ -461,6 +461,9 @@
                 <!-- Notifications -->
                 <controls:NotificationSettingsView x:Name="NotificationSettings" />
 
+                <!-- Voice coach -->
+                <controls:VoiceCoachSettingsView x:Name="VoiceCoachSettings" />
+
                 <Button x:Name="LogoutButton" Text="Log Out"
                         Clicked="OnLogoutClicked"
                         BackgroundColor="White"

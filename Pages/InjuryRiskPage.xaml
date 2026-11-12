@@ -210,16 +210,6 @@
                     <Label IsVisible="{Binding NotificationsBlocked}" Style="{StaticResource Muted}" TextColor="#8A5300"
                            Text="Notifications are turned off for RunWise in Android settings." />
 
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                        <VerticalStackLayout Spacing="2" VerticalOptions="Center">
-                            <Label Text="Share my risk level with the AI coach" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource TextDark}" />
-                            <Label Text="Used for the voice coach during runs, the &quot;Coach's take&quot; summary and choosing today's suggestion. Only the level, score, pattern names (e.g. &quot;few rest days&quot;), the session types that are safe today and a few yes/no facts (e.g. &quot;rested yesterday&quot;) are sent. No runs, dates, location or account details."
-                                   Style="{StaticResource Muted}" />
-                        </VerticalStackLayout>
-                        <Switch Grid.Column="1" IsToggled="{Binding ShareWithCoach}" OnColor="{StaticResource Primary}"
-                                VerticalOptions="Center" SemanticProperties.Description="Share my risk level with the AI coach" />
-                    </Grid>
-
                     <Label Style="{StaticResource Muted}"
                            Text="Your risk is calculated on this phone from the date, distance, pace and heart rate of your runs. The results are stored encrypted on this device, kept for 90 days and deleted when you log out." />
                 </VerticalStackLayout>

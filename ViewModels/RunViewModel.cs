@@ -17,10 +17,11 @@ public partial class RunViewModel : ObservableObject
 	private Location? _lastLocation;
 	private bool _isListening = false;
 
-	// next kilometer milestone to announce (1km, 2km, ...)
-	private double _nextMilestoneKm = 1.0;
 	private readonly OpenRouterService _openRouterService;
-    private bool _overexertionAlerted;
+
+	// Spoken splits, tips and warnings (settings on the Profile page)
+	private readonly VoiceCoach _coach;
+	private int? _latestBpm;
 
 	// Health Connect: live heart rate while running, and saving the finished run
 	private const string HealthPermissionsAskedKey = "hc_run_permissions_asked";
@@ -91,6 +92,7 @@ public partial class RunViewModel : ObservableObject
 	{
 		_trackerService = new RunTrackerService();
 		_openRouterService = new OpenRouterService();
+		_coach = new VoiceCoach(_openRouterService, _risk);
 		_uiTimer = new System.Timers.Timer(1000);
 		_uiTimer.Elapsed += (s, e) =>
 		{
@@ -130,18 +132,6 @@ public partial class RunViewModel : ObservableObject
 			var pace = _currentRun.DistanceKm / _stopwatch.Elapsed.TotalHours;
 			CurrentPaceKmh = $"{pace:F1}";
 			CurrentPaceMinPerKm = RunSession.FormatPace(_currentRun.DistanceKm, _stopwatch.Elapsed);
-
-			// Check for overexertion (threshold: 15 km/h)
-			if (pace > 15.0 && !_overexertionAlerted)
-			{
-				_overexertionAlerted = true;
-				_ = TriggerOverexertionAlertAsync(pace);
-			}
-			else if (pace <= 15.0 && _overexertionAlerted)
-			{
-				// reset alert when pace drops back below threshold
-				_overexertionAlerted = false;
-			}
 		}
 	}
 
@@ -187,8 +177,8 @@ public partial class RunViewModel : ObservableObject
 		ShowRiskWarning = false;
 		IsEasySession = true;
 		await _risk.MarkEasySessionAsync();
+		// The coach's start announcement mentions the easy session
 		await BeginTrackingAsync();
-		try { await TextToSpeech.Default.SpeakAsync("Easy session today. Keep a relaxed, conversational pace."); } catch { }
 	}
 
 	[RelayCommand]
@@ -223,6 +213,11 @@ public partial class RunViewModel : ObservableObject
 		CurrentPaceMinPerKm = "--:--";
 		IsTracking = true;
 		IsPaused = false;
+		_latestBpm = null;
+
+		// Fresh split counter for every run, with this runner's usual pace and max heart rate
+		_coach.BeginRun(RunHistory, IsEasySession);
+		_coach.AnnounceStart();
 
 		_stopwatch.Restart();
 		_uiTimer.Start();
@@ -240,6 +235,7 @@ public partial class RunViewModel : ObservableObject
 			IsPaused = false;
 			_stopwatch.Start();
 			_uiTimer.Start();
+			_coach.AnnounceResumed();
 			await StartLocationUpdates();
 		}
 		else
@@ -248,6 +244,7 @@ public partial class RunViewModel : ObservableObject
 			IsPaused = true;
 			_stopwatch.Stop();
 			_uiTimer.Stop();
+			_coach.AnnouncePaused();
 			await StopLocationUpdates();
 		}
 	}
@@ -259,6 +256,7 @@ public partial class RunViewModel : ObservableObject
 
 		_stopwatch.Stop();
 		_uiTimer.Stop();
+		_coach.AnnounceFinish(DistanceKm, _stopwatch.Elapsed);
 		await StopLocationUpdates();
 
 		if (_currentRun != null)
@@ -346,6 +344,8 @@ public partial class RunViewModel : ObservableObject
 			// Run may have stopped while Health Connect was answering
 			if (!IsTracking) return;
 			CurrentHeartRate = latest != null ? latest.Bpm.ToString() : "--";
+			_latestBpm = latest?.Bpm;
+			if (latest != null) _coach.OnHeartRate(latest.Bpm);
 		}
 		catch (Exception ex)
 		{
@@ -461,15 +461,8 @@ public partial class RunViewModel : ObservableObject
 				_currentRun.DistanceMeters += distance;
 				UpdatePace();
 
-				// Check for kilometer milestones (1km, 2km, ...)
-				if (DistanceKm >= _nextMilestoneKm - 0.0001)
-				{
-					// capture milestone value
-					var milestone = _nextMilestoneKm;
-					// schedule async coaching without blocking location handler
-					_ = TriggerCoachingAsync(milestone);
-					_nextMilestoneKm += 1.0;
-				}
+				// Voice coach: announces a split each time the chosen interval is passed
+				_coach.OnProgress(DistanceKm, _stopwatch.Elapsed, _latestBpm);
 			}
 
 
@@ -491,62 +484,5 @@ public partial class RunViewModel : ObservableObject
 		double c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
 		return R * c;
 	}
-
-	private async Task TriggerCoachingAsync(double milestoneKm)
-	{
-		try
-		{
-			// Build a concise prompt for the AI
-			var prompt = $"You are a friendly running coach. The runner has just reached {milestoneKm:F0} km. Give a short (1-2 sentence) motivational cue and one quick tip to maintain pace or form. Keep it upbeat and concise. make it short, Also tell him that he has reached the milestone";
-			// Live risk context (level + pattern names only) so cues stay calm when risk is elevated
-			var riskContext = _risk.GetCoachPromptContext();
-			if (riskContext.Length > 0) prompt += " " + riskContext;
-
-			var cue = await _openRouterService.GetCoachingCueAsync(prompt);
-			if (!string.IsNullOrWhiteSpace(cue))
-			{
-				await TextToSpeech.Default.SpeakAsync(cue);
-			}
-			else
-			{
-				await TextToSpeech.Default.SpeakAsync($"Great job — you've reached {milestoneKm:F0} kilometers. Keep it up!");
-			}
-
-			// When the risk isn't shared with the AI, still give the safety cue locally
-			if (riskContext.Length == 0 && (IsEasySession || _risk.Current?.Level == RunWise.Services.InjuryRisk.RiskLevel.High))
-				await TextToSpeech.Default.SpeakAsync("Remember to keep it easy today.");
-		}
-		catch (Exception ex)
-		{
-			System.Diagnostics.Debug.WriteLine($"Coaching error: {ex}");
-			await TextToSpeech.Default.SpeakAsync($"Great job — you've reached {milestoneKm:F0} kilometers. Keep going!");
-		}
-	}
-
-    private async Task TriggerOverexertionAlertAsync(double paceKmh)
-    {
-        try
-        {
-            // Try to get a short warning from the AI first
-            var prompt = $"You are a concise safety coach. The runner is currently running at {paceKmh:F1} km/h, which is very fast. Give a short (1-2 sentence) warning to slow down slightly to avoid overexertion and also give him a quick tip to maintain pace or form.";
-            var riskContext = _risk.GetCoachPromptContext();
-            if (riskContext.Length > 0) prompt += " " + riskContext;
-
-            var cue = await _openRouterService.GetCoachingCueAsync(prompt);
-            if (!string.IsNullOrWhiteSpace(cue))
-            {
-                await TextToSpeech.Default.SpeakAsync(cue);
-            }
-            else
-            {
-                await TextToSpeech.Default.SpeakAsync($"Warning: your speed is {paceKmh:F1} kilometers per hour. Please slow down to avoid overexertion.");
-            }
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Overexertion alert error: {ex}");
-            await TextToSpeech.Default.SpeakAsync($"Warning: your speed is {paceKmh:F1} kilometers per hour. Please slow down to avoid overexertion.");
-        }
-    }
 
 }

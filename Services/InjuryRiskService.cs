@@ -40,12 +40,13 @@ public class InjuryRiskService
         set => Preferences.Default.Set(NotificationsPreferenceKey, value);
     }
 
-    // Whether the voice coach prompt (sent to the AI service) may include the risk level.
+    // The AI coach prompts include the risk level. Always on now that the setting was removed
+    // from the Injury risk page (an old "off" choice is ignored, so the AI features keep working).
     // Only the level and pattern names are ever sent, never runs, dates or identity.
     public bool ShareWithCoach
     {
-        get => Preferences.Default.Get(ShareWithCoachPreferenceKey, true);
-        set => Preferences.Default.Set(ShareWithCoachPreferenceKey, value);
+        get => true;
+        set { }
     }
     public const string ShareWithCoachPreferenceKey = "injury_risk_share_with_coach";
 

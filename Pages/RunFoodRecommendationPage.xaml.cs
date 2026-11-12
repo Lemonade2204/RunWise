@@ -178,6 +178,8 @@ namespace RunWise.Pages
                         Description = pick.Description,
                         Calories = pick.Calories,
                         Measurement = pick.Measurement,
+                        ServingAmount = pick.ServingAmount,
+                        ServingUnit = pick.ServingUnit,
                         NutrientsSummary = pick.NutrientsSummary,
                         ImageUrl = pick.ImageUrl,
                         Guidance = $"This fits your remaining {remaining} kcal budget."
@@ -194,12 +196,12 @@ namespace RunWise.Pages
                 {
                     if (item.Calories <= 0)
                     {
-                        item.Guidance = string.IsNullOrEmpty(item.Measurement) ? string.Empty : $"Typical serving: {item.Measurement}";
+                        item.Guidance = item.ServingText;
                         continue;
                     }
 
-                    var perServing = $"1 serving = {item.Calories} kcal" + (string.IsNullOrEmpty(item.Measurement) ? string.Empty : $" ({item.Measurement})");
-                    item.Guidance = perServing;
+                    // "1 large = 50 g" (calories are shown on the right of the card)
+                    item.Guidance = item.ServingText;
                 }
 
                 CandidatesList.ItemsSource = displayCandidates;
@@ -241,9 +243,11 @@ namespace RunWise.Pages
                         Description = pick.Description,
                         Calories = pick.Calories,
                         Measurement = pick.Measurement,
+                        ServingAmount = pick.ServingAmount,
+                        ServingUnit = pick.ServingUnit,
                         NutrientsSummary = pick.NutrientsSummary,
                         ImageUrl = pick.ImageUrl,
-                        Guidance = string.IsNullOrEmpty(pick.Measurement) ? string.Empty : $"Typical serving: {pick.Measurement}"
+                        Guidance = pick.ServingText
                     };
 
                     var existingIdx = displayCandidates.FindIndex(d => string.Equals(d.Title?.Trim(), pick.Title?.Trim(), StringComparison.OrdinalIgnoreCase) && d.Calories == pick.Calories);
@@ -255,15 +259,8 @@ namespace RunWise.Pages
 
                 foreach (var item in displayCandidates)
                 {
-                    var perServing = item.Calories > 0 ? $"1 serving = {item.Calories} kcal" : string.Empty;
-                    if (!string.IsNullOrEmpty(item.Measurement))
-                    {
-                        item.Guidance = string.IsNullOrEmpty(perServing) ? $"Typical serving: {item.Measurement}" : $"{perServing} ({item.Measurement})";
-                    }
-                    else
-                    {
-                        item.Guidance = perServing;
-                    }
+                    // "1 large = 50 g" (calories are shown on the right of the card)
+                    item.Guidance = item.ServingText;
                 }
 
                 CandidatesList.ItemsSource = displayCandidates;

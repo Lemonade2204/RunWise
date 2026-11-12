@@ -28,7 +28,20 @@ public partial class MapPage : ContentPage
         };
 
         BindingContext = _viewModel;
+
+        // Direction cone: compass while standing, GPS direction while moving
+        _heading.HeadingChanged += async degrees =>
+        {
+            try
+            {
+                await MapWebView.EvaluateJavaScriptAsync(
+                    $"if (window.setHeading) setHeading({degrees.ToString("0.#", CultureInfo.InvariantCulture)});");
+            }
+            catch { }
+        };
     }
+
+    private readonly RunWise.Services.HeadingTracker _heading = new();
 
     private static string Js(double v) => v.ToString(CultureInfo.InvariantCulture);
 
@@ -50,6 +63,7 @@ public partial class MapPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        _heading.Start();
         await RequestPermissionAndStartAsync();
     }
 
@@ -95,6 +109,7 @@ public partial class MapPage : ContentPage
     protected override async void OnDisappearing()
     {
         base.OnDisappearing();
+        _heading.Stop();
         await _viewModel.StopLocationUpdates();
     }
 
@@ -118,21 +133,7 @@ public partial class MapPage : ContentPage
             font-size: 9px; background: rgba(255,255,255,0.7) !important;
             border-radius: 6px 0 0 0; padding: 1px 6px;
         }}
-        .me {{ position: relative; width: 22px; height: 22px; }}
-        .me-dot {{
-            position: absolute; inset: 3px; border-radius: 50%;
-            background: #4A6CF7; border: 3px solid #fff;
-            box-shadow: 0 2px 6px rgba(27,34,55,0.35);
-        }}
-        .me-pulse {{
-            position: absolute; inset: -8px; border-radius: 50%;
-            background: rgba(74,108,247,0.35);
-            animation: pulse 2s ease-out infinite;
-        }}
-        @keyframes pulse {{
-            0%   {{ transform: scale(0.4); opacity: 0.9; }}
-            100% {{ transform: scale(1.6); opacity: 0; }}
-        }}
+        {RunWise.Services.MapUserMarker.Css()}
     </style>
 </head>
 <body>
@@ -153,13 +154,8 @@ public partial class MapPage : ContentPage
             interactive: false
         }}).addTo(map);
 
-        var meIcon = L.divIcon({{
-            className: '',
-            html: ""<div class='me'><div class='me-pulse'></div><div class='me-dot'></div></div>"",
-            iconSize: [22, 22],
-            iconAnchor: [11, 11]
-        }});
-        var marker = L.marker(pos, {{ icon: meIcon, interactive: false }}).addTo(map);
+        {RunWise.Services.MapUserMarker.Js()}
+        var marker = L.marker(pos, {{ icon: meIcon(), interactive: false, zIndexOffset: 1000 }}).addTo(map);
 
         // stop following once the user drags the map themselves
         map.on('dragstart', function () {{ following = false; }});

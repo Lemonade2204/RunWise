@@ -15,10 +15,13 @@ public static class RunSampleSanitizer
             var start = r.StartUtc.Kind == DateTimeKind.Utc ? r.StartUtc : DateTime.SpecifyKind(r.StartUtc, DateTimeKind.Utc);
             // A run "in the future" means a wrong clock; it would skew the windows
             if (start > nowUtc.AddHours(1)) continue;
+            //anything over 120km and below 0.1km
             if (!double.IsFinite(r.DistanceKm) || r.DistanceKm < c.MinDistanceKm || r.DistanceKm > c.MaxDistanceKm) continue;
+            //8km in 10 min 
             if (!double.IsFinite(r.PaceMinPerKm) || r.PaceMinPerKm < c.MinPlausiblePaceMinPerKm) continue;
-
+            //3km in 1 hour
             double? pace = r.PaceMinPerKm <= c.MaxReliablePaceMinPerKm ? r.PaceMinPerKm : null;
+            //heartrate 250 up
             int? hr = r.AvgHeartRate is int bpm && bpm >= c.MinPlausibleHr && bpm <= c.MaxPlausibleHr ? bpm : null;
 
             var sample = new RunSample(start, TimeZoneInfo.ConvertTimeFromUtc(start, zone).Date, r.DistanceKm, pace, hr);

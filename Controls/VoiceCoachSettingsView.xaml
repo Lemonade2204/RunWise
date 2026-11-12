@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Profile card: voice coach on/off, how often it speaks, AI tips, and a test button -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="RunWise.Controls.VoiceCoachSettingsView">
+
+    <ContentView.Resources>
+        <ResourceDictionary>
+            <Color x:Key="VPrimary">#4A6CF7</Color>
+            <Color x:Key="VPrimarySoft">#E8EDFF</Color>
+            <Color x:Key="VTextDark">#1B2237</Color>
+            <Color x:Key="VTextMuted">#9AA3B5</Color>
+            <Color x:Key="VDivider">#F0F2F7</Color>
+
+            <Style x:Key="RowTitle" TargetType="Label">
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="{StaticResource VTextDark}" />
+            </Style>
+            <Style x:Key="RowText" TargetType="Label">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="TextColor" Value="{StaticResource VTextMuted}" />
+            </Style>
+            <Style x:Key="IntervalPill" TargetType="Border">
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+                <Setter Property="Padding" Value="0,8" />
+            </Style>
+            <Style x:Key="IntervalText" TargetType="Label">
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="HorizontalOptions" Value="Center" />
+            </Style>
+        </ResourceDictionary>
+    </ContentView.Resources>
+
+    <Border BackgroundColor="White" Stroke="Transparent" StrokeShape="RoundRectangle 20" Padding="0">
+        <Border.Shadow>
+            <Shadow Brush="Black" Opacity="0.06" Radius="12" Offset="0,4" />
+        </Border.Shadow>
+        <VerticalStackLayout>
+
+            <Grid ColumnDefinitions="*,Auto" Padding="20,14">
+                <Label Text="Voice coach" FontSize="17" FontAttributes="Bold"
+                       TextColor="{StaticResource VTextDark}" VerticalOptions="Center" />
+                <Border Grid.Column="1" BackgroundColor="{StaticResource VPrimarySoft}" Stroke="Transparent"
+                        StrokeShape="RoundRectangle 18" HeightRequest="36" Padding="14,0" VerticalOptions="Center">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnTestTapped" />
+                    </Border.GestureRecognizers>
+                    <Label x:Name="TestLabel" Text="▶ Test voice" TextColor="{StaticResource VPrimary}" FontSize="14"
+                           FontAttributes="Bold" VerticalOptions="Center" />
+                </Border>
+            </Grid>
+            <BoxView HeightRequest="1" Color="{StaticResource VDivider}" />
+
+            <!-- On / off -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="20,12">
+                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                    <Label Text="Spoken updates" Style="{StaticResource RowTitle}" />
+                    <Label Text="Distance, time, pace and heart rate during your run. Music is lowered while it speaks."
+                           Style="{StaticResource RowText}" />
+                </VerticalStackLayout>
+                <Switch x:Name="EnabledSwitch" Grid.Column="1" OnColor="{StaticResource VPrimary}"
+                        VerticalOptions="Center" Toggled="OnEnabledToggled" />
+            </Grid>
+            <BoxView HeightRequest="1" Color="{StaticResource VDivider}" Margin="20,0" />
+
+            <!-- How often -->
+            <VerticalStackLayout x:Name="IntervalSection" Padding="20,12" Spacing="8">
+                <Label Text="Announce every" Style="{StaticResource RowTitle}" />
+                <Border BackgroundColor="#F3F5FB" StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="4">
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
+                        <Border x:Name="HalfKmPill" Style="{StaticResource IntervalPill}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnIntervalTapped" CommandParameter="0.5" />
+                            </Border.GestureRecognizers>
+                            <Label x:Name="HalfKmText" Text="0.5 km" Style="{StaticResource IntervalText}" />
+                        </Border>
+                        <Border x:Name="OneKmPill" Grid.Column="1" Style="{StaticResource IntervalPill}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnIntervalTapped" CommandParameter="1" />
+                            </Border.GestureRecognizers>
+                            <Label x:Name="OneKmText" Text="1 km" Style="{StaticResource IntervalText}" />
+                        </Border>
+                        <Border x:Name="TwoKmPill" Grid.Column="2" Style="{StaticResource IntervalPill}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnIntervalTapped" CommandParameter="2" />
+                            </Border.GestureRecognizers>
+                            <Label x:Name="TwoKmText" Text="2 km" Style="{StaticResource IntervalText}" />
+                        </Border>
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+            <BoxView HeightRequest="1" Color="{StaticResource VDivider}" Margin="20,0" />
+
+            <!-- AI tips -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="20,12,20,16">
+                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                    <Label Text="AI coaching tips" Style="{StaticResource RowTitle}" />
+                    <Label Text="A short tip after each update, based on whether you're speeding up, slowing down or working hard. Off: built-in tips."
+                           Style="{StaticResource RowText}" />
+                </VerticalStackLayout>
+                <Switch x:Name="AiSwitch" Grid.Column="1" OnColor="{StaticResource VPrimary}"
+                        VerticalOptions="Center" Toggled="OnAiToggled" />
+            </Grid>
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

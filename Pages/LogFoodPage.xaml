@@ -64,15 +64,13 @@
                                     <Label Text="MINE" FontSize="9" FontAttributes="Bold" TextColor="{StaticResource Primary}" />
                                 </Border>
                             </HorizontalStackLayout>
-                            <Label Text="{Binding ServingText}" FontSize="12" TextColor="{StaticResource TextMuted}" />
+                            <!-- "1 serving = 305 kcal" -->
+                            <Label Text="{Binding ServingLine}" FontSize="13" TextColor="{StaticResource TextMuted}"
+                                   LineBreakMode="TailTruncation" MaxLines="1" />
                         </VerticalStackLayout>
-                        <VerticalStackLayout Grid.Column="1" Spacing="6" HorizontalOptions="End">
-                            <Label Text="{Binding CaloriesText}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource TextDark}"
-                                   HorizontalOptions="End" />
-                            <Button Text="Add" Clicked="OnAddFoodClicked" BackgroundColor="{StaticResource Primary}" TextColor="White"
-                                    FontAttributes="Bold" FontSize="13" CornerRadius="10" HeightRequest="36" Padding="16,0"
-                                    HorizontalOptions="End" />
-                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="Add" Clicked="OnAddFoodClicked" BackgroundColor="{StaticResource Primary}" TextColor="White"
+                                FontAttributes="Bold" FontSize="13" CornerRadius="10" HeightRequest="36" Padding="16,0"
+                                VerticalOptions="Center" />
                     </Grid>
                 </Border>
             </DataTemplate>
@@ -215,6 +213,8 @@
 
                             <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Foods}"
                                                  BindableLayout.ItemTemplate="{StaticResource FoodCardTemplate}" />
+
+                            <controls:FatSecretAttribution />
                         </VerticalStackLayout>
 
                         <!-- ============ RECOMMENDED FOOD ============ -->
@@ -248,6 +248,7 @@
 
                             <Label Text="Suggestions are made by AI and calories are estimates. Use &quot;My own food&quot; if you know the exact value."
                                    FontSize="11" TextColor="{StaticResource TextMuted}" Margin="0,4,0,0" />
+                            <controls:FatSecretAttribution />
                         </VerticalStackLayout>
 
                         <!-- ============ MY OWN FOOD ============ -->

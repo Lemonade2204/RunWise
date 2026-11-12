@@ -37,10 +37,11 @@ namespace RunWise
             // Meal planner store
             builder.Services.AddSingleton<RunWise.Services.MealStore>();
 
-            // Register Calorie API client (used by FoodRecommendationPage)
+            // Food search (FatSecret) through the RunWise "food-search" Supabase Edge Function
             builder.Services.AddHttpClient<CalorieApiService>(client =>
             {
-                client.BaseAddress = new Uri("https://calorieapiadmin.com/");
+                client.BaseAddress = new Uri(SupabaseConfig.Url + "/functions/v1/");
+                client.Timeout = TimeSpan.FromSeconds(20);
             });
 
             // MuscleWiki API removed - use local routines instead

@@ -157,7 +157,7 @@ The AI (`InjuryRiskService.GetAiSessionAsync`) gets the risk level, pattern name
 - **Data minimisation.** Only the four inputs are stored, as a minimal copy of the run history.
 - **Encryption at rest.** Assessments are stored in `injury_risk.dat`, encrypted with AES-256-CBC + HMAC-SHA256. The key is kept in `SecureStorage` (Android Keystore).
 - **Retention.** Data is kept for 90 days and deleted on log out.
-- **Transparency and consent.** The only thing that leaves the device is the risk level, score, pattern names (e.g. "few rest days"), the session types that are safe today and four yes/no training facts, used in the voice coach, "Coach's take" and suggestion AI prompts. The detail page explains this and has a toggle to turn it off. No runs, dates, location or account details are sent.
+- **Transparency and consent.** The only thing that leaves the device is the risk level, score, pattern names (e.g. "few rest days"), the session types that are safe today and four yes/no training facts, used in the voice coach, "Coach's take" and suggestion AI prompts. No runs, dates, location or account details are sent.
 
 ### Tests
 
