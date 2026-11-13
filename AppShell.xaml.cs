@@ -38,6 +38,7 @@ namespace RunWise
             SetDrawerState(StatisticsItem, StatisticsIcon, StatisticsLabel, route == "statistics");
             SetDrawerState(AchievementsItem, AchievementsIcon, AchievementsLabel, route == "achievements");
             SetDrawerState(InjuryRiskItem, InjuryRiskIcon, InjuryRiskLabel, route == "injuryrisk");
+            SetDrawerState(TrainingPlanItem, TrainingPlanIcon, TrainingPlanLabel, route == "trainingplan");
         }
 
         private static void SetDrawerState(Border item, Microsoft.Maui.Controls.Shapes.Path icon, Label label, bool active)
@@ -91,6 +92,7 @@ namespace RunWise
 
             // Injury risk history belongs to the signed-out user too
             try { await InjuryRiskService.Instance.ClearAsync(); } catch { }
+            RunWise.Services.Training.TrainingPlanStore.Clear();
 
             // Return to login screen
             Application.Current!.MainPage = new NavigationPage(new Pages.LoginPage());

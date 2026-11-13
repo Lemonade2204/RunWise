@@ -17,6 +17,8 @@ public partial class NotificationSettingsView : ContentView
     {
         _loading = true;
         RunReminderSwitch.IsToggled = NotificationService.IsEnabled(AppNotification.RunReminder);
+        TrainingPlanSwitch.IsToggled = NotificationService.IsEnabled(AppNotification.TrainingPlan);
+        TrainingPlanTimePicker.Time = NotificationService.TrainingPlanTime;
         MealReminderSwitch.IsToggled = NotificationService.IsEnabled(AppNotification.MealReminder);
         WeeklySummarySwitch.IsToggled = NotificationService.IsEnabled(AppNotification.WeeklySummary);
         PersonalBestSwitch.IsToggled = NotificationService.IsEnabled(AppNotification.PersonalBest);
@@ -28,9 +30,15 @@ public partial class NotificationSettingsView : ContentView
 
     private void UpdateBanner()
     {
-        bool anyOn = RunReminderSwitch.IsToggled || MealReminderSwitch.IsToggled || WeeklySummarySwitch.IsToggled
+        bool anyOn = RunReminderSwitch.IsToggled || TrainingPlanSwitch.IsToggled || MealReminderSwitch.IsToggled || WeeklySummarySwitch.IsToggled
                      || PersonalBestSwitch.IsToggled || AchievementSwitch.IsToggled || InjuryRiskSwitch.IsToggled;
         BlockedBanner.IsVisible = anyOn && DeviceInfo.Platform == DevicePlatform.Android && !NotificationService.CanPost();
+    }
+
+    private void OnTrainingPlanTimeChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (_loading || e.PropertyName != nameof(TimePicker.Time)) return;
+        if (TrainingPlanTimePicker.Time is TimeSpan time) NotificationService.TrainingPlanTime = time;
     }
 
     private async void OnSwitchToggled(object? sender, ToggledEventArgs e)
@@ -38,6 +46,7 @@ public partial class NotificationSettingsView : ContentView
         if (_loading) return;
 
         if (sender == RunReminderSwitch) NotificationService.SetEnabled(AppNotification.RunReminder, e.Value);
+        else if (sender == TrainingPlanSwitch) NotificationService.SetEnabled(AppNotification.TrainingPlan, e.Value);
         else if (sender == MealReminderSwitch) NotificationService.SetEnabled(AppNotification.MealReminder, e.Value);
         else if (sender == WeeklySummarySwitch) NotificationService.SetEnabled(AppNotification.WeeklySummary, e.Value);
         else if (sender == PersonalBestSwitch) NotificationService.SetEnabled(AppNotification.PersonalBest, e.Value);

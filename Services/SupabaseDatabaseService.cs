@@ -22,9 +22,42 @@ public class SupabaseDatabaseService
     public SupabaseDatabaseService(string supabaseUrl, string anonKey, SupabaseAuthService authService)
     {
         _apiKey = anonKey ?? throw new ArgumentNullException(nameof(anonKey));
-        _http = new HttpClient { BaseAddress = new Uri(supabaseUrl ?? throw new ArgumentNullException(nameof(supabaseUrl))) };
-        _http.DefaultRequestHeaders.Add("apikey", _apiKey);
         _auth = authService ?? throw new ArgumentNullException(nameof(authService));
+        _http = new HttpClient(new RefreshOn401Handler(_auth) { InnerHandler = new HttpClientHandler() })
+        {
+            BaseAddress = new Uri(supabaseUrl ?? throw new ArgumentNullException(nameof(supabaseUrl)))
+        };
+        _http.DefaultRequestHeaders.Add("apikey", _apiKey);
+    }
+
+    // Access tokens last about an hour. When Supabase answers 401 (expired token), get a new one
+    // with the refresh token and send the request once more, so a long-open app stays signed in.
+    private sealed class RefreshOn401Handler(SupabaseAuthService auth) : DelegatingHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, System.Threading.CancellationToken ct)
+        {
+            // Keep the body so the request can be sent a second time
+            byte[]? body = request.Content != null ? await request.Content.ReadAsByteArrayAsync(ct) : null;
+            var contentHeaders = request.Content?.Headers.ToList();
+
+            var resp = await base.SendAsync(request, ct);
+            if (resp.StatusCode != System.Net.HttpStatusCode.Unauthorized || request.Headers.Authorization == null)
+                return resp;
+            if (!await auth.RefreshSessionAsync() || string.IsNullOrEmpty(auth.AccessToken))
+                return resp;
+
+            var retry = new HttpRequestMessage(request.Method, request.RequestUri);
+            foreach (var h in request.Headers.Where(h => h.Key != "Authorization"))
+                retry.Headers.TryAddWithoutValidation(h.Key, h.Value);
+            retry.Headers.Authorization = new AuthenticationHeaderValue("Bearer", auth.AccessToken);
+            if (body != null)
+            {
+                retry.Content = new ByteArrayContent(body);
+                foreach (var h in contentHeaders!) retry.Content.Headers.TryAddWithoutValidation(h.Key, h.Value);
+            }
+            resp.Dispose();
+            return await base.SendAsync(retry, ct);
+        }
     }
 
     private void SetAuthHeader(HttpRequestMessage req)
@@ -368,6 +401,51 @@ public class SupabaseDatabaseService
         // Optionally log created row
         Console.WriteLine($"Supabase create run succeeded: {respContent}");
         return (true, null);
+    }
+
+    // ---------- Training plan (one row per user in training_plans, the plan as JSON) ----------
+
+    // Success=false: offline / not signed in / error. Success=true with null: the user has no plan.
+    public async Task<(bool Success, string? PlanJson)> GetTrainingPlanAsync()
+    {
+        if (string.IsNullOrEmpty(_auth.UserId)) return (false, null);
+        var req = new HttpRequestMessage(HttpMethod.Get, $"/rest/v1/training_plans?select=plan&user_id=eq.{_auth.UserId}");
+        SetAuthHeader(req);
+        req.Headers.Add("Accept", "application/json");
+        var resp = await _http.SendAsync(req);
+        if (!resp.IsSuccessStatusCode) return (false, null);
+
+        using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+        if (doc.RootElement.ValueKind != JsonValueKind.Array) return (false, null);
+        if (doc.RootElement.GetArrayLength() == 0) return (true, null);
+        return (true, doc.RootElement[0].GetProperty("plan").GetRawText());
+    }
+
+    // Insert or replace the user's plan
+    public async Task<bool> SaveTrainingPlanAsync(string planJson)
+    {
+        if (string.IsNullOrEmpty(_auth.UserId)) return false;
+        using var plan = JsonDocument.Parse(planJson);
+        var payload = new { user_id = Guid.Parse(_auth.UserId), plan = plan.RootElement, updated_at = DateTime.UtcNow };
+        var req = new HttpRequestMessage(HttpMethod.Post, "/rest/v1/training_plans?on_conflict=user_id")
+        {
+            Content = JsonContent.Create(payload, options: ExactNames)
+        };
+        SetAuthHeader(req);
+        req.Headers.Add("Prefer", "resolution=merge-duplicates,return=minimal");
+        var resp = await _http.SendAsync(req);
+        if (!resp.IsSuccessStatusCode)
+            System.Diagnostics.Debug.WriteLine($"Save training plan failed: {resp.StatusCode}: {await resp.Content.ReadAsStringAsync()}");
+        return resp.IsSuccessStatusCode;
+    }
+
+    public async Task<bool> DeleteTrainingPlanAsync()
+    {
+        if (string.IsNullOrEmpty(_auth.UserId)) return false;
+        var req = new HttpRequestMessage(HttpMethod.Delete, $"/rest/v1/training_plans?user_id=eq.{_auth.UserId}");
+        SetAuthHeader(req);
+        var resp = await _http.SendAsync(req);
+        return resp.IsSuccessStatusCode;
     }
 
     public async Task<(bool Success, string? Error, List<RunData>? Runs)> GetRunsForCurrentUserAsync()

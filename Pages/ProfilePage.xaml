@@ -139,8 +139,8 @@
                 </Border.Background>
 
                 <VerticalStackLayout Spacing="16">
-                    <Label Text="PROFILE" TextColor="#B3FFFFFF"
-                           FontSize="12" FontAttributes="Bold" CharacterSpacing="2" />
+                    <Label Text="Profile" TextColor="White" FontSize="24" FontAttributes="Bold"
+                           SemanticProperties.HeadingLevel="Level1" />
 
                     <!-- Avatar + name + email -->
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">

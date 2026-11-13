@@ -167,13 +167,18 @@ public static class RiskGuidance
     }
 
     // The rule-based pick for today: the first of the safe options
-    public static SuggestedSession SuggestedRun(RiskAssessment? a, double typicalKm) => SessionOptions(a, typicalKm)[0];
+    public static SuggestedSession SuggestedRun(RiskAssessment? a, double typicalKm, RunnerProfile? profile = null) =>
+        SessionOptions(a, typicalKm, profile)[0];
 
     // Every session that is safe today, with its distance worked out by the rules. The first one is
     // the rule-based pick; the AI may choose any of them but nothing outside this list.
     // typicalKm is the runner's usual run distance (median of recent runs); 0 when unknown, then no distance is shown.
-    public static IReadOnlyList<SuggestedSession> SessionOptions(RiskAssessment? a, double typicalKm)
+    // profile (optional) personalises it: new runners and beginners get no tempo / long runs, and every
+    // session gets a heart-rate target when the max heart rate is known (from age or past runs).
+    public static IReadOnlyList<SuggestedSession> SessionOptions(RiskAssessment? a, double typicalKm, RunnerProfile? profile = null)
     {
+        var p = profile ?? RunnerProfile.Unknown;
+
         // When weekly distance is flagged, every run is also capped so it fits the same 7-day limit the tip shows
         var cap = PerRunCapKm(a);
         var budget = WeeklyTargetKm(a) is double t ? $" This fits your limit of about {t:0} km over the next 7 days." : "";
@@ -188,14 +193,20 @@ public static class RiskGuidance
         var options = new List<SuggestedSession>();
         void Add(SessionKind kind, string title, string detail)
         {
-            if (options.All(o => o.Kind != kind)) options.Add(new(kind, title, detail));
+            // Every running session gets a personal heart-rate target when the max heart rate is known
+            if (options.All(o => o.Kind != kind)) options.Add(new(kind, title, detail + p.HeartRateTarget(kind)));
         }
         void Rest(string why) => Add(SessionKind.Rest, "Rest day", $"Take today off, or go for a gentle walk. {why}");
 
         if (a == null || !a.HasEnoughData)
         {
-            Add(SessionKind.Easy, "Easy run" + Km(1.0, 1),
-                "Run at a comfortable pace you could hold a conversation at. Build up gradually while RunWise learns your usual training.");
+            if (p.IsNew)
+                Add(SessionKind.Easy, "Easy run-walk" + Km(1.0, 1),
+                    "New to running? Alternate 1 minute of gentle running with 1–2 minutes of walking for 20–30 minutes. " +
+                    "As it gets easier, run a little longer each time.");
+            else
+                Add(SessionKind.Easy, "Easy run" + Km(1.0, 1),
+                    "Run at a comfortable pace you could hold a conversation at. Build up gradually while RunWise learns your usual training.");
             Rest("Regular rest days help your body adapt as you build up.");
             return options;
         }
@@ -221,17 +232,20 @@ public static class RiskGuidance
             return options;
         }
 
-        // Low risk: room to progress, but only in steps the risk checks won't flag
-        if (LongRunKm(a, typicalKm) is double longKm)
+        // Low risk: room to progress, but only in steps the risk checks won't flag.
+        // New runners don't get long runs yet; only regular runners get tempo (speed) sessions.
+        if (!p.IsNew && LongRunKm(a, typicalKm) is double longKm)
             Add(SessionKind.Long, $"Long run · about {longKm:0.#} km",
                 $"Your risk is low, so it's a good day to go a little further. Keep it easy and conversational, " +
                 $"and stay within about 10% of your longest recent run ({a.Metrics.LongestBaselineRunKm:0.#} km).");
-        if (TempoIsSafe(a))
+        if (p.IsRegular && TempoIsSafe(a))
             Add(SessionKind.Tempo, "Tempo run" + Km(1.0, 3),
                 "Warm up with 10 minutes of easy running, then 15–20 minutes at a comfortably hard pace where you can only speak in short phrases. " +
                 "Cool down with 10 easy minutes. Keep your other runs this week easy.");
         Add(SessionKind.Normal, "Your usual run" + Km(1.0, 1),
-            "Your training looks balanced. Any session is fine; keep most runs easy and keep at least one rest day a week.");
+            p.IsRegular
+                ? "Your training looks balanced. Any session is fine; keep most runs easy and keep at least one rest day a week."
+                : "You're still building up, so keep it easy and add distance slowly, about 10% a week. Speed work can wait until running feels routine.");
         Add(SessionKind.Easy, "Easy run" + Km(1.0, 1),
             "An easy, conversational run. Most of your running should feel like this.");
         Rest("Even when training is going well, a rest day each week keeps it that way.");
@@ -324,7 +338,8 @@ public static class RiskGuidance
     // Prompt asking the AI to choose today's session from the safe options. Same privacy rule as the
     // other prompts: risk level, pattern names and a few yes/no training facts. No distances, paces,
     // dates, location or identity.
-    public static string SessionChoicePrompt(RiskAssessment a, IReadOnlyList<SuggestedSession> options)
+    // profile adds only the experience level (never age or heart rate).
+    public static string SessionChoicePrompt(RiskAssessment a, IReadOnlyList<SuggestedSession> options, RunnerProfile? profile = null)
     {
         var ctx = Context(a);
         var m = a.Metrics;
@@ -339,6 +354,7 @@ public static class RiskGuidance
                 ? "has been running faster than usual this week" : "has run at their usual pace this week",
             m.RestDaysLast14 <= 2 ? "has taken few rest days in the last two weeks" : "has taken regular rest days"
         };
+        if (profile != null) facts.Insert(0, profile.ExperiencePhrase);
         // The tip and the action cards tell the runner to cut back; the AI's reason must agree
         var guidance = WeeklyTargetKm(a) != null
             ? "The app has told the runner to cut their distance over the next 7 days well below this week's, with short runs only. " +

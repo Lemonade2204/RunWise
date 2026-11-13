@@ -59,7 +59,9 @@ public partial class InjuryRiskViewModel : ObservableObject
                 current = await _risk.RecalculateAsync(runs);
             }
 
-            var options = RiskGuidance.SessionOptions(current, TypicalRunKm(runs));
+            // Personalised by experience (run history) and heart-rate targets (age / past runs)
+            _profile = await BuildProfileAsync(runs);
+            var options = RiskGuidance.SessionOptions(current, TypicalRunKm(runs), _profile);
 
             var history = await _risk.GetHistoryAsync(TrendDays);
 
@@ -133,7 +135,7 @@ public partial class InjuryRiskViewModel : ObservableObject
         SuggestedSession? choice = null;
         if (eligible)
         {
-            try { choice = await _risk.GetAiSessionAsync(_ai ??= new OpenRouterService(), options); }
+            try { choice = await _risk.GetAiSessionAsync(_ai ??= new OpenRouterService(), options, _profile); }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"AI suggestion failed: {ex.Message}"); }
         }
 
@@ -144,6 +146,15 @@ public partial class InjuryRiskViewModel : ObservableObject
             ShowSuggestion(choice ?? options[0], byAi: choice != null);
         });
     }
+
+    // ---------- Runner profile ----------
+
+    private RunnerProfile? _profile;
+
+    // Experience from the run history; max heart rate from the profile's date of birth and/or the
+    // highest heart rate recorded on runs (shared with the Training Plan)
+    private static Task<RunnerProfile> BuildProfileAsync(List<RunWise.Models.RunSession> runs) =>
+        RunnerProfileLoader.LoadAsync(runs);
 
     private void ShowSuggestion(SuggestedSession s, bool byAi)
     {

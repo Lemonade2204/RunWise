@@ -8,7 +8,7 @@ public enum AchievementGroup { TotalDistance, LongestRun, MonthlyDistance }
 public enum AchievementTier { Bronze, Silver, Gold, Platinum }
 
 public sealed record Achievement(string Id, AchievementGroup Group, string Icon, string Title, string Description,
-    double Km, AchievementTier Tier);
+    double Km, AchievementTier Tier, string? Image = null);
 
 public sealed record AchievementStatus(Achievement Achievement, bool Unlocked, DateTime? UnlockedOn,
     double Progress, string ProgressText);
@@ -23,30 +23,30 @@ public static class Achievements
     public static IReadOnlyList<Achievement> All { get; } = new List<Achievement>
     {
         // Lifetime distance
-        new("total_10", AchievementGroup.TotalDistance, "👟", "First 10 km", "Run 10 km in total.", 10, AchievementTier.Bronze),
+        new("total_10", AchievementGroup.TotalDistance, "👟", "First 10 km", "Run 10 km in total.", 10, AchievementTier.Bronze, "badge_first_10km.png"),
         new("total_25", AchievementGroup.TotalDistance, "🚶", "Getting Going", "Run 25 km in total.", 25, AchievementTier.Bronze),
-        new("total_50", AchievementGroup.TotalDistance, "🏃", "Half Century", "Run 50 km in total.", 50, AchievementTier.Silver),
-        new("total_100", AchievementGroup.TotalDistance, "💯", "Century", "Run 100 km in total.", 100, AchievementTier.Silver),
-        new("total_250", AchievementGroup.TotalDistance, "🔥", "Road Warrior", "Run 250 km in total.", 250, AchievementTier.Gold),
-        new("total_500", AchievementGroup.TotalDistance, "⚡", "500 Club", "Run 500 km in total.", 500, AchievementTier.Gold),
-        new("total_1000", AchievementGroup.TotalDistance, "🌍", "1,000 km Legend", "Run 1,000 km in total.", 1000, AchievementTier.Platinum),
-        new("total_2000", AchievementGroup.TotalDistance, "🚀", "Ultra Distance", "Run 2,000 km in total.", 2000, AchievementTier.Platinum),
+        new("total_50", AchievementGroup.TotalDistance, "🏃", "Half Century", "Run 50 km in total.", 50, AchievementTier.Silver, "badge_half_century.png"),
+        new("total_100", AchievementGroup.TotalDistance, "💯", "Century", "Run 100 km in total.", 100, AchievementTier.Silver, "badge_century.png"),
+        new("total_250", AchievementGroup.TotalDistance, "🔥", "Road Warrior", "Run 250 km in total.", 250, AchievementTier.Gold, "badge_road_warrior.png"),
+        new("total_500", AchievementGroup.TotalDistance, "⚡", "500 Club", "Run 500 km in total.", 500, AchievementTier.Gold, "badge_500_club.png"),
+        new("total_1000", AchievementGroup.TotalDistance, "🌍", "1,000 km Legend", "Run 1,000 km in total.", 1000, AchievementTier.Platinum, "badge_1000km_legend.png"),
+        new("total_2000", AchievementGroup.TotalDistance, "🚀", "Ultra Distance", "Run 2,000 km in total.", 2000, AchievementTier.Platinum, "badge_ultra_distance.png"),
 
         // Single run
-        new("run_3", AchievementGroup.LongestRun, "🌱", "3K Run", "Finish a run of 3 km or more.", 3, AchievementTier.Bronze),
-        new("run_5", AchievementGroup.LongestRun, "🎽", "5K Finisher", "Finish a run of 5 km or more.", 5, AchievementTier.Bronze),
-        new("run_10", AchievementGroup.LongestRun, "🔟", "10K Finisher", "Finish a run of 10 km or more.", 10, AchievementTier.Silver),
-        new("run_15", AchievementGroup.LongestRun, "⛰️", "15K Finisher", "Finish a run of 15 km or more.", 15, AchievementTier.Silver),
-        new("run_21", AchievementGroup.LongestRun, "🥈", "Half Marathon", "Finish a run of 21.1 km or more.", 21.0975, AchievementTier.Gold),
-        new("run_30", AchievementGroup.LongestRun, "💪", "30K Finisher", "Finish a run of 30 km or more.", 30, AchievementTier.Gold),
-        new("run_42", AchievementGroup.LongestRun, "🏅", "Marathon", "Finish a run of 42.2 km or more.", 42.195, AchievementTier.Platinum),
+        new("run_3", AchievementGroup.LongestRun, "🌱", "3K Run", "Finish a run of 3 km or more.", 3, AchievementTier.Bronze, "badge_3k_run.png"),
+        new("run_5", AchievementGroup.LongestRun, "🎽", "5K Finisher", "Finish a run of 5 km or more.", 5, AchievementTier.Bronze, "badge_5k_finisher.png"),
+        new("run_10", AchievementGroup.LongestRun, "🔟", "10K Finisher", "Finish a run of 10 km or more.", 10, AchievementTier.Silver, "badge_10k_finisher.png"),
+        new("run_15", AchievementGroup.LongestRun, "⛰️", "15K Finisher", "Finish a run of 15 km or more.", 15, AchievementTier.Silver, "badge_15k_finisher.png"),
+        new("run_21", AchievementGroup.LongestRun, "🥈", "Half Marathon", "Finish a run of 21.1 km or more.", 21.0975, AchievementTier.Gold, "badge_half_marathon.png"),
+        new("run_30", AchievementGroup.LongestRun, "💪", "30K Finisher", "Finish a run of 30 km or more.", 30, AchievementTier.Gold, "badge_30k_finisher.png"),
+        new("run_42", AchievementGroup.LongestRun, "🏅", "Marathon", "Finish a run of 42.2 km or more.", 42.195, AchievementTier.Platinum, "badge_marathon.png"),
 
         // One calendar month
-        new("month_25", AchievementGroup.MonthlyDistance, "📅", "25 km Month", "Run 25 km within one calendar month.", 25, AchievementTier.Bronze),
-        new("month_50", AchievementGroup.MonthlyDistance, "📈", "50 km Month", "Run 50 km within one calendar month.", 50, AchievementTier.Silver),
-        new("month_100", AchievementGroup.MonthlyDistance, "🏆", "100 km Month", "Run 100 km within one calendar month.", 100, AchievementTier.Gold),
-        new("month_150", AchievementGroup.MonthlyDistance, "👑", "150 km Month", "Run 150 km within one calendar month.", 150, AchievementTier.Gold),
-        new("month_200", AchievementGroup.MonthlyDistance, "💎", "200 km Month", "Run 200 km within one calendar month.", 200, AchievementTier.Platinum),
+        new("month_25", AchievementGroup.MonthlyDistance, "📅", "25 km Month", "Run 25 km within one calendar month.", 25, AchievementTier.Bronze, "badge_month_25km.png"),
+        new("month_50", AchievementGroup.MonthlyDistance, "📈", "50 km Month", "Run 50 km within one calendar month.", 50, AchievementTier.Silver, "badge_month_50km.png"),
+        new("month_100", AchievementGroup.MonthlyDistance, "🏆", "100 km Month", "Run 100 km within one calendar month.", 100, AchievementTier.Gold, "badge_month_100km.png"),
+        new("month_150", AchievementGroup.MonthlyDistance, "👑", "150 km Month", "Run 150 km within one calendar month.", 150, AchievementTier.Gold, "badge_month_150km.png"),
+        new("month_200", AchievementGroup.MonthlyDistance, "💎", "200 km Month", "Run 200 km within one calendar month.", 200, AchievementTier.Platinum, "badge_month_200km.png"),
     };
 
     public static string GroupTitle(AchievementGroup group) => group switch

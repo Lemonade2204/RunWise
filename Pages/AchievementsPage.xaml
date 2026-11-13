@@ -71,6 +71,8 @@
                         StrokeShape="RoundRectangle 52" StrokeThickness="5">
                     <Label x:Name="DetailIcon" FontSize="46" HorizontalOptions="Center" VerticalOptions="Center" />
                 </Border>
+                <Image x:Name="DetailImage" WidthRequest="128" HeightRequest="128" Aspect="AspectFit"
+                       HorizontalOptions="Center" IsVisible="False" />
 
                 <!-- Tier tag -->
                 <Border x:Name="DetailTierChip" StrokeThickness="0" StrokeShape="RoundRectangle 10"

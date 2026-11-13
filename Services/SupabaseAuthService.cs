@@ -126,6 +126,7 @@ public class SupabaseAuthService
             }
 
             Console.WriteLine($"SignIn:userId={UserId} accessSet={AccessToken != null} refreshSet={RefreshToken != null}");
+            SaveSession();
 
             return (true, null, AccessToken);
         }
@@ -156,6 +157,7 @@ public class SupabaseAuthService
             if (!doc.RootElement.TryGetProperty("access_token", out var tok) || tok.GetString() is not string access) return false;
             AccessToken = access;
             if (doc.RootElement.TryGetProperty("refresh_token", out var rtok)) RefreshToken = rtok.GetString();
+            SaveSession();   // the old refresh token is used up now
             return true;
         }
         catch (Exception ex)
@@ -171,7 +173,113 @@ public class SupabaseAuthService
         AccessToken = null;
         RefreshToken = null;
         UserId = null;
+        ClearSavedSession();
         return Task.CompletedTask;
+    }
+
+    // ---------- Stay signed in ----------
+    // The session is kept in the phone's secure storage (Android Keystore), so the app opens straight
+    // into the account until the user logs out or Supabase rejects the refresh token.
+
+    private const string SavedAccessKey = "rw_session_access";
+    private const string SavedRefreshKey = "rw_session_refresh";
+    private const string SavedUserKey = "rw_session_user";
+
+    public enum RestoreResult { NoSession, Restored, Offline }
+
+    private DateTime _tokenAtUtc = DateTime.MinValue;
+
+    // Coming back to the app after a while: renew the access token before it's used (they last ~1 hour)
+    public async Task RefreshIfStaleAsync()
+    {
+        if (string.IsNullOrEmpty(RefreshToken) || DateTime.UtcNow - _tokenAtUtc < TimeSpan.FromMinutes(45)) return;
+        await RefreshSessionAsync();
+    }
+
+    private void SaveSession()
+    {
+        _tokenAtUtc = DateTime.UtcNow;
+        if (string.IsNullOrEmpty(RefreshToken) || string.IsNullOrEmpty(UserId)) return;
+        var (access, refresh, user) = (AccessToken ?? "", RefreshToken, UserId);
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await SecureStorage.Default.SetAsync(SavedAccessKey, access);
+                await SecureStorage.Default.SetAsync(SavedRefreshKey, refresh);
+                await SecureStorage.Default.SetAsync(SavedUserKey, user);
+            }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Session not saved: {ex.Message}"); }
+        });
+    }
+
+    private static void ClearSavedSession()
+    {
+        try
+        {
+            SecureStorage.Default.Remove(SavedAccessKey);
+            SecureStorage.Default.Remove(SavedRefreshKey);
+            SecureStorage.Default.Remove(SavedUserKey);
+        }
+        catch { }
+    }
+
+    // At start-up: brings back the saved session and gets a fresh access token. Offline keeps the saved
+    // session (the app works on its local data and refreshes later); a rejected token means log in again.
+    public async Task<RestoreResult> RestoreSessionAsync()
+    {
+        string? refresh, user, access;
+        try
+        {
+            refresh = await SecureStorage.Default.GetAsync(SavedRefreshKey);
+            user = await SecureStorage.Default.GetAsync(SavedUserKey);
+            access = await SecureStorage.Default.GetAsync(SavedAccessKey);
+        }
+        catch
+        {
+            // Secure storage can't be read (e.g. restored backup on a new phone): start clean
+            ClearSavedSession();
+            return RestoreResult.NoSession;
+        }
+        if (string.IsNullOrEmpty(refresh) || string.IsNullOrEmpty(user)) return RestoreResult.NoSession;
+
+        RefreshToken = refresh;
+        UserId = user;
+        AccessToken = string.IsNullOrEmpty(access) ? null : access;
+
+        try
+        {
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            var resp = await _http.PostAsJsonAsync("/auth/v1/token?grant_type=refresh_token", new { refresh_token = refresh }, cts.Token);
+            if (!resp.IsSuccessStatusCode)
+            {
+                // A server error is not the user's fault: keep the session and try again next time
+                if ((int)resp.StatusCode >= 500) return RestoreResult.Offline;
+                await SignOutAsync();   // revoked / expired / already used
+                return RestoreResult.NoSession;
+            }
+
+            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+            var root = doc.RootElement;
+            if (root.TryGetProperty("access_token", out var tok)) AccessToken = tok.GetString();
+            if (root.TryGetProperty("refresh_token", out var rtok)) RefreshToken = rtok.GetString();
+            if (root.TryGetProperty("user", out var u) && u.ValueKind == JsonValueKind.Object)
+            {
+                if (u.TryGetProperty("id", out var id)) UserId = id.GetString();
+                MetadataUsername =
+                    u.TryGetProperty("user_metadata", out var meta) && meta.ValueKind == JsonValueKind.Object &&
+                    meta.TryGetProperty("username", out var un) && un.ValueKind == JsonValueKind.String
+                        ? un.GetString() : null;
+            }
+            SaveSession();
+            return RestoreResult.Restored;
+        }
+        catch (Exception ex)
+        {
+            // No internet or timeout: open the app anyway on the saved session
+            System.Diagnostics.Debug.WriteLine($"Session refresh at start-up failed: {ex.Message}");
+            return RestoreResult.Offline;
+        }
     }
 
     public async Task<(bool Success, string? Error)> SendPasswordResetAsync(string email, string? redirectTo = null)
@@ -290,7 +398,9 @@ public class SupabaseAuthService
                     meta.TryGetProperty("username", out var un) && un.ValueKind == JsonValueKind.String
                         ? un.GetString() : null;
             }
-            return AccessToken != null ? (true, null) : (false, "Verification failed: no session returned");
+            if (AccessToken == null) return (false, "Verification failed: no session returned");
+            SaveSession();
+            return (true, null);
         }
         catch (Exception ex)
         {

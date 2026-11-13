@@ -87,6 +87,23 @@ public static class SmartReminders
         if (highRisk)
             list.Add(new("risk", "⚠️", "Take a rest day", RiskGuidance.Tip(risk!), "//injuryrisk", "See why", Red, RedSoft));
 
+        // Training plan: today's session (adjusted to the injury risk), or a well done once it's run
+        var plan = Training.TrainingPlanStore.LoadLocal();
+        var planRuns = runs.Where(r => r.DistanceKm > 0.2).Select(r => (r.LocalStartTime, r.DistanceKm)).ToList();
+        if (Training.TrainingPlanner.Today(plan, planRuns, now, risk) is { } today)
+        {
+            var s = today.Session;
+            if (today.Done)
+                list.Add(new("plan", "✅", "Today's run is done",
+                    $"{s.Planned.Title} ticked off in your training plan. Nice work!", "//trainingplan", "View plan", Green, GreenSoft));
+            else if (s.Kind == SessionKind.Rest)
+                list.Add(new("plan", "🌿", "Rest day instead",
+                    s.AdaptationNote ?? "Your plan swaps today's run for a rest day.", "//trainingplan", "View plan", Green, GreenSoft));
+            else
+                list.Add(new("plan", s.Planned.IsGoalRun ? "🎯" : "🏃", $"Today's plan: {s.Title}",
+                    s.AdaptationNote ?? s.Detail, "//trainingplan", "View plan", Blue, BlueSoft));
+        }
+
         // Refuel in the few hours after a run
         if (last != null && last.DistanceKm >= 1)
         {

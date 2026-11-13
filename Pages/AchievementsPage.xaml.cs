@@ -98,7 +98,18 @@ public partial class AchievementsPage : ContentPage
     private View Badge(AchievementStatus s)
     {
         var (ring, soft) = TierColors(s.Achievement.Tier);
-        var medal = new Border
+        // Badges with artwork show the image (it has its own ring); faded until earned
+        View medal = s.Achievement.Image is string image
+            ? new Image
+            {
+                Source = image,
+                WidthRequest = 72,
+                HeightRequest = 72,
+                Aspect = Aspect.AspectFit,
+                HorizontalOptions = LayoutOptions.Center,
+                Opacity = s.Unlocked ? 1 : 0.3,
+            }
+            : new Border
         {
             WidthRequest = 64,
             HeightRequest = 64,
@@ -170,6 +181,13 @@ public partial class AchievementsPage : ContentPage
         DetailMedal.BackgroundColor = s.Unlocked ? soft : Color.FromArgb("#F6F7FA");
         DetailIcon.Text = a.Icon;
         DetailIcon.Opacity = s.Unlocked ? 1 : 0.4;
+        DetailMedal.IsVisible = a.Image == null;
+        DetailImage.IsVisible = a.Image != null;
+        if (a.Image != null)
+        {
+            DetailImage.Source = a.Image;
+            DetailImage.Opacity = s.Unlocked ? 1 : 0.35;
+        }
 
         DetailTierChip.BackgroundColor = soft;
         DetailTier.Text = TierName(a.Tier).ToUpperInvariant();

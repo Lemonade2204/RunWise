@@ -42,7 +42,7 @@ public static class RunSharer
                 return;
             }
 
-            var png = await Task.Run(() => RunShareCard.RenderPng(data));
+            var png = await RunShareCard.RenderPngAsync(data);
             var path = Path.Combine(FileSystem.CacheDirectory, $"RunWise_{run.LocalStartTime:yyyyMMdd_HHmm}.png");
             await File.WriteAllBytesAsync(path, png);
             await Share.RequestAsync(new ShareFileRequest { Title = caption, File = new ShareFile(path, "image/png") });

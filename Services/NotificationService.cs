@@ -7,6 +7,7 @@ namespace RunWise.Services;
 public enum AppNotification
 {
     RunReminder,
+    TrainingPlan,
     MealReminder,
     WeeklySummary,
     PersonalBest,
@@ -20,6 +21,15 @@ public static partial class NotificationService
 {
     // Time windows (local hours, end exclusive)
     public const int RunReminderFromHour = 18, RunReminderToHour = 21;
+    // Training plan: at the time the user picks (default 7:00), sent up to 4 hours late if the phone slept
+    private const string TrainingPlanTimeKey = "notif_training_plan_time";
+    private static readonly TimeSpan TrainingPlanLateBy = TimeSpan.FromHours(4);
+
+    public static TimeSpan TrainingPlanTime
+    {
+        get => TimeSpan.FromMinutes(Get(() => Preferences.Default.Get(TrainingPlanTimeKey, 7 * 60), 7 * 60));
+        set => Try(() => Preferences.Default.Set(TrainingPlanTimeKey, (int)value.TotalMinutes));
+    }
     public const int MealReminderFromHour = 20, MealReminderToHour = 22;
     public const int WeeklySummaryFromHour = 8;
 
@@ -39,6 +49,7 @@ public static partial class NotificationService
     private static string EnabledKey(AppNotification type) => type switch
     {
         AppNotification.RunReminder => "notif_run_reminder",
+        AppNotification.TrainingPlan => "notif_training_plan",
         AppNotification.MealReminder => "notif_meal_reminder",
         AppNotification.WeeklySummary => "notif_weekly_summary",
         AppNotification.Achievement => "notif_achievement",
@@ -157,6 +168,10 @@ public static partial class NotificationService
     {
         bool runDue = IsEnabled(AppNotification.RunReminder) && InWindow(now, RunReminderFromHour, RunReminderToHour)
                       && !SentFor(AppNotification.RunReminder, DayKey(now));
+        var planAt = TrainingPlanTime;
+        bool planDue = IsEnabled(AppNotification.TrainingPlan)
+                       && now.TimeOfDay >= planAt && now.TimeOfDay < planAt + TrainingPlanLateBy
+                       && !SentFor(AppNotification.TrainingPlan, DayKey(now));
         bool mealDue = IsEnabled(AppNotification.MealReminder) && InWindow(now, MealReminderFromHour, MealReminderToHour)
                        && !SentFor(AppNotification.MealReminder, DayKey(now));
         // The summary for last week goes out Monday morning, or Tuesday if the phone slept through Monday
@@ -165,9 +180,10 @@ public static partial class NotificationService
                          && !SentFor(AppNotification.WeeklySummary, DayKey(WeekStart(now)));
 
         // Most runs of the job end here without touching storage or the network
-        if (!(runDue || mealDue || weeklyDue) || !CanPost()) return;
+        if (!(runDue || planDue || mealDue || weeklyDue) || !CanPost()) return;
 
         var runs = await LoadRunsAsync();
+        if (planDue) await TrainingPlanReminderAsync(runs, now);
         if (runDue) RunReminder(runs, now);
         if (mealDue) await MealReminderAsync(now);
         if (weeklyDue) WeeklySummary(runs, now);
@@ -176,6 +192,8 @@ public static partial class NotificationService
     private static void RunReminder(List<CachedRun> runs, DateTime now)
     {
         if (runs.Count == 0) return; // never ran with the app: nothing to remind about
+        // With an active training plan the plan decides when to run (and when to rest)
+        if (Training.TrainingPlanStore.LoadLocal() is { } plan && !plan.IsFinished(now)) return;
         var lastDay = runs.Max(r => r.StartUtc).ToLocalTime().Date;
         var days = (now.Date - lastDay).Days;
 
@@ -194,6 +212,28 @@ public static partial class NotificationService
         };
         Show(AppNotification.RunReminder, "🏃", "Time for a run?", body, "//run");
         MarkSent(AppNotification.RunReminder, DayKey(now));
+    }
+
+    // Morning of a planned run day: today's session, already adjusted to the injury risk
+    private static async Task TrainingPlanReminderAsync(List<CachedRun> runs, DateTime now)
+    {
+        var plan = Training.TrainingPlanStore.LoadLocal();
+        var done = runs.Select(r => (r.StartUtc.ToLocalTime(), r.Km)).ToList();
+        RiskAssessment? risk = null;
+        try { risk = await InjuryRiskService.Instance.GetCurrentAsync(); } catch { }
+
+        var today = Training.TrainingPlanner.Today(plan, done, now, risk);
+        MarkSent(AppNotification.TrainingPlan, DayKey(now));   // checked once a day, run day or not
+        if (today is not { Done: false } t) return;
+
+        var s = t.Session;
+        if (s.Kind == SessionKind.Rest)
+            Show(AppNotification.TrainingPlan, "🌿", "Rest day instead",
+                s.AdaptationNote ?? "Your plan swaps today's run for a rest day.", "//trainingplan");
+        else
+            Show(AppNotification.TrainingPlan, s.Planned.IsGoalRun ? "🎯" : "🏃", $"Today: {s.Title}",
+                s.AdaptationNote ?? (s.Planned.IsGoalRun ? "It's goal run day. You trained for this!" : "Your training plan has a run for you today."),
+                "//trainingplan");
     }
 
     private static async Task MealReminderAsync(DateTime now)

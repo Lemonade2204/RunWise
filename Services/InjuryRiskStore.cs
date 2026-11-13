@@ -4,19 +4,17 @@ using System.Text.Json;
 
 namespace RunWise.Services;
 
-// Everything the injury risk feature keeps, stored on the device only
+
 public class InjuryRiskState
 {
-    // Minimal copy of the run history (date, distance, pace, heart rate) so the daily
-    // background check works offline and never needs the full run records
+    
     public List<RunInput> Runs { get; set; } = new();
     public List<RiskAssessment> History { get; set; } = new();   // one per day, newest last
     public DateTime? LastHighAlertUtc { get; set; }
     public DateTime? EasySessionDay { get; set; }
 }
 
-// Encrypted JSON file (AES-256-CBC + HMAC-SHA256). The key lives in SecureStorage,
-// which is backed by the Android Keystore.
+
 public class InjuryRiskStore
 {
     private const string FileName = "injury_risk.dat";
@@ -39,8 +37,7 @@ public class InjuryRiskStore
         }
         catch (Exception ex)
         {
-            // A restored backup without its Keystore key can't be read; start over,
-            // the next run sync rebuilds it
+
             System.Diagnostics.Debug.WriteLine($"Injury risk store unreadable, resetting: {ex.Message}");
             return new InjuryRiskState();
         }
@@ -87,7 +84,7 @@ public class InjuryRiskStore
         }
     }
 
-    // iv(16) | ciphertext | hmac(32)
+ 
     private static byte[] Encrypt(byte[] plain, byte[] key)
     {
         using var aes = Aes.Create();

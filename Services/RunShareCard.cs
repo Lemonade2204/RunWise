@@ -23,7 +23,21 @@ public static class RunShareCard
     private static readonly SKColor BrandDark = SKColor.Parse("#2A3FB8");
     private static readonly SKColor StartGreen = SKColor.Parse("#34D399");
 
-    public static byte[] RenderPng(ShareCardData run)
+    private static readonly SKRect RouteBox = new(Margin, 175, Width - Margin, 735);
+
+    // With a route: tries to put it on a real map first; offline it falls back to the line on its own
+    public static async Task<byte[]> RenderPngAsync(ShareCardData run)
+    {
+        SKBitmap? map = null;
+        if (run.Route is { Count: >= 2 })
+        {
+            try { map = await RouteMapImage.TryCreateAsync(run.Route, (int)RouteBox.Width, (int)RouteBox.Height); }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Share map failed: {ex.Message}"); }
+        }
+        using (map) return await Task.Run(() => RenderPng(run, map));
+    }
+
+    public static byte[] RenderPng(ShareCardData run, SKBitmap? map = null)
     {
         var info = new SKImageInfo(Width, Height);
         using var surface = SKSurface.Create(info);
@@ -46,7 +60,7 @@ public static class RunShareCard
         }
 
         // Route (or more room for the numbers when there isn't one)
-        var hasRoute = DrawRoute(canvas, run.Route, new SKRect(Margin, 175, Width - Margin, 735));
+        var hasRoute = map != null ? DrawMap(canvas, map, RouteBox) : DrawRoute(canvas, run.Route, RouteBox);
         var distanceBaseline = hasRoute ? 985f : 720f;
 
         // Distance
@@ -111,6 +125,29 @@ public static class RunShareCard
         using var glow = new SKPaint { Color = SKColors.White.WithAlpha(18), IsAntialias = true };
         canvas.DrawCircle(Width - 60, 260, 300, glow);
         canvas.DrawCircle(40, Height - 120, 240, glow);
+    }
+
+    // The map picture with rounded corners, a soft shadow and a thin white frame
+    private static bool DrawMap(SKCanvas canvas, SKBitmap map, SKRect box)
+    {
+        const float radius = 36;
+        using (var shadow = new SKPaint
+        {
+            Color = SKColors.Black.WithAlpha(60), IsAntialias = true,
+            MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 18)
+        })
+            canvas.DrawRoundRect(new SKRect(box.Left, box.Top + 10, box.Right, box.Bottom + 10), radius, radius, shadow);
+
+        canvas.Save();
+        using (var clip = new SKRoundRect(box, radius))
+            canvas.ClipRoundRect(clip, antialias: true);
+        using (var image = SKImage.FromBitmap(map))
+            canvas.DrawImage(image, box, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None));
+        canvas.Restore();
+
+        using var frame = new SKPaint { Color = SKColors.White.WithAlpha(120), Style = SKPaintStyle.Stroke, StrokeWidth = 4, IsAntialias = true };
+        canvas.DrawRoundRect(box, radius, radius, frame);
+        return true;
     }
 
     // Fits the route into the box, keeping its real shape. False when there's nothing to draw.

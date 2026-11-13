@@ -65,6 +65,31 @@
                 </VerticalStackLayout>
             </Border>
 
+            <!-- ============ ROUTE MAP ============ -->
+            <Border Style="{StaticResource Card}" Margin="14,0" Padding="0">
+                <VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,Auto" Padding="16,12,16,10">
+                        <Label Text="ROUTE" Style="{StaticResource MetricTitle}" TextColor="{StaticResource Brand}"
+                               CharacterSpacing="1" VerticalOptions="Center" />
+                        <HorizontalStackLayout Grid.Column="1" Spacing="12" IsVisible="{Binding HasRoute}" VerticalOptions="Center">
+                            <HorizontalStackLayout Spacing="5">
+                                <Ellipse Fill="#22B07D" WidthRequest="9" HeightRequest="9" VerticalOptions="Center" />
+                                <Label Text="Start" FontSize="11" TextColor="{StaticResource TextMuted}" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                            <HorizontalStackLayout Spacing="5">
+                                <Ellipse Fill="#E5484D" WidthRequest="9" HeightRequest="9" VerticalOptions="Center" />
+                                <Label Text="Finish" FontSize="11" TextColor="{StaticResource TextMuted}" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </HorizontalStackLayout>
+                    </Grid>
+                    <Border StrokeThickness="0" StrokeShape="RoundRectangle 0,0,18,18" HeightRequest="230" IsVisible="{Binding HasRoute}">
+                        <WebView x:Name="RouteMap" />
+                    </Border>
+                    <Label Text="No route recorded for this run." IsVisible="{Binding NoRoute}"
+                           FontSize="13" TextColor="{StaticResource TextMuted}" Padding="16,0,16,16" />
+                </VerticalStackLayout>
+            </Border>
+
             <!-- ============ METRICS ============ -->
             <Grid Padding="14,0" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,*" RowSpacing="10" ColumnSpacing="10">
                 <Border Style="{StaticResource Card}">

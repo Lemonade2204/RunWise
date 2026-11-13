@@ -79,6 +79,28 @@
 
             <Grid Style="{StaticResource RowGrid}">
                 <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                    <Label Text="Training plan" Style="{StaticResource RowTitle}" />
+                    <Label Text="On planned run days, adjusted to your injury risk."
+                           Style="{StaticResource RowText}" />
+                </VerticalStackLayout>
+                <Switch x:Name="TrainingPlanSwitch" Grid.Column="1" OnColor="{StaticResource NPrimary}"
+                        VerticalOptions="Center" Toggled="OnSwitchToggled" />
+            </Grid>
+            <!-- When to send it; only while the switch is on -->
+            <Grid x:Name="TrainingPlanTimeRow" ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="20,0,20,12"
+                  IsVisible="{Binding Source={x:Reference TrainingPlanSwitch}, Path=IsToggled, x:DataType=Switch}">
+                <Label Text="Notify me at" Style="{StaticResource RowText}" FontSize="13" VerticalOptions="Center" />
+                <Border Grid.Column="1" BackgroundColor="{StaticResource NPrimarySoft}" Stroke="Transparent"
+                        StrokeShape="RoundRectangle 12" Padding="12,0" HeightRequest="38">
+                    <TimePicker x:Name="TrainingPlanTimePicker" Format="h:mm tt" FontSize="14" FontAttributes="Bold"
+                                TextColor="{StaticResource NPrimary}" VerticalOptions="Center"
+                                PropertyChanged="OnTrainingPlanTimeChanged" />
+                </Border>
+            </Grid>
+            <BoxView Style="{StaticResource RowDivider}" />
+
+            <Grid Style="{StaticResource RowGrid}">
+                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
                     <Label Text="Meal log reminder" Style="{StaticResource RowTitle}" />
                     <Label Text="If you haven't logged any meals that day."
                            Style="{StaticResource RowText}" />

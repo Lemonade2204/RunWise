@@ -111,7 +111,92 @@ public partial class RunDetailsPage : ContentPage
         OnPropertyChanged(nameof(HeaderText));
         OnPropertyChanged(nameof(TimeRangeText));
 
+        ShowRoute(_run);
         if (_run != null) await LoadHeartRateAsync(_run);
+    }
+
+    // ---------- Route map ----------
+
+    public bool HasRoute { get; private set; }
+    public bool NoRoute => !HasRoute;
+    private string? _routeKey;
+
+    // Draws the saved GPS points (route_points JSON) on a Leaflet map: the route line, a green start
+    // and a red finish dot, zoomed to fit. Static, so scrolling the page doesn't move the map.
+    private void ShowRoute(RunSession? run)
+    {
+        var points = run?.RoutePoints
+            .Where(p => Math.Abs(p.Latitude) <= 90 && Math.Abs(p.Longitude) <= 180 && !(p.Latitude == 0 && p.Longitude == 0))
+            .Select(p => (p.Latitude, p.Longitude))
+            .ToList() ?? new();
+
+        HasRoute = points.Count >= 2;
+        OnPropertyChanged(nameof(HasRoute));
+        OnPropertyChanged(nameof(NoRoute));
+        if (!HasRoute) { _routeKey = null; return; }
+
+        // Coming back from Edit reloads the run: only redraw when the route changed
+        var key = $"{run!.Id}|{points.Count}";
+        if (key == _routeKey) return;
+        _routeKey = key;
+
+        // Long runs can have thousands of points; ~1500 is plenty for a small map
+        var step = Math.Max(1, points.Count / 1500);
+        var thinned = points.Where((_, i) => i % step == 0).ToList();
+        if (thinned[^1] != points[^1]) thinned.Add(points[^1]);
+
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var coords = string.Join(",", thinned.Select(p => $"[{p.Latitude.ToString("0.######", inv)},{p.Longitude.ToString("0.######", inv)}]"));
+
+        var html = $@"
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset='utf-8'/>
+    <meta name='viewport' content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no'/>
+    <link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'/>
+    <script src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'></script>
+    <style>
+        html, body, #map {{ height: 100%; margin: 0; background: #F3F1FB; }}
+        {MapTiles.TileCss()}
+        .leaflet-control-attribution {{ font-size: 9px; background: rgba(255,255,255,0.7) !important; }}
+    </style>
+</head>
+<body>
+    <div id='map'></div>
+    <script>
+        var pts = [{coords}];
+        var map = L.map('map', {{
+            zoomControl: false, dragging: false, touchZoom: false, scrollWheelZoom: false,
+            doubleClickZoom: false, boxZoom: false, keyboard: false, tap: false
+        }});
+        map.attributionControl.setPrefix(false);
+        {MapTiles.LeafletLayerJs()}
+
+        var lineStyle = {{ lineCap: 'round', lineJoin: 'round', interactive: false }};
+        L.polyline(pts, Object.assign({{ color: '#FFFFFF', weight: 9, opacity: 0.9 }}, lineStyle)).addTo(map);
+        var route = L.polyline(pts, Object.assign({{ color: '#4A6CF7', weight: 5, opacity: 1 }}, lineStyle)).addTo(map);
+
+        function dot(p, color) {{
+            return L.circleMarker(p, {{ radius: 7, color: '#FFFFFF', weight: 3, fillColor: color, fillOpacity: 1, interactive: false }}).addTo(map);
+        }}
+        dot(pts[pts.length - 1], '#E5484D');
+        dot(pts[0], '#22B07D');
+
+        // The WebView can still be 0 px tall when this runs (the card was hidden until now), so fit
+        // again once it has its real size and whenever the size changes
+        function fit() {{
+            map.invalidateSize(false);
+            map.fitBounds(route.getBounds(), {{ padding: [28, 28], maxZoom: 17, animate: false }});
+        }}
+        fit();
+        setTimeout(fit, 250);
+        setTimeout(fit, 800);
+        window.addEventListener('resize', fit);
+    </script>
+</body>
+</html>";
+        RouteMap.Source = new HtmlWebViewSource { Html = html };
     }
 
     private async Task LoadHeartRateAsync(RunSession run)
@@ -186,104 +271,28 @@ public partial class RunDetailsPage : ContentPage
         }
     }
 
+    // A4 run report (route map, stats, elevation, splits, heart rate): download, print or share
+    private bool _exporting;
     private async void OnExportPdfClicked(object sender, EventArgs e)
     {
-        //if (_run == null) return;
-
-        //try
-        //{
-        //    var fileName = $"Run_{_run.StartTime:yyyyMMdd_HHmm}_{_run.Id}.pdf";
-        //    var cachePath = Path.Combine(FileSystem.CacheDirectory, fileName);
-
-        //    GenerateRunPdf(_run, cachePath);
-
-        //    var request = new ShareFileRequest
-        //    {
-        //        Title = "Export Run",
-        //        File = new ShareFile(cachePath)
-        //    };
-
-        //    await Share.RequestAsync(request);
-        //}
-        //catch (Exception ex)
-        //{
-        //    await DisplayAlert("Export failed", ex.Message, "OK");
-        //}
-        if (_run == null) return;
-
+        if (_run == null || _exporting) return;
+        _exporting = true;
         try
         {
-            var fileName = $"Run_{_run.StartTime:yyyyMMdd_HHmm}_{_run.Id}.pdf";
-            var cachePath = Path.Combine(FileSystem.CacheDirectory, fileName);
-
-            GenerateRunPdf(_run, cachePath);
-
-            // Save a copy to the public Downloads folder
-            var downloadsPath = Path.Combine(
-                Android.OS.Environment.GetExternalStoragePublicDirectory(
-                    Android.OS.Environment.DirectoryDownloads).AbsolutePath,
-                fileName);
-
-            File.Copy(cachePath, downloadsPath, true);
-
-            // Also offer the share sheet, using the cache copy
-            var request = new ShareFileRequest
+            var run = _run;
+            var heartRate = _chart.Points.Select(p => (p.Seconds, (double)p.Bpm)).ToList();
+            var fileName = $"RunWise_Run_{run.LocalStartTime:yyyyMMdd_HHmm}.pdf";
+            await ReportFileService.ExportAsync(this, "Export run", fileName, "RunWise run report", path =>
             {
-                Title = "Export Run",
-                File = new ShareFile(cachePath)
-            };
-
-            await Share.RequestAsync(request);
-
-            await DisplayAlert("Saved", $"PDF saved to Downloads:\n{downloadsPath}", "OK");
+                // Runs off the UI thread: downloading the map tiles here keeps the menu instant
+                var report = RunReport.BuildAsync(run, heartRate).GetAwaiter().GetResult();
+                AnalyticsPdfReport.WriteRun(report, path);
+            });
         }
-        catch (Exception ex)
+        finally
         {
-            await DisplayAlert("Export failed", ex.Message, "OK");
+            _exporting = false;
         }
-    }
-
-    private void GenerateRunPdf(RunSession run, string path)
-    {
-        int width = 800, height = 400;
-
-        using var bitmap = new SKBitmap(width, height);
-        using var canvas = new SKCanvas(bitmap);
-        canvas.Clear(SKColors.White);
-
-        // Fonts (size + typeface now live on SKFont, not SKPaint)
-        using var titleTypeface = SKTypeface.FromFamilyName("sans-serif", SKFontStyle.Bold);
-        using var titleFont = new SKFont(titleTypeface, 28);
-        using var bodyFont = new SKFont(SKTypeface.FromFamilyName("sans-serif"), 18);
-        using var footerFont = new SKFont(SKTypeface.FromFamilyName("sans-serif"), 14);
-
-        // Paints now only hold color/style
-        using var blackPaint = new SKPaint { Color = SKColors.Black, IsAntialias = true };
-        using var grayPaint = new SKPaint { Color = SKColors.Gray, IsAntialias = true };
-
-        canvas.DrawText("Run Report", 30, 50, titleFont, blackPaint);
-        canvas.DrawText($"Date: {run.StartTime:MMM dd, yyyy - HH:mm}", 30, 100, bodyFont, blackPaint);
-        canvas.DrawText($"Distance: {run.DistanceFormatted.ToString("0.00")} km", 30, 130, bodyFont, blackPaint);
-        canvas.DrawText($"Duration: {run.DurationFormatted}", 30, 160, bodyFont, blackPaint);
-        canvas.DrawText($"Average Pace: {run.AveragePaceMinPerKmFormatted}", 30, 190, bodyFont, blackPaint);
-        canvas.DrawText($"Average Speed: {run.AveragePaceFormatted}", 30, 220, bodyFont, blackPaint);
-        canvas.DrawText($"Max Speed: {(run.MaxSpeedKmh is double max ? $"{max:0.##} km/h" : "--")}", 30, 250, bodyFont, blackPaint);
-        canvas.DrawText("(Exported from RunWise)", 30, 300, footerFont, grayPaint);
-
-        using var image = SKImage.FromBitmap(bitmap);
-        using var data = image.Encode(SKEncodedImageFormat.Png, 100);
-        using var imgStream = new MemoryStream(data.ToArray());
-
-        var document = new PdfDocument();
-        var page = document.AddPage();
-        page.Width = XUnit.FromPoint(width);
-        page.Height = XUnit.FromPoint(height);
-
-        var gfx = XGraphics.FromPdfPage(page);
-        var xImage = XImage.FromStream(() => imgStream);
-        gfx.DrawImage(xImage, 0, 0, width, height);
-
-        document.Save(path);
     }
 
     private async void OnShareClicked(object sender, EventArgs e)

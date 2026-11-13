@@ -144,6 +144,17 @@
                         <Label x:Name="InjuryRiskLabel" Style="{StaticResource DrawerLabel}" Text="Injury Risk" />
                     </HorizontalStackLayout>
                 </Border>
+
+                <Border x:Name="TrainingPlanItem" Style="{StaticResource DrawerItem}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnDrawerItemTapped" CommandParameter="trainingplan" />
+                    </Border.GestureRecognizers>
+                    <HorizontalStackLayout Spacing="16">
+                        <Path x:Name="TrainingPlanIcon" Style="{StaticResource DrawerIcon}"
+                              Data="M5 4 H19 A2 2 0 0 1 21 6 V19 A2 2 0 0 1 19 21 H5 A2 2 0 0 1 3 19 V6 A2 2 0 0 1 5 4 Z M3 9 H21 M8 2 V6 M16 2 V6 M8 14 L10.5 16.5 L16 12" />
+                        <Label x:Name="TrainingPlanLabel" Style="{StaticResource DrawerLabel}" Text="Training Plan" />
+                    </HorizontalStackLayout>
+                </Border>
             </VerticalStackLayout>
 
             <!-- Footer -->
@@ -235,6 +246,12 @@
             Shell.NavBarIsVisible="False"
             ContentTemplate="{DataTemplate local:Pages.InjuryRiskPage}"
             Route="injuryrisk" />
+
+        <ShellContent
+            Title="Training Plan"
+            Shell.NavBarIsVisible="False"
+            ContentTemplate="{DataTemplate local:Pages.TrainingPlanPage}"
+            Route="trainingplan" />
 
 
     </FlyoutItem>

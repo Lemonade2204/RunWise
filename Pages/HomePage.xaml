@@ -87,11 +87,7 @@
         <VerticalStackLayout Padding="16,12,16,24" Spacing="14">
 
             <!-- ============ GREETING ============ -->
-            <VerticalStackLayout Spacing="2">
-                <Label Text="{Binding TodayText}" FontSize="13" TextColor="{StaticResource TextMuted}" />
-                <Label Text="{Binding Greeting}" FontSize="24" FontAttributes="Bold" TextColor="{StaticResource TextDark}"
-                       LineBreakMode="TailTruncation" />
-            </VerticalStackLayout>
+            <Label Text="{Binding TodayText}" FontSize="13" TextColor="{StaticResource TextMuted}" />
 
             <!-- ============ THIS WEEK ============ -->
             <Border StrokeThickness="0" StrokeShape="RoundRectangle 20" Padding="18">

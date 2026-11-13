@@ -250,18 +250,19 @@ public class InjuryRiskService
     // Null when sharing is off, there isn't enough data, the AI couldn't be reached, or it answered
     // with something that isn't one of the options.
     private const string AiSuggestionCacheKey = "injury_risk_ai_suggestion";
-    public async Task<SuggestedSession?> GetAiSessionAsync(OpenRouterService ai, IReadOnlyList<SuggestedSession> options)
+    public async Task<SuggestedSession?> GetAiSessionAsync(OpenRouterService ai, IReadOnlyList<SuggestedSession> options, RunnerProfile? profile = null)
     {
         var a = Current;
         if (a == null || !a.HasEnoughData || !ShareWithCoach || options.Count == 0) return null;
 
         var ctx = RiskGuidance.Context(a);
-        var cacheId = $"v2|{a.Day:yyyy-MM-dd}|{a.Score}|{string.Join(",", ctx.Factors)}|{string.Join(",", options.Select(o => o.Kind))}";
+        // "v3": includes the experience level, so a beginner who becomes a regular runner gets a fresh pick
+        var cacheId = $"v3|{a.Day:yyyy-MM-dd}|{a.Score}|{string.Join(",", ctx.Factors)}|{string.Join(",", options.Select(o => o.Kind))}|{profile?.Experience}";
         var cached = Preferences.Default.Get(AiSuggestionCacheKey, "");
         if (cached.StartsWith(cacheId + "\n"))
             return RiskGuidance.ParseSessionChoice(cached[(cacheId.Length + 1)..], options);
 
-        var response = await ai.GetCoachingCueAsync(RiskGuidance.SessionChoicePrompt(a, options));
+        var response = await ai.GetCoachingCueAsync(RiskGuidance.SessionChoicePrompt(a, options, profile));
         var choice = RiskGuidance.ParseSessionChoice(response, options);
         if (choice == null) return null;
         Preferences.Default.Set(AiSuggestionCacheKey, cacheId + "\n" + response);

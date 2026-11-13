@@ -282,11 +282,9 @@ public partial class HomeViewModel : ObservableObject
         catch { }
         return _userName;
     }
-
-    // Call after the profile name changes (or the user signs out) so the greeting picks up the new name
     public static void ForgetUserName() => _userName = null;
 
-    // "lemming" -> "Lemming", "mary jane" -> "Mary Jane"; leaves the rest of each word as typed
+    
     private static string DisplayName(string? raw)
     {
         if (string.IsNullOrWhiteSpace(raw)) return "";

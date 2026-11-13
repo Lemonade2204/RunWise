@@ -11,8 +11,19 @@ namespace RunWise
 
         protected override Window CreateWindow(IActivationState? activationState)
         {
-            // Show the LoginPage when the app starts. Wrap in a NavigationPage so we can push the RegisterPage.
-            return new Window(new NavigationPage(new Pages.LoginPage()));
+            // Opens straight into the app when a saved session is still valid, otherwise the login page
+            return new Window(new Pages.StartupPage());
+        }
+
+        protected override async void OnResume()
+        {
+            base.OnResume();
+            try
+            {
+                if (MauiProgram.Services.GetService(typeof(Services.SupabaseAuthService)) is Services.SupabaseAuthService auth)
+                    await auth.RefreshIfStaleAsync();
+            }
+            catch { }
         }
     }
 }

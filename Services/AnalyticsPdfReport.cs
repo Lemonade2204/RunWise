@@ -61,7 +61,7 @@ public sealed class StatisticsReport
 }
 
 // Draws the analytics and statistics reports as vector A4 PDFs (text stays sharp and selectable)
-public static class AnalyticsPdfReport
+public static partial class AnalyticsPdfReport
 {
     private const float PageW = 595, PageH = 842, Margin = 40, ContentW = PageW - 2 * Margin, Bottom = PageH - 56;
 

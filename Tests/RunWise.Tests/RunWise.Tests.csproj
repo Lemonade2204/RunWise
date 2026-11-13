@@ -13,6 +13,7 @@
 	<ItemGroup>
 		<Compile Include="..\..\Services\InjuryRisk\*.cs" Link="InjuryRisk\%(Filename)%(Extension)" />
 		<Compile Include="..\..\Services\TrainingAnalytics.cs" Link="Analytics\TrainingAnalytics.cs" />
+		<Compile Include="..\..\Services\Training\TrainingPlan.cs" Link="Training\TrainingPlan.cs" />
 	</ItemGroup>
 
 	<ItemGroup>
