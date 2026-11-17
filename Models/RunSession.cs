@@ -76,6 +76,12 @@ public class RunSession
         get { return DistanceMeters / 1000.0; }
     }
 
+    // Under 50 m: a test run, or GPS had no signal. Not saved by default, and History offers to remove them.
+    public const double EmptyRunMeters = 50;
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsEmpty => DistanceMeters < EmptyRunMeters;
+
     public double DistanceFormatted
     {
         get { return Math.Round(DistanceKm, 2); }

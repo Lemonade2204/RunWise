@@ -1,22 +1,20 @@
 namespace RunWise.Services.InjuryRisk;
 
-// Every threshold and weight the injury risk engine uses, in one place.
-// A factor's "weight" is the most points it can add to the 0-100 score; its severity (0..1)
-// scales that. Weights add up to more than 100 on purpose so two strong factors can reach HIGH,
+
 // and the total is capped at 100. See the README "Injury Risk Assessment" section for tuning notes.
 public sealed record InjuryRiskConfig
 {
     public static InjuryRiskConfig Default { get; } = new();
 
     // ---------- Windows ----------
-    public int AcuteWindowDays { get; init; } = 7;      // "this week" = the last 7 days including today
-    public int BaselineWindowDays { get; init; } = 28;  // baseline / chronic window
+    public int AcuteWindowDays { get; init; } = 7;     
+    public int BaselineWindowDays { get; init; } = 28; 
 
-    // ---------- Low-history guard ----------
+
     public int MinRunsForAssessment { get; init; } = 3;
     public int MinHistoryDays { get; init; } = 14;
 
-    // ---------- Weekly distance spike (this 7 days vs the 7 before) ----------
+   
     public double WeeklySpikeWeight { get; init; } = 25;
     public double WeeklySpikeStartRatio { get; init; } = 0.10;  // +10%: starts to count
     public double WeeklySpikeMaxRatio { get; init; } = 0.50;    // +50%: full weight

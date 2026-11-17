@@ -295,6 +295,67 @@ public partial class RunDetailsPage : ContentPage
         }
     }
 
+    // Shows the confirmation card (it can't be undone); the run is only deleted from its red button
+    private async void OnDeleteRunClicked(object sender, EventArgs e)
+    {
+        if (_run == null || DeleteOverlay.IsVisible) return;
+        var run = _run;
+
+        DeleteWhen.Text = $"{run.LocalStartTime:dddd, MMM d} · {run.LocalStartTime:h:mm tt}";
+        DeleteDistance.Text = run.IsEmpty ? $"{Math.Round(run.DistanceMeters):0} m" : $"{run.DistanceKm:N2} km";
+        DeleteDuration.Text = run.Duration.TotalHours >= 1 ? run.Duration.ToString(@"h\:mm\:ss") : run.Duration.ToString(@"mm\:ss");
+        // Over 100 km, or faster than 25 km/h on average, can't be a real run
+        DeleteBrokenNote.IsVisible = run.DistanceKm > 100 ||
+            (run.Duration.TotalHours > 0 && run.DistanceKm / run.Duration.TotalHours > 25);
+        DeleteConfirmButton.IsEnabled = true;
+        DeleteConfirmButton.Text = "Delete run";
+
+        DeleteOverlay.Opacity = 0;
+        DeleteCard.Scale = 0.92;
+        DeleteOverlay.IsVisible = true;
+        await Task.WhenAll(DeleteOverlay.FadeToAsync(1, 160), DeleteCard.ScaleToAsync(1, 200, Easing.CubicOut));
+    }
+
+    private async void OnDeleteConfirmClicked(object sender, EventArgs e)
+    {
+        if (_run == null) return;
+        DeleteConfirmButton.IsEnabled = false;
+        DeleteConfirmButton.Text = "Deleting…";
+        try
+        {
+            await _runService.DeleteRunAsync(_run.Id);
+            _runIdValue = null;   // don't reload the deleted run if this page shows again
+            DeleteOverlay.IsVisible = false;
+            await Shell.Current.GoToAsync("..");
+        }
+        catch (Exception ex)
+        {
+            DeleteConfirmButton.IsEnabled = true;
+            DeleteConfirmButton.Text = "Delete run";
+            await DisplayAlertAsync("Couldn't delete run", ex.Message, "OK");
+        }
+    }
+
+    private async void OnDeleteCancelClicked(object? sender, EventArgs e) => await HideDeleteAsync();
+
+    private async Task HideDeleteAsync()
+    {
+        if (!DeleteOverlay.IsVisible || !DeleteConfirmButton.IsEnabled) return;   // not while deleting
+        await DeleteOverlay.FadeToAsync(0, 140);
+        DeleteOverlay.IsVisible = false;
+    }
+
+    // Android back button closes the card first
+    protected override bool OnBackButtonPressed()
+    {
+        if (DeleteOverlay.IsVisible)
+        {
+            _ = HideDeleteAsync();
+            return true;
+        }
+        return base.OnBackButtonPressed();
+    }
+
     private async void OnShareClicked(object sender, EventArgs e)
     {
         if (_run != null) await RunSharer.ShareAsync(this, _run);

@@ -11,6 +11,26 @@ namespace RunWise.ViewModels;
 
 public partial class RunViewModel : ObservableObject
 {
+	// One run for the whole app: the Run page can be left, rebuilt or reopened from the notification
+	// without losing the run in progress
+	private static RunViewModel? _shared;
+	public static RunViewModel Shared => _shared ??= new RunViewModel();
+
+	// Without creating the view model: is a run being recorded right now?
+	public static bool HasActiveRun => _shared?.IsTracking == true;
+
+	// The route so far, so the Run page can redraw it when it comes back
+	public IReadOnlyList<(double Lat, double Lon)> CurrentRoute =>
+		_currentRun?.RoutePoints.Select(p => (p.Latitude, p.Longitude)).ToList() ?? new List<(double, double)>();
+
+	private int _secondsSinceNotification;
+
+	private string BackgroundText() =>
+		$"{DistanceKm:0.00} km · {FormatElapsed(_stopwatch.Elapsed)}" + (IsPaused ? " · Paused" : $" · {CurrentPaceMinPerKm} /km");
+
+	private static string FormatElapsed(TimeSpan t) =>
+		t.TotalHours >= 1 ? $"{(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}" : $"{t.Minutes:00}:{t.Seconds:00}";
+
 	private readonly RunTrackerService _trackerService;
 	private readonly Stopwatch _stopwatch = new();
 	private readonly System.Timers.Timer _uiTimer;
@@ -98,17 +118,32 @@ public partial class RunViewModel : ObservableObject
 		{
 			MainThread.BeginInvokeOnMainThread(() =>
 			{
-				ElapsedTime = _stopwatch.Elapsed;
-				if (_currentRun != null && _stopwatch.IsRunning)
+				// The run keeps going with the app closed: a screen being torn down must never stop it
+				try
 				{
-					_currentRun.Duration = _stopwatch.Elapsed;
-					UpdatePace();
-
-					if (++_secondsSinceHeartRatePoll >= HeartRatePollSeconds)
+					ElapsedTime = _stopwatch.Elapsed;
+					if (_currentRun != null && _stopwatch.IsRunning)
 					{
-						_secondsSinceHeartRatePoll = 0;
-						_ = RefreshHeartRateAsync();
+						_currentRun.Duration = _stopwatch.Elapsed;
+						UpdatePace();
+
+						// Notification text every 5 seconds is plenty and easy on the battery
+						if (++_secondsSinceNotification >= 5)
+						{
+							_secondsSinceNotification = 0;
+							RunBackground.Update(BackgroundText());
+						}
+
+						if (++_secondsSinceHeartRatePoll >= HeartRatePollSeconds)
+						{
+							_secondsSinceHeartRatePoll = 0;
+							_ = RefreshHeartRateAsync();
+						}
 					}
+				}
+				catch (Exception ex)
+				{
+					Debug.WriteLine($"Run timer update failed: {ex.Message}");
 				}
 			});
 		};
@@ -221,6 +256,16 @@ public partial class RunViewModel : ObservableObject
 
 		_stopwatch.Restart();
 		_uiTimer.Start();
+		// Before GPS starts, while the app is on screen (Android only allows it from the foreground)
+		_secondsSinceNotification = 0;
+		try
+		{
+			// Android 14+ only starts a location service once location access is granted
+			if (await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>() != PermissionStatus.Granted)
+				await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
+		}
+		catch (Exception ex) { Debug.WriteLine($"Location permission check failed: {ex.Message}"); }
+		RunBackground.Start(BackgroundText());
 		await StartLocationUpdates();
 	}
 
@@ -236,6 +281,7 @@ public partial class RunViewModel : ObservableObject
 			_stopwatch.Start();
 			_uiTimer.Start();
 			_coach.AnnounceResumed();
+			RunBackground.Update(BackgroundText());
 			await StartLocationUpdates();
 		}
 		else
@@ -245,6 +291,7 @@ public partial class RunViewModel : ObservableObject
 			_stopwatch.Stop();
 			_uiTimer.Stop();
 			_coach.AnnouncePaused();
+			RunBackground.Update(BackgroundText());
 			await StopLocationUpdates();
 		}
 	}
@@ -258,6 +305,11 @@ public partial class RunViewModel : ObservableObject
 		_uiTimer.Stop();
 		_coach.AnnounceFinish(DistanceKm, _stopwatch.Elapsed);
 		await StopLocationUpdates();
+		RunBackground.Stop();
+
+		// Under 50 m (a test, or GPS never got a signal): ask before it lands in history, stats and injury risk
+		if (_currentRun != null && _currentRun.IsEmpty && !await ConfirmSaveEmptyRunAsync(_currentRun))
+			_currentRun = null;
 
 		if (_currentRun != null)
 		{
@@ -295,6 +347,32 @@ public partial class RunViewModel : ObservableObject
 		// Notify that tracking has stopped
 		if (OnTrackingStopped != null)
 			await OnTrackingStopped.Invoke();
+	}
+
+	// The Run page's own pop-up while it's on screen; true = save anyway, false = discard
+	public Func<RunSession, Task<bool>>? AskSaveEmptyRun { get; set; }
+
+	// True = save it anyway. Without a page to ask on, the run is kept (never lose a run silently).
+	private async Task<bool> ConfirmSaveEmptyRunAsync(RunSession run)
+	{
+		try
+		{
+			run.Duration = _stopwatch.Elapsed;
+			if (AskSaveEmptyRun is { } ask) return await ask(run);
+
+			var page = Shell.Current?.CurrentPage;
+			if (page == null) return true;
+			var metres = Math.Round(run.DistanceMeters);
+			return !await page.DisplayAlertAsync("Discard this run?",
+				$"This run only recorded {metres:0} m, so it was probably a test or GPS had no signal. " +
+				"Discarding keeps it out of your history and stats.",
+				"Discard", "Save anyway");
+		}
+		catch (Exception ex)
+		{
+			Debug.WriteLine($"Empty run prompt failed: {ex.Message}");
+			return true;
+		}
 	}
 
 	// Re-scores the injury risk with the run that was just saved. The saved run is added
@@ -421,6 +499,9 @@ public partial class RunViewModel : ObservableObject
 	{
 		MainThread.BeginInvokeOnMainThread(async () =>
 		{
+		  // A screen being torn down while the app closes must never break the recording
+		  try
+		  {
 			if (_currentRun == null) return;
 
 			var lat = e.Location.Latitude;
@@ -470,6 +551,11 @@ public partial class RunViewModel : ObservableObject
 
 			if (OnLocationUpdated != null)
 				await OnLocationUpdated.Invoke(lat, lon);
+		  }
+		  catch (Exception ex)
+		  {
+			Debug.WriteLine($"Run location update failed: {ex.Message}");
+		  }
 		});
 	}
 

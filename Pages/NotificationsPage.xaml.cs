@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
+using RunWise.Models;
 using RunWise.Services;
+using RunWise.ViewModels;
 
 namespace RunWise.Pages;
 
@@ -94,13 +96,43 @@ public partial class NotificationsPage : ContentPage
         if (string.IsNullOrEmpty(route)) return;
         try
         {
-            // Tab pages replace the stack; detail pages (run details, food ideas) go on top of this one
+            // "Refuel after your run": the same food screen as Run details → Recommend food,
+            // on the run's day and for the meal after it, opened on the Recommended tab
+            if (route.StartsWith("runfood", StringComparison.OrdinalIgnoreCase))
+            {
+                await OpenRunFoodAsync(route);
+                return;
+            }
+
+            // Tab pages replace the stack; detail pages (run details) go on top of this one
             await Shell.Current.GoToAsync(route);
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Notification link failed: {ex.Message}");
         }
+    }
+
+    private async Task OpenRunFoodAsync(string route)
+    {
+        var query = route.Contains('?') ? route[(route.IndexOf('?') + 1)..] : "";
+        var runId = query.Split('&')
+            .Select(p => p.Split('=', 2))
+            .Where(p => p.Length == 2 && p[0] == "runId")
+            .Select(p => Uri.UnescapeDataString(p[1]))
+            .FirstOrDefault();
+
+        RunSession? run = null;
+        if (!string.IsNullOrEmpty(runId))
+        {
+            var tracker = MauiProgram.Services.GetService(typeof(RunTrackerService)) as RunTrackerService ?? new RunTrackerService();
+            run = await tracker.GetRunByIdAsync(runId);
+        }
+
+        // Without the run (deleted meanwhile) fall back to today and the next meal
+        var day = run?.LocalStartTime.Date ?? DateTime.Today;
+        var meal = run != null ? LogFoodPage.MealFor(run.LocalStartTime + run.Duration) : LogFoodPage.MealForNow();
+        await Navigation.PushModalAsync(new LogFoodPage(day, meal, tab: LogFoodTab.Recommended));
     }
 
     private async void OnClearTapped(object? sender, TappedEventArgs e)

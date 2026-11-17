@@ -143,5 +143,63 @@
 
             </VerticalStackLayout>
         </Border>
+
+        <!-- ============ EMPTY RUN (shown on Stop when under 50 m) ============ -->
+        <Grid x:Name="EmptyRunOverlay" Grid.RowSpan="2" IsVisible="False">
+            <BoxView Color="#991B2237" />
+
+            <Border x:Name="EmptyRunCard" BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 26"
+                    Padding="24,28,24,20" Margin="24" VerticalOptions="Center" MaximumWidthRequest="420">
+                <Border.Shadow>
+                    <Shadow Brush="Black" Opacity="0.25" Radius="24" Offset="0,8" />
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="14">
+
+                    <!-- GPS pin with a slash: no location recorded -->
+                    <Border WidthRequest="72" HeightRequest="72" StrokeShape="RoundRectangle 36" StrokeThickness="0"
+                            BackgroundColor="#FFF4E5" HorizontalOptions="Center">
+                        <Path Stroke="#D97706" StrokeThickness="2.2" StrokeLineCap="Round" StrokeLineJoin="Round"
+                              WidthRequest="30" HeightRequest="30" Aspect="Uniform" HorizontalOptions="Center" VerticalOptions="Center"
+                              Data="M12 21 C12 21 5 14.5 5 9.5 A7 7 0 0 1 17.6 5.3 M18.8 8 C18.9 8.5 19 9 19 9.5 C19 13.2 15.4 17.6 13.6 19.6 M12 7 A2.5 2.5 0 0 1 14.5 9.5 M3 3 L21 21" />
+                    </Border>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="No distance recorded" FontSize="21" FontAttributes="Bold" TextColor="#1B2237"
+                               HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level1" />
+                        <Label Text="This looks like a test run, or GPS couldn't get a signal."
+                               FontSize="14" TextColor="#5B6275" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+
+                    <!-- What was recorded -->
+                    <Border BackgroundColor="#F6F8FC" StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="12,12">
+                        <Grid ColumnDefinitions="*,1,*">
+                            <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                                <Label x:Name="EmptyRunDistance" FontSize="18" FontAttributes="Bold" TextColor="#1B2237"
+                                       HorizontalOptions="Center" />
+                                <Label Text="Distance" FontSize="11" TextColor="#9AA3B5" HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                            <BoxView Grid.Column="1" Color="#E6EAF3" />
+                            <VerticalStackLayout Grid.Column="2" Spacing="2" HorizontalOptions="Center">
+                                <Label x:Name="EmptyRunDuration" FontSize="18" FontAttributes="Bold" TextColor="#1B2237"
+                                       HorizontalOptions="Center" />
+                                <Label Text="Duration" FontSize="11" TextColor="#9AA3B5" HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <Label Text="Discarding keeps it out of your history, stats and injury risk."
+                           FontSize="12" TextColor="#9AA3B5" HorizontalTextAlignment="Center" />
+
+                    <VerticalStackLayout Spacing="6" Margin="0,2,0,0">
+                        <Button Text="Discard run" Clicked="OnDiscardEmptyRunClicked"
+                                BackgroundColor="#4A6CF7" TextColor="White" FontAttributes="Bold" FontSize="16"
+                                CornerRadius="14" HeightRequest="50" />
+                        <Button Text="Save anyway" Clicked="OnSaveEmptyRunClicked"
+                                BackgroundColor="Transparent" TextColor="#5B6275" FontAttributes="Bold" FontSize="14"
+                                HeightRequest="44" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
     </Grid>
 </ContentPage>

@@ -105,7 +105,9 @@ public static class SmartReminders
         }
 
         // Refuel in the few hours after a run
-        if (last != null && last.DistanceKm >= 1)
+        // Skips runs a GPS error made impossibly long (thousands of km), so it never says "eat 700,000 kcal"
+        if (last != null && last.DistanceKm >= 1 && last.DistanceKm <= 100
+            && (last.Duration.TotalHours <= 0 || last.DistanceKm / last.Duration.TotalHours <= 25))
         {
             var end = last.LocalStartTime + last.Duration;
             var since = now - end;

@@ -167,7 +167,7 @@ public partial class RegisterPage : ContentPage
 
             // Email confirmed and signed in: create the profile row, then open the app
             try { await _authService.EnsureProfileAsync(_pendingEmail); } catch { }
-            MainThread.BeginInvokeOnMainThread(() => Application.Current!.MainPage = new AppShell());
+            MainThread.BeginInvokeOnMainThread(() => App.SetRootPage(new AppShell()));
         }
         catch (Exception ex)
         {

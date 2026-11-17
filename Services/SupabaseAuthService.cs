@@ -27,12 +27,8 @@ public class SupabaseAuthService
     }
 
 
-    // Username saved in the account's metadata at sign-up; read back on sign-in so the
-    // profile row can be created on first login (after the email has been confirmed).
     public string? MetadataUsername { get; private set; }
 
-    // Returns AccessToken == null on success when Supabase "Confirm email" is on:
-    // the account exists but can't log in until the link in the confirmation email is clicked.
     public async Task<(bool Success, string? Error, string? AccessToken)> SignUpAsync(string email, string password, string? username = null)
     {
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
@@ -370,9 +366,50 @@ public class SupabaseAuthService
 
     // Checks the code from the sign-up email. On success the user is signed in
     // (AccessToken/RefreshToken/UserId are set), exactly like after SignInAsync.
-    public async Task<(bool Success, string? Error)> VerifyEmailCodeAsync(string email, string code)
+    public Task<(bool Success, string? Error)> VerifyEmailCodeAsync(string email, string code) =>
+        VerifyOtpAsync("email", email, code);
+
+    // Checks the code from the "Reset password" email. On success the user is signed in, so
+    // UpdatePasswordAsync can set the new password straight after.
+    public Task<(bool Success, string? Error)> VerifyRecoveryCodeAsync(string email, string code) =>
+        VerifyOtpAsync("recovery", email, code);
+
+    // Sets a new password for the signed-in user (after VerifyRecoveryCodeAsync)
+    public async Task<(bool Success, string? Error)> UpdatePasswordAsync(string newPassword)
     {
-        var resp = await _http.PostAsJsonAsync("/auth/v1/verify", new { type = "email", email, token = code.Trim() });
+        if (string.IsNullOrEmpty(AccessToken)) return (false, "Your reset session has ended. Request a new code.");
+
+        async Task<HttpResponseMessage> Send()
+        {
+            var req = new HttpRequestMessage(HttpMethod.Put, "/auth/v1/user") { Content = JsonContent.Create(new { password = newPassword }) };
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", AccessToken);
+            return await _http.SendAsync(req);
+        }
+
+        var resp = await Send();
+        if (resp.StatusCode == System.Net.HttpStatusCode.Unauthorized && await RefreshSessionAsync())
+            resp = await Send();
+        if (resp.IsSuccessStatusCode) return (true, null);
+
+        var content = await resp.Content.ReadAsStringAsync();
+        try
+        {
+            using var doc = JsonDocument.Parse(content);
+            var root = doc.RootElement;
+            var msg = root.TryGetProperty("msg", out var m) ? m.GetString()
+                    : root.TryGetProperty("error_description", out var ed) ? ed.GetString()
+                    : root.TryGetProperty("message", out var me) ? me.GetString() : null;
+            if (msg != null && msg.Contains("different from the old", StringComparison.OrdinalIgnoreCase))
+                return (false, "Choose a password that's different from your old one.");
+            if (msg != null) return (false, msg);
+        }
+        catch { }
+        return (false, $"Couldn't change the password ({(int)resp.StatusCode}).");
+    }
+
+    private async Task<(bool Success, string? Error)> VerifyOtpAsync(string type, string email, string code)
+    {
+        var resp = await _http.PostAsJsonAsync("/auth/v1/verify", new { type, email = email.Trim(), token = code.Trim() });
         var content = await resp.Content.ReadAsStringAsync();
         try
         {
@@ -384,7 +421,7 @@ public class SupabaseAuthService
                         : root.TryGetProperty("error_description", out var ed) ? ed.GetString() : null;
                 // Supabase says "Token has expired or is invalid" for both wrong and old codes
                 return (false, msg != null && msg.Contains("expired or is invalid", StringComparison.OrdinalIgnoreCase)
-                    ? "That code is wrong or has expired. Check the latest email or tap Resend."
+                    ? "That code is wrong or has expired. Check the latest email or send a new code."
                     : msg ?? $"Verification failed: {resp.StatusCode}");
             }
 

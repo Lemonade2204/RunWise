@@ -95,7 +95,7 @@ namespace RunWise
             RunWise.Services.Training.TrainingPlanStore.Clear();
 
             // Return to login screen
-            Application.Current!.MainPage = new NavigationPage(new Pages.LoginPage());
+            App.SetRootPage(new NavigationPage(new Pages.LoginPage()));
         }
     }
 }

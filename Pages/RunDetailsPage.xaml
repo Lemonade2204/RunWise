@@ -39,6 +39,7 @@
         </ResourceDictionary>
     </ContentPage.Resources>
 
+    <Grid>
     <ScrollView>
         <VerticalStackLayout Spacing="14" Padding="0,0,0,24">
 
@@ -177,7 +178,82 @@
                         BackgroundColor="{StaticResource BrandSoft}" TextColor="{StaticResource Brand}"
                         FontSize="13" FontAttributes="Bold" CornerRadius="14" HeightRequest="46" Padding="4,0" />
             </Grid>
+
+            <!-- Delete: quieter than the other actions, red so it isn't tapped by mistake -->
+            <Button x:Name="DeleteRunButton" Margin="14,2,14,0" Text="Delete run" Clicked="OnDeleteRunClicked"
+                    BackgroundColor="Transparent" TextColor="{StaticResource Heart}"
+                    BorderColor="#F3C9CC" BorderWidth="1"
+                    FontSize="14" FontAttributes="Bold" CornerRadius="14" HeightRequest="46" />
         </VerticalStackLayout>
     </ScrollView>
+
+    <!-- ============ DELETE CONFIRMATION ============ -->
+    <Grid x:Name="DeleteOverlay" IsVisible="False">
+        <BoxView Color="#991B1D3A">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnDeleteCancelClicked" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+
+        <Border x:Name="DeleteCard" BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 26"
+                Padding="24,28,24,20" Margin="24" VerticalOptions="Center" MaximumWidthRequest="420">
+            <Border.Shadow>
+                <Shadow Brush="Black" Opacity="0.25" Radius="24" Offset="0,8" />
+            </Border.Shadow>
+            <VerticalStackLayout Spacing="14">
+
+                <!-- Trash can -->
+                <Border WidthRequest="72" HeightRequest="72" StrokeShape="RoundRectangle 36" StrokeThickness="0"
+                        BackgroundColor="#FDECEC" HorizontalOptions="Center">
+                    <Path Stroke="{StaticResource Heart}" StrokeThickness="2.2" StrokeLineCap="Round" StrokeLineJoin="Round"
+                          WidthRequest="28" HeightRequest="28" Aspect="Uniform" HorizontalOptions="Center" VerticalOptions="Center"
+                          Data="M4 7 H20 M9 7 V4.5 A1.5 1.5 0 0 1 10.5 3 H13.5 A1.5 1.5 0 0 1 15 4.5 V7 M6 7 L7 19.5 A1.5 1.5 0 0 0 8.5 21 H15.5 A1.5 1.5 0 0 0 17 19.5 L18 7 M10 11 V17 M14 11 V17" />
+                </Border>
+
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Delete this run?" FontSize="21" FontAttributes="Bold" TextColor="{StaticResource TextDark}"
+                           HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level1" />
+                    <Label x:Name="DeleteWhen" FontSize="14" TextColor="{StaticResource TextMuted}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+
+                <!-- The run being deleted -->
+                <Border BackgroundColor="#F6F5FC" StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="12">
+                    <Grid ColumnDefinitions="*,1,*">
+                        <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                            <Label x:Name="DeleteDistance" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource TextDark}"
+                                   HorizontalOptions="Center" />
+                            <Label Text="Distance" FontSize="11" TextColor="{StaticResource TextMuted}" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                        <BoxView Grid.Column="1" Color="#E6E1FA" />
+                        <VerticalStackLayout Grid.Column="2" Spacing="2" HorizontalOptions="Center">
+                            <Label x:Name="DeleteDuration" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource TextDark}"
+                                   HorizontalOptions="Center" />
+                            <Label Text="Duration" FontSize="11" TextColor="{StaticResource TextMuted}" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <!-- Shown for runs a GPS error made impossibly long -->
+                <Border x:Name="DeleteBrokenNote" IsVisible="False" BackgroundColor="#FFF4E5" StrokeThickness="0"
+                        StrokeShape="RoundRectangle 12" Padding="12,10">
+                    <Label Text="This distance isn't possible for that time, so a GPS error probably broke this run."
+                           FontSize="12" TextColor="#8A5300" HorizontalTextAlignment="Center" />
+                </Border>
+
+                <Label Text="It will be removed from your history, stats and injury risk. This can't be undone."
+                       FontSize="12" TextColor="{StaticResource TextMuted}" HorizontalTextAlignment="Center" />
+
+                <VerticalStackLayout Spacing="6" Margin="0,2,0,0">
+                    <Button x:Name="DeleteConfirmButton" Text="Delete run" Clicked="OnDeleteConfirmClicked"
+                            BackgroundColor="{StaticResource Heart}" TextColor="White" FontAttributes="Bold" FontSize="16"
+                            CornerRadius="14" HeightRequest="50" />
+                    <Button Text="Cancel" Clicked="OnDeleteCancelClicked"
+                            BackgroundColor="Transparent" TextColor="{StaticResource TextMuted}" FontAttributes="Bold" FontSize="14"
+                            HeightRequest="44" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+    </Grid>
 
 </ContentPage>

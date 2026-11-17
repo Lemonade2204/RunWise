@@ -12,6 +12,7 @@ namespace RunWise
 
         public static MauiApp CreateMauiApp()
         {
+            CrashLog.Install();
             GlobalFontSettings.FontResolver = new DummyFontResolver();
             var builder = MauiApp.CreateBuilder();
             builder

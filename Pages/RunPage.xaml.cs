@@ -12,13 +12,102 @@ public partial class RunPage : ContentPage
     public RunPage()
     {
         InitializeComponent();
-        _viewModel = new RunViewModel();
+        // A run survives the app being closed and reopened, but the old page doesn't: Android
+        // destroys its views without OnDisappearing, so cut it loose before this one takes over
+        DetachLive();
+        _live = this;
+
+        // Shared with the rest of the app, so a run keeps going when this page is left or rebuilt
+        _viewModel = RunViewModel.Shared;
         BindingContext = _viewModel;
+        _heading.HeadingChanged += OnHeadingChanged;
+    }
+
+    private static RunPage? _live;
+
+    // Called when the app window closes (and before a new Run page is built): stops this page from
+    // reacting to the run, so the shared run never touches views that Android has destroyed
+    public static void DetachLive()
+    {
+        var page = _live;
+        _live = null;
+        page?.Detach();
+    }
+
+    private void Detach()
+    {
+        _pageVisible = false;
+        try { _heading.Stop(); } catch { }
+        try { StopPreview(); } catch { }
+        Unsubscribe();
+        try { BindingContext = null; } catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Run page detach: {ex.Message}"); }
+    }
+
+    // The page only listens while it's on screen; the run itself carries on either way
+    private bool _subscribed;
+
+    private void Subscribe()
+    {
+        if (_subscribed || _viewModel == null) return;
         _viewModel.OnFirstLocationFixed += OnFirstLocationFixed;
         _viewModel.OnLocationUpdated += OnLocationUpdated;
         _viewModel.OnTrackingStopped += ClearMapDisplay;
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
-        _heading.HeadingChanged += OnHeadingChanged;
+        _viewModel.AskSaveEmptyRun = AskSaveEmptyRunAsync;
+        _subscribed = true;
+    }
+
+    private void Unsubscribe()
+    {
+        if (!_subscribed || _viewModel == null) return;
+        _viewModel.OnFirstLocationFixed -= OnFirstLocationFixed;
+        _viewModel.OnLocationUpdated -= OnLocationUpdated;
+        _viewModel.OnTrackingStopped -= ClearMapDisplay;
+        _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+        if (_viewModel.AskSaveEmptyRun == AskSaveEmptyRunAsync) _viewModel.AskSaveEmptyRun = null;
+        _emptyRunAnswer?.TrySetResult(true);   // leaving mid-question keeps the run
+        _subscribed = false;
+    }
+
+    // ---------- Empty run pop-up ----------
+
+    private TaskCompletionSource<bool>? _emptyRunAnswer;
+
+    // True = save anyway, false = discard
+    private async Task<bool> AskSaveEmptyRunAsync(RunWise.Models.RunSession run)
+    {
+        _emptyRunAnswer?.TrySetResult(true);
+        var answer = _emptyRunAnswer = new TaskCompletionSource<bool>();
+
+        EmptyRunDistance.Text = $"{Math.Round(run.DistanceMeters):0} m";
+        EmptyRunDuration.Text = run.Duration.TotalHours >= 1
+            ? run.Duration.ToString(@"h\:mm\:ss")
+            : run.Duration.ToString(@"mm\:ss");
+
+        EmptyRunOverlay.Opacity = 0;
+        EmptyRunCard.Scale = 0.92;
+        EmptyRunOverlay.IsVisible = true;
+        await Task.WhenAll(EmptyRunOverlay.FadeToAsync(1, 160), EmptyRunCard.ScaleToAsync(1, 200, Easing.CubicOut));
+
+        var save = await answer.Task;
+        await EmptyRunOverlay.FadeToAsync(0, 140);
+        EmptyRunOverlay.IsVisible = false;
+        return save;
+    }
+
+    private void OnDiscardEmptyRunClicked(object? sender, EventArgs e) => _emptyRunAnswer?.TrySetResult(false);
+
+    private void OnSaveEmptyRunClicked(object? sender, EventArgs e) => _emptyRunAnswer?.TrySetResult(true);
+
+    // Android back button answers "keep it" rather than leaving the question open
+    protected override bool OnBackButtonPressed()
+    {
+        if (EmptyRunOverlay.IsVisible)
+        {
+            _emptyRunAnswer?.TrySetResult(true);
+            return true;
+        }
+        return base.OnBackButtonPressed();
     }
 
     // ---------- Live position before a run starts ----------
@@ -98,8 +187,21 @@ public partial class RunPage : ContentPage
     {
         base.OnAppearing();
         _pageVisible = true;
+        Subscribe();
         // Compass while standing, GPS direction once running
         _heading.Start();
+
+        // Back on the page during a run: redraw everything recorded while it was out of view
+        if (_viewModel?.IsTracking == true)
+        {
+            var route = _viewModel.CurrentRoute;
+            if (route.Count > 0)
+            {
+                LoadMap(route[^1].Lat, route[^1].Lon, route);
+                _mapLoaded = true;
+                return;
+            }
+        }
 
         // Show the map centered on last known location, but do NOT start tracking/listening yet.
         try
@@ -120,16 +222,14 @@ public partial class RunPage : ContentPage
         await StartPreviewAsync();
     }
 
-    protected override async void OnDisappearing()
+    // Leaving the page no longer ends the run: it keeps recording (also in the background) until Stop
+    protected override void OnDisappearing()
     {
         base.OnDisappearing();
         _pageVisible = false;
         _heading.Stop();
         StopPreview();
-        if (_viewModel?.IsTracking == true)
-        {
-            await _viewModel.StopTrackingCommand.ExecuteAsync(null);
-        }
+        Unsubscribe();
     }
 
     private void OnFirstLocationFixed(double latitude, double longitude)
@@ -161,10 +261,13 @@ public partial class RunPage : ContentPage
         }
     }
 
-    private void LoadMap(double lat, double lon)
+    private void LoadMap(double lat, double lon, IReadOnlyList<(double Lat, double Lon)>? route = null)
     {
         var latStr = lat.ToString(CultureInfo.InvariantCulture);
         var lonStr = lon.ToString(CultureInfo.InvariantCulture);
+        // The run so far, drawn straight away when coming back to the page mid-run
+        var initial = route == null ? "" : string.Join(",", route.Select(p =>
+            $"[{p.Lat.ToString("0.######", CultureInfo.InvariantCulture)},{p.Lon.ToString("0.######", CultureInfo.InvariantCulture)}]"));
 
         // Leaflet map: the runner's dot with a direction cone, the route as a blue line with a white
         // outline, a green dot where the run started, and follow mode (paused while the user pans,
@@ -233,6 +336,17 @@ public partial class RunPage : ContentPage
             route.setLatLngs([]);
             if (startDot) {{ map.removeLayer(startDot); startDot = null; }}
             following = true;
+        }}
+
+        // Route recorded while the page was closed
+        var initial = [{initial}];
+        if (initial.length > 0) {{
+            startDot = L.circleMarker(initial[0], {{ radius: 7, color: '#FFFFFF', weight: 3, fillColor: '#22B07D', fillOpacity: 1, interactive: false }}).addTo(map);
+            routeOutline.setLatLngs(initial);
+            route.setLatLngs(initial);
+            pos = initial[initial.length - 1];
+            marker.setLatLng(pos);
+            map.setView(pos, 17);
         }}
     </script>
 </body>

@@ -65,7 +65,7 @@ public partial class LoginPage : ContentPage
 
 			// Replace the app's MainPage with the AppShell to show the main app UI
 			// Ensure this runs on the UI thread to avoid fragment/view attach timing issues on Android
-			MainThread.BeginInvokeOnMainThread(() => Application.Current.MainPage = new AppShell());
+			MainThread.BeginInvokeOnMainThread(() => App.SetRootPage(new AppShell()));
 		}
 		else if (SupabaseAuthService.IsEmailNotConfirmedError(result.Error))
 		{
@@ -113,11 +113,12 @@ public partial class LoginPage : ContentPage
 
 		if (success)
 		{
-			await DisplayAlert("Password reset", "If the email exists, a password reset link has been sent.", "OK");
+			// The email has a code (not a link): enter it on the next screen, then choose a new password
+			await Navigation.PushAsync(new ResetPasswordPage(email!));
 		}
 		else
 		{
-			await DisplayAlert("Password reset failed", error ?? "Unknown error", "OK");
+			await DisplayAlertAsync("Password reset failed", error ?? "Please wait a minute and try again.", "OK");
 		}
 	}
 }

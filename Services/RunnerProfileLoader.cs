@@ -3,8 +3,7 @@ using RunWise.Services.InjuryRisk;
 
 namespace RunWise.Services;
 
-// Builds the RunnerProfile (experience + max heart rate) from the run history and the profile's
-// date of birth. Shared by the Injury Risk page and the Training Plan.
+
 public static class RunnerProfileLoader
 {
     public static async Task<RunnerProfile> LoadAsync(IReadOnlyList<RunSession> runs)

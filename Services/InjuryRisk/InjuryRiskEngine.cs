@@ -247,12 +247,11 @@ public sealed class InjuryRiskEngine : IInjuryRiskModel
     private static RiskFactor Factor(RiskFactorId id, string name, double severity, double weight, string text) =>
         new(id, name, Math.Round(severity * weight, 1), weight, text);
 
-    // Inputs were missing, so the factor added nothing and wasn't really checked
+  
     private static RiskFactor NotScored(RiskFactorId id, string name, double weight, string text) =>
         new(id, name, 0, weight, text, Scored: false);
 
-    // 0 below start; crossing the threshold is worth at least a quarter of the weight,
-    // then it grows linearly to the full weight at max
+ 
     internal static double Ramp(double value, double start, double max)
     {
         if (value <= start) return 0;
@@ -286,8 +285,7 @@ public sealed class InjuryRiskEngine : IInjuryRiskModel
         return sorted.Count % 2 == 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
     }
 
-    // "35% more than" for small jumps, "4.2× as much as" / "11× as long as" once it's doubled,
-    // so big jumps don't read as "1,089% longer"
+ 
     private static string HowMuchMore(double ratio, string moreThan = "more than")
     {
         if (ratio < 2) return $"{ratio - 1:P0} {moreThan}";

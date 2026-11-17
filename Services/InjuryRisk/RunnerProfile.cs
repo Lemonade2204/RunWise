@@ -2,9 +2,7 @@ namespace RunWise.Services.InjuryRisk;
 
 public enum ExperienceLevel { New, Beginner, Regular }
 
-// What the recommendation knows about the runner beyond this week's training: how experienced they
-// are (from their run history) and, when known, their maximum heart rate (from age or the highest
-// heart rate seen on runs). Plain numbers only, so it works the same in the app and in the tests.
+
 public sealed record RunnerProfile(ExperienceLevel Experience, int? MaxHeartRate)
 {
     public const int NewRunnerBelowRuns = 5;
@@ -23,8 +21,6 @@ public sealed record RunnerProfile(ExperienceLevel Experience, int? MaxHeartRate
             : totalRuns < RegularFromRuns || weeks < RegularFromWeeks ? ExperienceLevel.Beginner
             : ExperienceLevel.Regular;
 
-        // Same estimate the analytics heart-rate zones use (208 - 0.7 × age), raised to the highest
-        // heart rate actually seen on runs. Unknown when there's neither.
         int? fromAge = age is > 0 and < 120 ? (int)Math.Round(208 - 0.7 * age.Value) : null;
         int? seen = highestHeartRate is >= 120 and <= 230 ? highestHeartRate : null;
         int? max = fromAge is null && seen is null ? null : Math.Max(fromAge ?? 0, seen ?? 0);

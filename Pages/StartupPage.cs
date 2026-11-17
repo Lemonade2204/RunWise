@@ -28,6 +28,19 @@ public class StartupPage : ContentPage
         if (_started) return;
         _started = true;
 
+        // The app crashed last time: show what happened, so it can be copied and fixed
+        if (CrashLog.TakeLast() is string crash)
+        {
+            try
+            {
+                var copy = await DisplayAlertAsync("RunWise closed unexpectedly",
+                    "Something went wrong the last time the app was open. Copy the error details to send them to the developer?",
+                    "Copy details", "Not now");
+                if (copy) await Clipboard.Default.SetTextAsync(crash);
+            }
+            catch { }
+        }
+
         var result = SupabaseAuthService.RestoreResult.NoSession;
         try
         {
@@ -39,9 +52,23 @@ public class StartupPage : ContentPage
             System.Diagnostics.Debug.WriteLine($"Session restore failed: {ex.Message}");
         }
 
-        MainThread.BeginInvokeOnMainThread(() =>
-            Application.Current!.MainPage = result == SupabaseAuthService.RestoreResult.NoSession
-                ? new NavigationPage(new LoginPage())
-                : new AppShell());
+        MainThread.BeginInvokeOnMainThread(async () =>
+        {
+            if (result == SupabaseAuthService.RestoreResult.NoSession)
+            {
+                App.SetRootPage(new NavigationPage(new LoginPage()));
+                return;
+            }
+
+            var shell = new AppShell();
+            App.SetRootPage(shell);
+
+            // Reopened during a run (it kept recording in the background): go straight back to it
+            if (ViewModels.RunViewModel.HasActiveRun)
+            {
+                try { await shell.GoToAsync("//run"); }
+                catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Back to run failed: {ex.Message}"); }
+            }
+        });
     }
 }

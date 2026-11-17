@@ -21,6 +21,10 @@
 	<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 	<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
 
+	<!-- Keeps recording a run with the screen off or another app open ("Run in progress" notification) -->
+	<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+	<uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+
 	<!-- Injury risk: HIGH risk alerts (Android 13+ asks the user) -->
 	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 

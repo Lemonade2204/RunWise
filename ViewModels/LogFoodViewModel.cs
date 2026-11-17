@@ -332,13 +332,22 @@ namespace RunWise.ViewModels
 
             try
             {
-                var runs = (await _runs.GetAllRunsAsync()).Where(r => r.LocalStartTime.Date == Date.Date).ToList();
+                var dayRuns = (await _runs.GetAllRunsAsync()).Where(r => r.LocalStartTime.Date == Date.Date).ToList();
                 if (cts.IsCancellationRequested) return;
 
-                if (runs.Count == 0)
+                if (dayRuns.Count == 0)
                 {
                     RunSummary = $"No run logged {day}.";
                     RecommendMessage = "Finish a run and we'll suggest food to refuel the calories you burned.";
+                    return;
+                }
+
+                // A GPS jump can turn a run into thousands of km: leave those out of the meal size
+                var runs = dayRuns.Where(IsPlausibleRun).ToList();
+                if (runs.Count == 0)
+                {
+                    RunSummary = $"Your run data {day} looks wrong (a GPS error made it far too long).";
+                    RecommendMessage = "Fix or delete that run in History, and we'll suggest food for it.";
                     return;
                 }
 
@@ -380,9 +389,8 @@ namespace RunWise.ViewModels
                 var apiFoods = await GetApiFoodsAsync(SelectedMeal, target);
                 if (cts.IsCancellationRequested) return;
 
-                // Closest to the target first
-                var foods = PickApiFoods(apiFoods, target, protein, eatenNames.Concat(previous), MaxRunFoods, force)
-                    .OrderBy(f => Math.Abs(f.Calories - target)).ToList();
+                // Best overall first (calories, protein and how healthy), not just closest to the calories
+                var foods = PickApiFoods(apiFoods, target, protein, eatenNames.Concat(previous), MaxRunFoods, force).ToList();
                 foreach (var f in foods) RunFoods.Add(f);
                 if (RunFoods.Count == 0)
                 {
@@ -398,9 +406,9 @@ namespace RunWise.ViewModels
         }
 
         // Calorie database results for each recovery search term, for the app session
-        private async Task<List<FoodItem>> GetApiFoodsAsync(MealType meal, int target)
+        private async Task<List<(string Term, FoodItem Food)>> GetApiFoodsAsync(MealType meal, int target)
         {
-            if (_api == null) return new List<FoodItem>();
+            if (_api == null) return new List<(string, FoodItem)>();
             var terms = RecoveryFoods.SearchTerms(meal, target).ToList();
             var missing = terms.Where(t => !_apiTermCache.ContainsKey(t)).ToList();
 
@@ -418,38 +426,56 @@ namespace RunWise.ViewModels
                 finally { gate.Release(); }
             }));
 
-            return terms.Where(_apiTermCache.ContainsKey).SelectMany(t => _apiTermCache[t])
-                .GroupBy(f => f.Title.Trim(), StringComparer.OrdinalIgnoreCase)
+            // Each food keeps the search word it came from, so the list can show one per dish type
+            return terms.Where(_apiTermCache.ContainsKey)
+                .SelectMany(t => _apiTermCache[t].Select(f => (Term: t, Food: f)))
+                .GroupBy(x => x.Food.Title.Trim(), StringComparer.OrdinalIgnoreCase)
                 .Select(g => g.First())
                 .ToList();
         }
 
-        // Database foods sized to the target (1 to 4 servings), closest to the calorie target and protein goal
-        private static IEnumerable<FoodOption> PickApiFoods(List<FoodItem> items, int target, int proteinGoal,
+        // Runnable on foot: under 100 km and an average under 25 km/h
+        private static bool IsPlausibleRun(RunSession r) =>
+            r.DistanceKm <= 100 && (r.Duration.TotalHours <= 0 || r.DistanceKm / r.Duration.TotalHours <= 25);
+
+        private const int MaxServings = 3;          // 4 bowls of rice or 3 packs of noodles isn't a meal
+        private const double GoodProteinShare = 0.20; // ~20% of calories from protein suits recovery
+
+        // Healthier recovery picks from the database: sized to the target (1 to 3 servings), ranked by how
+        // close they get to the calories, the protein goal and a decent protein share; one dish per search word
+        private static IEnumerable<FoodOption> PickApiFoods(List<(string Term, FoodItem Food)> items, int target, int proteinGoal,
             IEnumerable<string> exclude, int count, bool shuffle)
         {
             if (count <= 0) return Enumerable.Empty<FoodOption>();
             var skip = exclude.Where(s => !string.IsNullOrWhiteSpace(s)).ToList();
 
             return items
-                .Where(f => f.Calories > 0 && !RecoveryFoods.IsNotAMeal(f.Title))
-                .Where(f => !skip.Any(s => f.Title.Contains(s, StringComparison.OrdinalIgnoreCase)
-                                        || s.Contains(f.Title, StringComparison.OrdinalIgnoreCase)))
-                .Select(f =>
+                .Where(x => x.Food.Calories > 0 && !RecoveryFoods.IsNotAMeal(x.Food.Title))
+                .Where(x => !skip.Any(s => x.Food.Title.Contains(s, StringComparison.OrdinalIgnoreCase)
+                                        || s.Contains(x.Food.Title, StringComparison.OrdinalIgnoreCase)))
+                .Select(x =>
                 {
-                    var servings = Math.Clamp((int)Math.Round(target / (double)f.Calories), 1, 4);
+                    var f = x.Food;
+                    var servings = Math.Clamp((int)Math.Round(target / (double)f.Calories), 1, MaxServings);
                     var kcal = f.Calories * servings;
                     var protein = f.Protein * servings;
+
+                    // Calories close to the target, protein close to the goal, and not mostly carbs/fat
+                    var proteinShare = protein.HasValue && kcal > 0 ? protein.Value * 4 / kcal : 0;
                     var score = Math.Abs(kcal - target) / (double)target
-                              + (protein.HasValue ? 0.5 * Math.Abs(protein.Value - proteinGoal) / Math.Max(proteinGoal, 1) : 0.35)
+                              + (protein.HasValue ? 0.6 * Math.Abs(protein.Value - proteinGoal) / Math.Max(proteinGoal, 1) : 0.8)
+                              + Math.Max(0, GoodProteinShare - proteinShare) * 3
                               + (shuffle ? Random.Shared.NextDouble() * 0.3 : 0);
-                    return (Food: f, Servings: servings, Kcal: kcal, Score: score);
+                    return (x.Term, Food: f, Servings: servings, Kcal: kcal, Score: score);
                 })
                 .Where(x => Math.Abs(x.Kcal - target) <= target * 0.35)
                 .OrderBy(x => x.Score)
-                // One entry per dish name, so five brands of the same adobo don't crowd the list
+                // Variety: the best match for each search word, then one entry per dish name
+                .GroupBy(x => x.Term)
+                .Select(g => g.First())
                 .GroupBy(x => TidyName(x.Food.Title).ToLowerInvariant())
                 .Select(g => g.First())
+                .OrderBy(x => x.Score)
                 .Take(count)
                 .Select(x => new FoodOption
                 {

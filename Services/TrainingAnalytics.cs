@@ -2,37 +2,33 @@ namespace RunWise.Services;
 
 public enum HeartRateZone { Easy, FatBurn, Cardio, Peak }
 
-// Seconds spent in each zone, plus the max heart rate the zones were based on
+
 public sealed record ZoneBreakdown(IReadOnlyDictionary<HeartRateZone, double> Seconds, int MaxHeartRate)
 {
     public double TotalSeconds => Seconds.Values.Sum();
     public double Share(HeartRateZone zone) => TotalSeconds > 0 ? Seconds[zone] / TotalSeconds : 0;
 }
 
-// A run reduced to what the weekly charts need
 public sealed record RunTotals(DateTime LocalStart, double DistanceKm, TimeSpan Duration, int Calories);
 
-// One week (7 days ending on End) of running. Pace only uses runs with a believable pace,
-// so a GPS jump (or a forgotten stop) doesn't turn the week's pace into nonsense.
 public sealed record WeekTotals(DateTime Start, DateTime End, double DistanceKm, TimeSpan Time, int Calories, int Runs,
                                 double PacedKm = 0, double PacedMinutes = 0)
 {
-    // Minutes per km over the week's believable runs; null when there are none
+   
     public double? PaceMinPerKm => PacedKm >= 0.1 ? PacedMinutes / PacedKm : null;
 }
 
-// Pure calculations for the analytics page (no MAUI), so they can be unit-tested
+
 public static class TrainingAnalytics
 {
-    // Zones as a share of max heart rate
+  
     public const double FatBurnFrom = 0.60, CardioFrom = 0.70, PeakFrom = 0.85;
 
-    // Longest gap between two readings that still counts as continuous (watches sample every 1-10 s)
+
     private static readonly TimeSpan MaxGap = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan LastReading = TimeSpan.FromSeconds(5);
 
-    // Tanaka formula (208 − 0.7 × age), raised to the highest heart rate actually seen on runs,
-    // because a real reading beats an estimate. 190 when neither is known.
+   
     public static int EstimateMaxHeartRate(int? age, int? highestSeenOnRuns)
     {
         int? estimate = age is > 0 and < 120 ? (int)Math.Round(208 - 0.7 * age.Value) : null;
@@ -50,7 +46,7 @@ public static class TrainingAnalytics
              : HeartRateZone.Easy;
     }
 
-    // Each reading counts until the next one (at most 30 s, so watch gaps don't inflate a zone)
+
     public static ZoneBreakdown TimeInZones(IEnumerable<IReadOnlyList<(DateTime Time, int Bpm)>> runs, int maxHeartRate)
     {
         var seconds = Enum.GetValues<HeartRateZone>().ToDictionary(z => z, _ => 0.0);
@@ -68,7 +64,7 @@ public static class TrainingAnalytics
         return new ZoneBreakdown(seconds, maxHeartRate);
     }
 
-    // The last `count` 7-day blocks, oldest first, the newest ending today
+
     public static List<WeekTotals> Weeks(IEnumerable<RunTotals> runs, DateTime today, int count)
     {
         var list = runs.ToList();
@@ -90,8 +86,7 @@ public static class TrainingAnalytics
         return weeks;
     }
 
-    // Same bounds as the injury risk engine: faster than 2:30 /km is a GPS jump, slower than 15:00 /km
-    // is mostly standing still or a forgotten stop. Very short runs are too noisy to count.
+
     public const double FastestPace = 2.5, SlowestPace = 15;
     public static bool HasBelievablePace(RunTotals r)
     {
@@ -100,8 +95,6 @@ public static class TrainingAnalytics
         return pace >= FastestPace && pace <= SlowestPace;
     }
 
-    // How much faster the latest week with runs is than the earliest one, e.g. 0.10 = 10% faster.
-    // Null with fewer than 2 weeks that have runs.
     public static double? PaceChange(IReadOnlyList<WeekTotals> weeks)
     {
         var paced = weeks.Where(w => w.PaceMinPerKm != null).ToList();
