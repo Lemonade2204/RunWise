@@ -43,6 +43,7 @@ namespace RunWise.Services
             {
                 EnsureChannels();
                 var channel = type is AppNotification.WeeklySummary or AppNotification.PersonalBest or AppNotification.Achievement
+                    or AppNotification.HeartRateLinked
                     ? ProgressChannelId : RemindersChannelId;
 
                 var open = Context.PackageManager?.GetLaunchIntentForPackage(Context.PackageName!);
@@ -63,7 +64,7 @@ namespace RunWise.Services
                 builder.SetContentText(body.Split('\n')[0]);
                 builder.SetStyle(new NotificationCompat.BigTextStyle().BigText(body));
                 builder.SetPriority(NotificationCompat.PriorityDefault);
-                builder.SetCategory(type is AppNotification.PersonalBest or AppNotification.Achievement
+                builder.SetCategory(type is AppNotification.PersonalBest or AppNotification.Achievement or AppNotification.HeartRateLinked
                     ? NotificationCompat.CategoryStatus : NotificationCompat.CategoryReminder);
                 builder.SetContentIntent(pending);
                 builder.SetAutoCancel(true);
@@ -99,7 +100,7 @@ namespace RunWise.Services
             if (manager.GetNotificationChannel(ProgressChannelId) == null)
                 manager.CreateNotificationChannel(new NotificationChannel(ProgressChannelId, "Progress", NotificationImportance.Default)
                 {
-                    Description = "Your weekly running summary, new personal bests and achievements."
+                    Description = "Your weekly running summary, new personal bests, achievements and heart rate added to your runs."
                 });
         }
     }

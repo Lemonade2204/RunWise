@@ -14,6 +14,15 @@
 		<Compile Include="..\..\Services\InjuryRisk\*.cs" Link="InjuryRisk\%(Filename)%(Extension)" />
 		<Compile Include="..\..\Services\TrainingAnalytics.cs" Link="Analytics\TrainingAnalytics.cs" />
 		<Compile Include="..\..\Services\Training\TrainingPlan.cs" Link="Training\TrainingPlan.cs" />
+		<Compile Include="..\..\Services\GpsFilter.cs" Link="Gps\GpsFilter.cs" />
+		<Compile Include="..\..\Services\GpsSignal.cs" Link="Gps\GpsSignal.cs" />
+		<Compile Include="..\..\Services\WatchRunImport.cs" Link="Watch\WatchRunImport.cs" />
+		<Compile Include="..\..\Models\RunSession.cs" Link="Watch\RunSession.cs" />
+		<Compile Include="..\..\Services\ElevationTracker.cs" Link="Watch\ElevationTracker.cs" />
+		<Compile Include="..\..\Services\SpeedTracker.cs" Link="Watch\SpeedTracker.cs" />
+		<Compile Include="..\..\Models\Challenge.cs" Link="Challenge\Challenge.cs" />
+		<Compile Include="..\..\Models\ChallengeSummary.cs" Link="Challenge\ChallengeSummary.cs" />
+		<Compile Include="..\..\Models\ChallengeNudge.cs" Link="Challenge\ChallengeNudge.cs" />
 	</ItemGroup>
 
 	<ItemGroup>

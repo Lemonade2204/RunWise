@@ -72,7 +72,6 @@ namespace RunWise.ViewModels
         private readonly RunTrackerService _runTracker =
             IPlatformApplication.Current?.Services.GetService<RunTrackerService>() ?? new RunTrackerService();
         private bool _isLoadingRuns;
-        private bool _isLinking;
         private bool _hasRuns;
         private HeartRateRange _range = HeartRateRange.Day;
         private DateTime _selectedDate = DateTime.Today;
@@ -110,7 +109,8 @@ namespace RunWise.ViewModels
                 IsRefreshing = false;
             });
             SeeAllRunsCommand = new Command(async () => await Shell.Current.GoToAsync("//history"));
-            LinkRunsCommand = new Command(async () => await LinkRunsAsync(), () => !IsLinking);
+            // Heart rate attached in the background shows up here without a manual refresh
+            HeartRateAutoLink.Linked += _ => MainThread.BeginInvokeOnMainThread(async () => await LoadRunsAsync());
             OpenRunCommand = new Command<HeartRateRunRow>(async row =>
             {
                 if (row != null) await Shell.Current.GoToAsync($"rundetails?runId={Uri.EscapeDataString(row.RunId)}");
@@ -126,19 +126,6 @@ namespace RunWise.ViewModels
         public ICommand RefreshCommand { get; }
         public ICommand SeeAllRunsCommand { get; }
         public ICommand OpenRunCommand { get; }
-        public Command LinkRunsCommand { get; }
-
-        public bool IsLinking
-        {
-            get => _isLinking;
-            private set
-            {
-                if (!Set(ref _isLinking, value)) return;
-                OnPropertyChanged(nameof(LinkButtonText));
-                LinkRunsCommand.ChangeCanExecute();
-            }
-        }
-        public string LinkButtonText => _isLinking ? "Connecting…" : "Connect heart rate to run";
 
         // Bound two-way to the RefreshView's pull-to-refresh spinner
         public bool IsRefreshing { get => _isRefreshing; set => Set(ref _isRefreshing, value); }
@@ -248,6 +235,9 @@ namespace RunWise.ViewModels
             _isLoadingRuns = true;
             try
             {
+                // Saves heart rate for runs the watch has synced since (and notifies about them)
+                await HeartRateAutoLink.LinkPendingAsync();
+
                 var runs = (await _runTracker.GetAllRunsAsync())
                     .OrderByDescending(r => r.LocalStartTime)
                     .Take(MaxRecentRuns)
@@ -279,61 +269,6 @@ namespace RunWise.ViewModels
             {
                 _isLoadingRuns = false;
             }
-        }
-
-        // Matches the Health Connect readings to each run in the shown period by time,
-        // and saves the run's avg / max / min bpm to the database
-        private async Task LinkRunsAsync()
-        {
-            if (IsLinking) return;
-            if (!await _service.CanReadAsync())
-            {
-                await ConnectAsync();
-                return;
-            }
-
-            IsLinking = true;
-            string title, message;
-            try
-            {
-                var (start, end) = GetPeriod();
-                var runs = (await _runTracker.GetAllRunsAsync() ?? new List<RunSession>())
-                    .Where(r => r.LocalStartTime >= start && r.LocalStartTime < end)
-                    .ToList();
-
-                int linked = 0, failed = 0;
-                foreach (var run in runs)
-                {
-                    var readings = await _service.ReadRunHeartRateAsync(run);
-                    if (readings.Count == 0) continue;
-                    // Already saved with the same values counts as linked too
-                    if (HeartRateService.ApplyStats(run, readings) && !await _runTracker.SaveHeartRateAsync(run))
-                        failed++;
-                    else
-                        linked++;
-                }
-
-                var period = _range == HeartRateRange.Day ? "this day" : $"this {_range.ToString().ToLowerInvariant()}";
-                if (runs.Count == 0)
-                    (title, message) = ("No runs", $"There are no runs {period} to connect heart rate to.");
-                else if (failed > 0)
-                    (title, message) = ("Couldn't save", $"Heart rate was found for {linked + failed} run(s), but {failed} couldn't be saved. Check your connection and try again.");
-                else if (linked == 0)
-                    (title, message) = ("No heart rate", "Health Connect has no heart rate readings during your runs yet. If your watch hasn't synced, try again later.");
-                else
-                    (title, message) = ("Heart rate connected", $"Saved heart rate for {linked} of {runs.Count} run(s) {period}.");
-            }
-            catch (Exception ex)
-            {
-                (title, message) = ("Couldn't connect heart rate", ex.Message);
-            }
-            finally
-            {
-                IsLinking = false;
-            }
-
-            await LoadRunsAsync();
-            await Shell.Current.DisplayAlert(title, message, "OK");
         }
 
         private async Task ConnectAsync()

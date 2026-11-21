@@ -34,7 +34,8 @@ public partial class RunViewModel : ObservableObject
 	private readonly RunTrackerService _trackerService;
 	private readonly Stopwatch _stopwatch = new();
 	private readonly System.Timers.Timer _uiTimer;
-	private Location? _lastLocation;
+	// Drops bad fixes, smooths the rest and decides when a step counts as distance
+	private readonly GpsFilter _gps = new();
 	private bool _isListening = false;
 
 	private readonly OpenRouterService _openRouterService;
@@ -44,7 +45,8 @@ public partial class RunViewModel : ObservableObject
 	private int? _latestBpm;
 
 	// Health Connect: live heart rate while running, and saving the finished run
-	private const string HealthPermissionsAskedKey = "hc_run_permissions_asked";
+	// v2: asked once more so existing users also see the new background read permission
+	private const string HealthPermissionsAskedKey = "hc_run_permissions_asked_v2";
 	private const int HeartRatePollSeconds = 15;
 	private static readonly TimeSpan MaxHeartRateAge = TimeSpan.FromMinutes(2);
 	private readonly HeartRateService _heartRate = new();
@@ -88,7 +90,6 @@ public partial class RunViewModel : ObservableObject
 
 	// top speed from GPS speed readings, averaged over a few readings to ignore spikes
 	private readonly SpeedTracker _speed = new();
-	private DateTimeOffset? _lastFixTime;
 
 	[ObservableProperty]
 	private double maxSpeedKmh = 0;
@@ -236,10 +237,9 @@ public partial class RunViewModel : ObservableObject
 		CurrentHeartRate = "--";
 		_secondsSinceHeartRatePoll = 0;
 		_ = RefreshHeartRateAsync();
-		_lastLocation = null;
+		_gps.Reset();
 		_elevation.Reset();
 		_speed.Reset();
-		_lastFixTime = null;
 		ElapsedTime = TimeSpan.Zero;
 		DistanceKm = 0;
 		ElevationGainMeters = 0;
@@ -282,6 +282,8 @@ public partial class RunViewModel : ObservableObject
 			_uiTimer.Start();
 			_coach.AnnounceResumed();
 			RunBackground.Update(BackgroundText());
+			// Start a new segment so walking around during the pause isn't counted
+			_gps.Reset();
 			await StartLocationUpdates();
 		}
 		else
@@ -328,6 +330,8 @@ public partial class RunViewModel : ObservableObject
 			await _trackerService.SaveRunAsync(_currentRun);
 			await SaveToHealthConnectAsync(_currentRun);
 			_ = RecalculateRiskAsync(_currentRun);
+			// The watch usually syncs a few minutes later: attach its heart rate then, on its own
+			if (_currentRun.AvgHeartRate == null) HeartRateAutoLink.AfterRun();
 
 			RunHistory.Insert(0, _currentRun);
 			_currentRun = null;
@@ -431,14 +435,16 @@ public partial class RunViewModel : ObservableObject
 		}
 	}
 
-	// Heart rate stats go into the saved run. A watch that hasn't synced yet leaves them empty;
-	// the run details page fills them in later.
+	// Heart rate stats go into the saved run when the watch has already synced the whole run.
+	// Otherwise they stay empty and HeartRateAutoLink fills them in once it has.
 	private async Task ApplyHeartRateAsync(RunSession run)
 	{
 		try
 		{
 			if (!await _heartRate.CanReadAsync()) return;
-			HeartRateService.ApplyStats(run, await _heartRate.ReadRunHeartRateAsync(run));
+			var readings = await _heartRate.ReadRunHeartRateAsync(run);
+			if (HeartRateAutoLink.IsComplete(run, readings, DateTime.Now))
+				HeartRateService.ApplyStats(run, readings);
 		}
 		catch (Exception ex)
 		{
@@ -465,20 +471,24 @@ public partial class RunViewModel : ObservableObject
 
 		try
 		{
+			// Only centres the map: the last known location can be minutes old and far away,
+			// so it never goes into the route or the distance
 			var last = await Geolocation.Default.GetLastKnownLocationAsync();
 			if (last != null)
-			{
 				OnFirstLocationFixed?.Invoke(last.Latitude, last.Longitude);
-				if (_currentRun != null)
-				{
-					//_currentRun.RoutePoints.Add((last.Latitude, last.Longitude));
-					_currentRun.RoutePoints.Add(new RoutePoint { Latitude = last.Latitude, Longitude = last.Longitude });
-				}
+
+			// Shared with the Run page preview, so GPS is usually already locked on and keeps running
+			LocationHub.FixReceived += OnLocationChanged;
+			_isListening = await LocationHub.AcquireAsync(LocationHolder);
+			if (!_isListening)
+			{
+				LocationHub.FixReceived -= OnLocationChanged;
+				return;
 			}
 
-			var listenRequest = new GeolocationListeningRequest(GeolocationAccuracy.Best);
-			Geolocation.Default.LocationChanged += OnLocationChanged;
-			_isListening = await Geolocation.Default.StartListeningForegroundAsync(listenRequest);
+			// Start the route from the position the preview already has, instead of waiting for the next fix
+			if (LocationHub.FreshFix(TimeSpan.FromSeconds(5)) is { } warm)
+				OnLocationChanged(warm);
 		}
 		catch (Exception ex)
 		{
@@ -486,16 +496,19 @@ public partial class RunViewModel : ObservableObject
 		}
 	}
 
+	private const string LocationHolder = "run";
+
 	private async Task StopLocationUpdates()
 	{
 		if (!_isListening) return;
 
-		Geolocation.Default.LocationChanged -= OnLocationChanged;
-		Geolocation.Default.StopListeningForeground();
+		LocationHub.FixReceived -= OnLocationChanged;
+		LocationHub.Release(LocationHolder);
 		_isListening = false;
+		await Task.CompletedTask;
 	}
 
-	private void OnLocationChanged(object? sender, GeolocationLocationChangedEventArgs e)
+	private void OnLocationChanged(LocationFix location)
 	{
 		MainThread.BeginInvokeOnMainThread(async () =>
 		{
@@ -504,27 +517,21 @@ public partial class RunViewModel : ObservableObject
 		  {
 			if (_currentRun == null) return;
 
-			var lat = e.Location.Latitude;
-			var lon = e.Location.Longitude;
+			if (IsPaused) return;
+
+			var fix = new GpsFix(location.Latitude, location.Longitude, location.AccuracyMeters, location.Time);
+			var step = _gps.Add(fix, DateTimeOffset.UtcNow);
+			// Too inaccurate, too old or an impossible jump
+			if (!step.Accepted) return;
 
 			// only keep altitude when the fix is accurate enough vertically
-			double? altitude = ElevationTracker.IsUsable(e.Location.Altitude, e.Location.VerticalAccuracy)
-				? e.Location.Altitude
+			double? altitude = ElevationTracker.IsUsable(location.Altitude, location.VerticalAccuracyMeters)
+				? location.Altitude
 				: null;
 
 			// GPS speed (m/s) when the phone gives it, otherwise distance / time since the last fix
-			double? speedKmh = e.Location.Speed * 3.6;
-			if (speedKmh == null && _lastLocation != null && _lastFixTime is DateTimeOffset lastTime)
-			{
-				var seconds = (e.Location.Timestamp - lastTime).TotalSeconds;
-				if (seconds > 0)
-					speedKmh = DistanceBetween(_lastLocation.Latitude, _lastLocation.Longitude, lat, lon) / seconds * 3.6;
-			}
-			if (!SpeedTracker.IsUsable(speedKmh, e.Location.Accuracy)) speedKmh = null;
-			_lastFixTime = e.Location.Timestamp;
-
-			//_currentRun.RoutePoints.Add((lat, lon));
-			_currentRun.RoutePoints.Add(new RoutePoint { Latitude = lat, Longitude = lon, Altitude = altitude, Speed = speedKmh });
+			double? speedKmh = (location.SpeedMps ?? step.ImpliedSpeedMps) * 3.6;
+			if (!SpeedTracker.IsUsable(speedKmh, location.AccuracyMeters)) speedKmh = null;
 
 			_elevation.Add(altitude);
 			ElevationGainMeters = _elevation.GainMeters;
@@ -532,43 +539,31 @@ public partial class RunViewModel : ObservableObject
 			_speed.Add(speedKmh);
 			MaxSpeedKmh = _speed.MaxKmh;
 
-			if (_lastLocation != null)
-			{
-				double distance = DistanceBetween(
-					_lastLocation.Latitude, _lastLocation.Longitude,
-					lat, lon);
+			// The first fix of a run (or after resuming) starts the route; after that only real
+			// movement is added, so GPS jitter while standing still adds no distance or zigzags
+			var isFirstPoint = _currentRun.RoutePoints.Count == 0;
+			if (!step.Moved && !isFirstPoint) return;
 
-				DistanceKm += distance / 1000.0;
-				_currentRun.DistanceMeters += distance;
+			_currentRun.RoutePoints.Add(new RoutePoint { Latitude = step.Latitude, Longitude = step.Longitude, Altitude = altitude, Speed = speedKmh });
+
+			if (step.Moved)
+			{
+				DistanceKm += step.DistanceMeters / 1000.0;
+				_currentRun.DistanceMeters += step.DistanceMeters;
 				UpdatePace();
 
 				// Voice coach: announces a split each time the chosen interval is passed
 				_coach.OnProgress(DistanceKm, _stopwatch.Elapsed, _latestBpm);
 			}
 
-
-			_lastLocation = new Location(lat, lon);
-
 			if (OnLocationUpdated != null)
-				await OnLocationUpdated.Invoke(lat, lon);
+				await OnLocationUpdated.Invoke(step.Latitude, step.Longitude);
 		  }
 		  catch (Exception ex)
 		  {
 			Debug.WriteLine($"Run location update failed: {ex.Message}");
 		  }
 		});
-	}
-
-	private double DistanceBetween(double lat1, double lon1, double lat2, double lon2)
-	{
-		double R = 6371000;
-		double dLat = (lat2 - lat1) * Math.PI / 180.0;
-		double dLon = (lon2 - lon1) * Math.PI / 180.0;
-		double a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
-				   Math.Cos(lat1 * Math.PI / 180.0) * Math.Cos(lat2 * Math.PI / 180.0) *
-				   Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
-		double c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
-		return R * c;
 	}
 
 }

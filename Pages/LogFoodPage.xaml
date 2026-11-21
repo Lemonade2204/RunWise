@@ -74,6 +74,51 @@
                     </Grid>
                 </Border>
             </DataTemplate>
+
+            <!-- A food recognised in a photo: name and portion left, calories and Add right, tags below -->
+            <DataTemplate x:Key="PhotoFoodTemplate" x:DataType="vm:FoodOption">
+                <Border BackgroundColor="White" Stroke="{StaticResource CardStroke}" StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16" Padding="14,12">
+                    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="12" RowSpacing="8">
+                        <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                            <Label Text="{Binding Title}" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource TextDark}"
+                                   LineBreakMode="TailTruncation" />
+                            <Label Text="{Binding PortionShort}" FontSize="12" TextColor="{StaticResource TextMuted}"
+                                   LineBreakMode="TailTruncation" MaxLines="1" />
+                        </VerticalStackLayout>
+
+                        <HorizontalStackLayout Grid.Column="1" Spacing="10" VerticalOptions="Center">
+                            <VerticalStackLayout Spacing="0" VerticalOptions="Center">
+                                <Label Text="{Binding Calories, StringFormat='{0:N0}'}" FontSize="17" FontAttributes="Bold"
+                                       TextColor="{StaticResource TextDark}" HorizontalOptions="End" />
+                                <Label Text="kcal" FontSize="10" TextColor="{StaticResource TextMuted}" HorizontalOptions="End" />
+                            </VerticalStackLayout>
+                            <Button Text="Add" Clicked="OnAddFoodClicked" BackgroundColor="{StaticResource Primary}" TextColor="White"
+                                    FontAttributes="Bold" FontSize="13" CornerRadius="10" HeightRequest="36" Padding="14,0"
+                                    VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+
+                        <!-- Tags + database shortcut -->
+                        <HorizontalStackLayout Grid.Row="1" Grid.ColumnSpan="2" Spacing="6">
+                            <Border BackgroundColor="#F1ECFF" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="7,2"
+                                    VerticalOptions="Center">
+                                <Label Text="✦ AI estimate" FontSize="10" FontAttributes="Bold" TextColor="#6A4BDE" />
+                            </Border>
+                            <Border IsVisible="{Binding IsLowConfidence}" BackgroundColor="#FFF4E5" StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 8" Padding="7,2" VerticalOptions="Center">
+                                <Label Text="Not sure" FontSize="10" FontAttributes="Bold" TextColor="#8A5300" />
+                            </Border>
+                            <Border BackgroundColor="{StaticResource PrimarySoft}" StrokeThickness="0" StrokeShape="RoundRectangle 8"
+                                    Padding="7,2" VerticalOptions="Center">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnSearchPhotoFoodTapped" CommandParameter="{Binding Title}" />
+                                </Border.GestureRecognizers>
+                                <Label Text="Search database" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource Primary}" />
+                            </Border>
+                        </HorizontalStackLayout>
+                    </Grid>
+                </Border>
+            </DataTemplate>
         </ResourceDictionary>
     </ContentPage.Resources>
 
@@ -173,7 +218,104 @@
 
                         <!-- ============ SEARCH FOODS ============ -->
                         <VerticalStackLayout IsVisible="{Binding IsSearchMode}" Spacing="10">
-                            <Label Text="Search a food" Style="{StaticResource FieldLabel}" />
+                            <!-- ===== Snap your meal (before a photo is taken) ===== -->
+                            <Border IsVisible="{Binding NoPhoto}" StrokeThickness="0" StrokeShape="RoundRectangle 18" Padding="16">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#4A6CF7" Offset="0" />
+                                        <GradientStop Color="#6A4BDE" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <VerticalStackLayout Spacing="12">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                        <Border WidthRequest="44" HeightRequest="44" BackgroundColor="#33FFFFFF" StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 22" VerticalOptions="Center">
+                                            <Path WidthRequest="22" HeightRequest="22" Aspect="Uniform" HorizontalOptions="Center" VerticalOptions="Center"
+                                                  Stroke="White" StrokeThickness="1.8" StrokeLineCap="Round" StrokeLineJoin="Round"
+                                                  Data="M4 8 A2 2 0 0 1 6 6 H8 L9.5 4 H14.5 L16 6 H18 A2 2 0 0 1 20 8 V18 A2 2 0 0 1 18 20 H6 A2 2 0 0 1 4 18 Z M12 9.5 A3.5 3.5 0 1 0 12.01 9.5 Z" />
+                                        </Border>
+                                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                            <Label Text="Snap your meal" FontSize="16" FontAttributes="Bold" TextColor="White" />
+                                            <Label Text="Take a photo and RunWise recognises the food and its calories."
+                                                   FontSize="12" TextColor="#E6E9FF" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                        <Button Text="Camera" Clicked="OnCameraClicked" BackgroundColor="White" TextColor="#4A6CF7"
+                                                FontAttributes="Bold" FontSize="14" CornerRadius="12" HeightRequest="44" />
+                                        <Button Grid.Column="1" Text="Gallery" Clicked="OnGalleryClicked" BackgroundColor="#33FFFFFF"
+                                                TextColor="White" FontAttributes="Bold" FontSize="14" CornerRadius="12" HeightRequest="44" />
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!-- ===== Photo result ===== -->
+                            <Border IsVisible="{Binding HasPhoto}" BackgroundColor="White" Stroke="{StaticResource CardStroke}"
+                                    StrokeThickness="1" StrokeShape="RoundRectangle 18" Padding="0">
+                                <VerticalStackLayout Spacing="0">
+                                    <!-- Photo, dimmed with a status while it is being recognised -->
+                                    <Grid HeightRequest="170">
+                                        <Border StrokeThickness="0" StrokeShape="RoundRectangle 18,18,0,0">
+                                            <Image Source="{Binding Photo}" Aspect="AspectFill" />
+                                        </Border>
+                                        <Border IsVisible="{Binding IsRecognizing}" BackgroundColor="#991B2237" StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 18,18,0,0">
+                                            <VerticalStackLayout Spacing="10" VerticalOptions="Center" HorizontalOptions="Center">
+                                                <ActivityIndicator IsRunning="{Binding IsRecognizing}" Color="White" HeightRequest="30" WidthRequest="30" />
+                                                <Label Text="Recognising your food…" FontSize="14" FontAttributes="Bold" TextColor="White" />
+                                            </VerticalStackLayout>
+                                        </Border>
+                                        <!-- Retake / remove -->
+                                        <HorizontalStackLayout Spacing="8" HorizontalOptions="End" VerticalOptions="Start" Margin="10">
+                                            <Border HeightRequest="34" Padding="12,0" BackgroundColor="#CC1B2237" StrokeThickness="0"
+                                                    StrokeShape="RoundRectangle 17" IsVisible="{Binding NotRecognizing}">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="OnRetakeTapped" />
+                                                </Border.GestureRecognizers>
+                                                <Label Text="Retake" FontSize="12" FontAttributes="Bold" TextColor="White" VerticalOptions="Center" />
+                                            </Border>
+                                            <Border WidthRequest="34" HeightRequest="34" BackgroundColor="#CC1B2237" StrokeThickness="0"
+                                                    StrokeShape="RoundRectangle 17" SemanticProperties.Description="Remove photo">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="OnClearPhotoTapped" />
+                                                </Border.GestureRecognizers>
+                                                <Path Data="M6 6 L14 14 M14 6 L6 14" WidthRequest="14" HeightRequest="14" Aspect="Uniform"
+                                                      HorizontalOptions="Center" VerticalOptions="Center"
+                                                      Stroke="White" StrokeThickness="2.2" StrokeLineCap="Round" />
+                                            </Border>
+                                        </HorizontalStackLayout>
+                                    </Grid>
+
+                                    <VerticalStackLayout Padding="14" Spacing="12" IsVisible="{Binding NotRecognizing}">
+                                        <!-- Summary: what is on the plate, total, add all -->
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding HasPhotoFoods}">
+                                            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                                <Label Text="{Binding PhotoDescription}" FontSize="15" FontAttributes="Bold"
+                                                       TextColor="{StaticResource TextDark}" IsVisible="{Binding HasPhotoDescription}" />
+                                                <Label Text="{Binding PhotoTotalText}" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                                            </VerticalStackLayout>
+                                            <Button Grid.Column="1" Text="Add all" Clicked="OnAddAllPhotoFoodsClicked"
+                                                    BackgroundColor="{StaticResource PrimarySoft}" TextColor="{StaticResource Primary}"
+                                                    FontAttributes="Bold" FontSize="13" CornerRadius="12" HeightRequest="38" Padding="14,0"
+                                                    VerticalOptions="Center" IsVisible="{Binding HasSeveralPhotoFoods}" />
+                                        </Grid>
+
+                                        <!-- Nothing found / error -->
+                                        <Border IsVisible="{Binding HasPhotoMessage}" BackgroundColor="#FFF4E5" StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 12" Padding="12,10">
+                                            <Label Text="{Binding PhotoMessage}" FontSize="13" TextColor="#8A5300" />
+                                        </Border>
+
+                                        <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding PhotoFoods}"
+                                                             BindableLayout.ItemTemplate="{StaticResource PhotoFoodTemplate}" />
+
+                                        <Label Text="Calories are estimated from the photo, so check the portion. Tap Search database for exact numbers."
+                                               FontSize="11" TextColor="{StaticResource TextMuted}" IsVisible="{Binding HasPhotoFoods}" />
+                                    </VerticalStackLayout>
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <Label Text="Or search a food" Style="{StaticResource FieldLabel}" />
                             <Border Style="{StaticResource Field}">
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
                                     <Path WidthRequest="18" HeightRequest="18" Aspect="Uniform" VerticalOptions="Center"

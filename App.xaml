@@ -5,7 +5,7 @@
              xmlns:controls="clr-namespace:RunWise.Controls"
              x:Class="RunWise.App">
     <Application.Resources>
-        <ResourceDictionary>
+        <ResourceDictionary>    
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
@@ -15,7 +15,7 @@
                  The bottom bar overlays the content so its raised Run button can float above it. -->
             <ControlTemplate x:Key="BottomNavPageTemplate">
                 <Grid RowDefinitions="Auto,*"
-                      RowSpacing="0"
+                      RowSpacing="0" 
                       BackgroundColor="{Binding BackgroundColor, Source={RelativeSource TemplatedParent}}">
                     <controls:TopBar Grid.Row="0" />
                     <ContentPresenter Grid.Row="1" Margin="0,0,0,64" />

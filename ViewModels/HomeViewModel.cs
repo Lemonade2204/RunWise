@@ -69,8 +69,15 @@ public partial class HomeViewModel : ObservableObject
     public Color MonthTabColor => TabColor(StatsPeriod.Month);
     public Color MonthTabTextColor => TabTextColor(StatsPeriod.Month);
 
-    private Color TabColor(StatsPeriod p) => p == SelectedPeriod ? Color.FromArgb("#4A6CF7") : Colors.Transparent;
-    private Color TabTextColor(StatsPeriod p) => p == SelectedPeriod ? Colors.White : Color.FromArgb("#5B6275");
+    // selected tab is a white pill on the grey track
+    private Color TabColor(StatsPeriod p) => p == SelectedPeriod ? Colors.White : Colors.Transparent;
+    private Color TabTextColor(StatsPeriod p) => p == SelectedPeriod ? Color.FromArgb("#1B2237") : Color.FromArgb("#7C8496");
+
+    // Weekly mileage y axis: the busiest day at the top, half of it in the middle
+    [ObservableProperty]
+    private string axisTop = "";
+    [ObservableProperty]
+    private string axisMid = "";
 
     [ObservableProperty]
     private string statsDistance = "0 km";
@@ -131,12 +138,87 @@ public partial class HomeViewModel : ObservableObject
         public bool HasDistance => Kilometers > 0;
         public Color BarColor => IsToday ? Color.FromArgb("#4A6CF7") : Color.FromArgb("#A9B9FB");
         public Color TrackColor => IsToday ? Color.FromArgb("#E8EDFF") : Color.FromArgb("#F3F5FA");
+        // the chart draws with shapes, which take brushes
+        public Brush BarBrush => new SolidColorBrush(BarColor);
+        public Brush TrackBrush => new SolidColorBrush(TrackColor);
         public Color DayColor => IsToday ? Color.FromArgb("#4A6CF7") : Color.FromArgb("#9AA3B5");
         public FontAttributes DayFont => IsToday ? FontAttributes.Bold : FontAttributes.None;
     }
 
+    // ---------- Run Together challenge in progress (card at the top of Home) ----------
+
+    [ObservableProperty] private bool hasChallenge;
+    [ObservableProperty] private string challengeHeadline = "";
+    [ObservableProperty] private string challengeStatus = "";      // "LIVE · 2 days left"
+    [ObservableProperty] private string challengeLabel = "";       // "3-day challenge"
+    [ObservableProperty] private string challengeDayOf = "";       // "Day 1 of 3"
+    [ObservableProperty] private string challengeEnds = "";        // "Ends Mon 23 Nov, 6:04 PM"
+    [ObservableProperty] private double challengeProgress;
+    public ObservableCollection<RunWise.ViewModels.ChallengePlayerItem> ChallengePlayers { get; } = new();
+
+    // Only while a challenge is running; the lobby and finished ones live on the Run Together page
+    private async Task LoadChallengeAsync()
+    {
+        try
+        {
+            if (MauiProgram.Services.GetService(typeof(RunWise.Services.SupabaseDatabaseService)) is not RunWise.Services.SupabaseDatabaseService db)
+                return;
+            var (ok, _, challenge) = await db.GetLatestChallengeAsync();
+            var now = DateTimeOffset.UtcNow;
+            if (!ok || challenge == null || challenge.StateAt(now) != ChallengeState.Active)
+            {
+                await MainThread.InvokeOnMainThreadAsync(() => HasChallenge = false);
+                return;
+            }
+            var (ok2, _, standings) = await db.GetChallengeStandingsAsync(challenge.Id);
+            if (!ok2 || standings == null || standings.Count < 2) return;
+
+            var colors = ChallengeScore.Colors(standings);
+            var anyKm = standings.Any(s => s.DistanceKm > 0);
+            var items = ChallengeScore.Rank(standings).Select(p =>
+            {
+                var s = p.Runner;
+                var color = Color.FromArgb(colors[s.UserId]);
+                return new RunWise.ViewModels.ChallengePlayerItem
+                {
+                    Name = s.IsMe ? "You" : s.DisplayName,
+                    Initial = string.IsNullOrWhiteSpace(s.DisplayName) ? "?" : char.ToUpperInvariant(s.DisplayName.Trim()[0]).ToString(),
+                    Color = color,
+                    SoftColor = color.WithAlpha(0.18f),
+                    IsMe = s.IsMe,
+                    KmText = ChallengeScore.Km(s.DistanceKm),
+                    Bar = ChallengeScore.Bar(s, standings),
+                    Detail = s.RunCount == 0 ? "No runs yet"
+                        : $"{s.RunCount} run{(s.RunCount == 1 ? "" : "s")} · {RunWise.Models.ChallengeSummaryBuilder.Duration(s.DurationSeconds)}",
+                    PlaceText = anyKm ? ChallengeScore.Ordinal(p.Place) : "",
+                };
+            }).ToList();
+
+            var day = challenge.StartsAt is { } st ? Math.Clamp((int)Math.Floor((now - st).TotalDays) + 1, 1, challenge.DurationDays) : 1;
+            await MainThread.InvokeOnMainThreadAsync(() =>
+            {
+                ChallengeHeadline = ChallengeScore.Headline(standings, finished: false);
+                ChallengeStatus = $"LIVE  ·  {challenge.TimeLeftText(now)}";
+                ChallengeLabel = $"{challenge.DurationDays}-day challenge";
+                ChallengeDayOf = $"Day {day} of {challenge.DurationDays}";
+                ChallengeEnds = challenge.EndsAt is { } en ? $"Ends {en.LocalDateTime:ddd d MMM, h:mm tt}" : "";
+                ChallengeProgress = challenge.ProgressAt(now);
+                ChallengePlayers.Clear();
+                foreach (var item in items) ChallengePlayers.Add(item);
+                HasChallenge = true;
+            });
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Home challenge card failed: {ex.Message}");
+        }
+    }
+
     public async Task LoadDashboard()
     {
+        // the challenge card loads alongside the rest, without holding it up
+        _ = LoadChallengeAsync();
+
         var today = DateTime.Today;
         var hour = DateTime.Now.Hour;
         var salutation = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
@@ -186,13 +268,14 @@ public partial class HomeViewModel : ObservableObject
             var bars = Enumerable.Range(0, 7).Select(i =>
             {
                 var day = startOfWeek.AddDays(i);
-                var km = Math.Round(totals[i], 1);
+                // unrounded so a 0.05 km day still gets its bar and lines up with the axis
+                var km = totals[i];
                 return new DayBar
                 {
                     DayLabel = day.ToString("ddd", CultureInfo.InvariantCulture),
                     Kilometers = km,
                     // short runs still get a visible bar
-                    BarHeight = max > 0 && km > 0 ? Math.Max(10, km / max * ChartHeight) : 0,
+                    BarHeight = max > 0 && km > 0 ? Math.Clamp(km / max * ChartHeight, 10, ChartHeight) : 0,
                     DistanceLabel = km > 0 ? km.ToString("0.0") : "",
                     IsToday = day == today
                 };
@@ -205,7 +288,9 @@ public partial class HomeViewModel : ObservableObject
 
                 var weekKm = weekRuns.Sum(r => r.DistanceKm);
                 var weekTime = TimeSpan.FromSeconds(weekRuns.Sum(r => r.Duration.TotalSeconds));
-                WeekDistance = weekKm.ToString("0.0");                WeekSummary = weekRuns.Count == 0
+                // two decimals under 1 km, otherwise a 0.05 km week would round up to "0.1"
+                WeekDistance = weekKm == 0 ? "0" : weekKm < 1 ? weekKm.ToString("0.0#") : weekKm.ToString("0.0");
+                WeekSummary = weekRuns.Count == 0
                     ? "No runs yet this week"
                     : $"{weekRuns.Count} {(weekRuns.Count == 1 ? "run" : "runs")} · {FormatTime(weekTime)} · {weekRuns.Sum(r => r.Calories):N0} kcal";
 
@@ -216,6 +301,8 @@ public partial class HomeViewModel : ObservableObject
 
                 WeeklyBars.Clear();
                 foreach (var b in bars) WeeklyBars.Add(b);
+                AxisTop = max > 0 ? AxisText(max) : "";
+                AxisMid = max > 0 ? AxisText(max / 2) : "";
 
                 NoRuns = recentRun == null;
                 HasRecentRun = recentRun != null;
@@ -266,8 +353,14 @@ public partial class HomeViewModel : ObservableObject
     }
 
     // "1h 42m" or "35m"
+    // under a minute shows seconds, so a short run doesn't read "0m"
     private static string FormatTime(TimeSpan t) =>
-        t.TotalHours >= 1 ? $"{(int)t.TotalHours}h {t.Minutes}m" : $"{t.Minutes}m";
+        t.TotalHours >= 1 ? $"{(int)t.TotalHours}h {t.Minutes}m"
+        : t.TotalMinutes >= 1 ? $"{t.Minutes}m"
+        : $"{t.Seconds}s";
+
+    private static string AxisText(double km) =>
+        km >= 10 ? km.ToString("0") : km >= 1 ? km.ToString("0.#") : km.ToString("0.##");
 
     private static async Task<string?> GetUserNameAsync()
     {

@@ -7,6 +7,20 @@
     <Grid RowDefinitions="*, Auto">
         <WebView x:Name="MapWebView" Grid.Row="0" />
 
+        <!-- GPS status: searching (orange) -> weak (orange) -> ready (green), like Strava/Garmin -->
+        <Border x:Name="GpsPill" Grid.Row="0" HorizontalOptions="Center" VerticalOptions="Start" Margin="0,14,0,0"
+                BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="12,7"
+                IsVisible="False">
+            <Border.Shadow>
+                <Shadow Brush="Black" Opacity="0.15" Radius="8" Offset="0,2" />
+            </Border.Shadow>
+            <HorizontalStackLayout Spacing="8">
+                <Ellipse x:Name="GpsPillDot" WidthRequest="10" HeightRequest="10" Fill="#F5A623" VerticalOptions="Center" />
+                <Label x:Name="GpsPillLabel" Text="Searching for GPS…" FontSize="13" FontAttributes="Bold"
+                       TextColor="#1B2237" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+        </Border>
+
         <Border Grid.Row="1"
                 BackgroundColor="White"
                 StrokeThickness="0"

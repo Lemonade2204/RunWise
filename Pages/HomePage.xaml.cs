@@ -27,6 +27,10 @@ public partial class HomePage : ContentPage
 
     private async void OnStartRunTapped(object? sender, TappedEventArgs e) => await Shell.Current.GoToAsync("//run");
 
+    private async void OnTrendTapped(object? sender, TappedEventArgs e) => await Shell.Current.GoToAsync("//statistics");
+
+    private async void OnChallengeTapped(object? sender, TappedEventArgs e) => await Shell.Current.GoToAsync("//challenge");
+
     private async void OnEatenTapped(object? sender, TappedEventArgs e) => await Shell.Current.GoToAsync("//mealplanner");
 
     private async void OnRecentRunTapped(object? sender, TappedEventArgs e)

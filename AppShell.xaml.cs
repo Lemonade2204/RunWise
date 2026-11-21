@@ -21,6 +21,8 @@ namespace RunWise
             Routing.RegisterRoute("runfood", typeof(Pages.RunFoodRecommendationPage));
             Routing.RegisterRoute("notifications", typeof(Pages.NotificationsPage));
             Routing.RegisterRoute("mealplanner", typeof(Pages.MealPlannerPage));
+            Routing.RegisterRoute("challengesummary", typeof(Pages.ChallengeSummaryPage));
+            Routing.RegisterRoute("challengehistory", typeof(Pages.ChallengeHistoryPage));
         }
 
         protected override void OnNavigated(ShellNavigatedEventArgs args)
@@ -39,6 +41,7 @@ namespace RunWise
             SetDrawerState(AchievementsItem, AchievementsIcon, AchievementsLabel, route == "achievements");
             SetDrawerState(InjuryRiskItem, InjuryRiskIcon, InjuryRiskLabel, route == "injuryrisk");
             SetDrawerState(TrainingPlanItem, TrainingPlanIcon, TrainingPlanLabel, route == "trainingplan");
+            SetDrawerState(ChallengeItem, ChallengeIcon, ChallengeLabel, route == "challenge");
         }
 
         private static void SetDrawerState(Border item, Microsoft.Maui.Controls.Shapes.Path icon, Label label, bool active)
@@ -62,8 +65,10 @@ namespace RunWise
         {
             FlyoutIsPresented = false;
 
-            bool confirm = await DisplayAlert("Log Out", "Are you sure you want to log out?", "Log Out", "Cancel");
-            if (!confirm)
+            var page = CurrentPage ?? (Page)this;
+            if (!await RunWise.Controls.AppSheet.ConfirmAsync(page, "Log out?",
+                    "You'll need to sign in again to see your runs and challenges.",
+                    "Log out", "Stay signed in", danger: true, icon: RunWise.Controls.AppSheet.Icons.Logout))
                 return;
 
             try
@@ -72,7 +77,7 @@ namespace RunWise
             }
             catch (Exception ex)
             {
-                await DisplayAlert("Error", "Logout failed: " + ex.Message, "OK");
+                await RunWise.Controls.AppSheet.AlertAsync(page, "Couldn't log out", ex.Message, error: true);
             }
         }
 

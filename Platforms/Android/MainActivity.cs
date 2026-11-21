@@ -14,6 +14,10 @@ namespace RunWise
         private ActivityResultLauncher? _healthPermissionLauncher;
         private TaskCompletionSource<ICollection<string>>? _healthPermissionTcs;
 
+        // Health Connect's per-workout "allow access to this route?" screen
+        private ActivityResultLauncher? _routeLauncher;
+        private TaskCompletionSource<Java.Lang.Object?>? _routeTcs;
+
         protected override void OnCreate(Bundle? savedInstanceState)
         {
             base.OnCreate(savedInstanceState);
@@ -28,6 +32,20 @@ namespace RunWise
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Health Connect launcher unavailable: {ex.Message}");
+            }
+            try
+            {
+                _routeLauncher = RegisterForActivityResult(
+                    new AndroidX.Health.Connect.Client.Contracts.ExerciseRouteRequestContract(),
+                    new ResultCallback(result =>
+                    {
+                        _routeTcs?.TrySetResult(result);
+                        _routeTcs = null;
+                    }));
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Health Connect route launcher unavailable: {ex.Message}");
             }
 
             OpenNotificationRoute(Intent);
@@ -85,6 +103,16 @@ namespace RunWise
             _healthPermissionLauncher.Launch(set);
 
             return _healthPermissionTcs.Task;
+        }
+
+        // Asks the runner to allow one workout's route; the ExerciseRoute, or null when declined
+        public Task<Java.Lang.Object?> RequestExerciseRouteAsync(string exerciseSessionId)
+        {
+            if (_routeLauncher == null) return Task.FromResult<Java.Lang.Object?>(null);
+            _routeTcs?.TrySetResult(null);
+            _routeTcs = new TaskCompletionSource<Java.Lang.Object?>();
+            _routeLauncher.Launch(new Java.Lang.String(exerciseSessionId));
+            return _routeTcs.Task;
         }
 
         private void OnHealthPermissionResult(Java.Lang.Object? result)

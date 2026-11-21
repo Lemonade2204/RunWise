@@ -218,8 +218,9 @@ public partial class RunDetailsPage : ContentPage
             message = "Couldn't read heart rate: " + ex.Message;
         }
 
-        // Store the stats with the run once Health Connect has them (watches can sync after the run ends)
-        if (HeartRateService.ApplyStats(run, readings))
+        // Store the stats with the run once Health Connect has all of them (watches can sync after
+        // the run ends). A half-synced run is shown but not saved, so the auto-link still finishes it.
+        if (HeartRateService.ApplyStats(run, readings) && HeartRateAutoLink.IsComplete(run, readings, DateTime.Now))
             _ = _runService.SaveHeartRateAsync(run);
 
         // Without Health Connect access the stats saved with the run still show

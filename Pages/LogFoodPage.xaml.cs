@@ -35,6 +35,53 @@ public partial class LogFoodPage : ContentPage
         try { await Navigation.PopModalAsync(); } catch { }
     }
 
+    // ---------- Food photo ----------
+
+    private bool _pickingPhoto;
+    private bool _lastFromCamera = true;   // "Retake" uses the same source as last time
+
+    private async void OnCameraClicked(object? sender, EventArgs e) => await PickAndRecognizeAsync(camera: true);
+
+    private async void OnGalleryClicked(object? sender, EventArgs e) => await PickAndRecognizeAsync(camera: false);
+
+    private async void OnRetakeTapped(object? sender, TappedEventArgs e) => await PickAndRecognizeAsync(_lastFromCamera);
+
+    private async void OnAddAllPhotoFoodsClicked(object? sender, EventArgs e)
+    {
+        if (sender is Button b) b.IsEnabled = false;
+        try { await _vm.AddAllPhotoFoodsAsync(); }
+        catch (Exception ex) { await DisplayAlertAsync("Couldn't add food", ex.Message, "OK"); }
+        finally { if (sender is Button button) button.IsEnabled = true; }
+    }
+
+    private async Task PickAndRecognizeAsync(bool camera)
+    {
+        if (_pickingPhoto || _vm.IsRecognizing) return;
+        _pickingPhoto = true;
+        try
+        {
+            var file = await RunWise.Services.FoodPhotoService.PickAsync(camera);
+            if (file == null) return;   // cancelled
+            _lastFromCamera = camera;
+            await _vm.RecognizePhotoAsync(file);
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Couldn't use the photo", ex.Message, "OK");
+        }
+        finally
+        {
+            _pickingPhoto = false;
+        }
+    }
+
+    private void OnClearPhotoTapped(object? sender, TappedEventArgs e) => _vm.ClearPhoto();
+
+    private void OnSearchPhotoFoodTapped(object? sender, TappedEventArgs e)
+    {
+        if (e.Parameter is string name) _vm.SearchFor(name);
+    }
+
     private void OnMealChoiceTapped(object? sender, TappedEventArgs e)
     {
         if (e.Parameter is MealChoice choice) _vm.SelectedMeal = choice.Type;

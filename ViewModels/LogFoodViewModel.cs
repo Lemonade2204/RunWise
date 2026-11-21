@@ -39,6 +39,22 @@ namespace RunWise.ViewModels
         public int Servings { get; init; } = 1;
         public string Brand { get; init; } = string.Empty;
         public bool IsMine { get; init; }
+        // Estimated from a food photo by the AI, not from the food database
+        public bool IsPhotoEstimate { get; init; }
+        public bool IsLowConfidence { get; init; }
+
+        // "1 cup · 250 g" (photo results show the calories separately)
+        public string PortionShort
+        {
+            get
+            {
+                var m = string.IsNullOrWhiteSpace(Measurement) ? "1 serving" : Measurement.Trim();
+                if (Servings > 1) m = $"{Servings} × {m}";
+                return ServingAmount is double a && a > 0
+                    ? $"{m} · {a * Servings:0} {(string.IsNullOrWhiteSpace(ServingUnit) ? "g" : ServingUnit.Trim())}"
+                    : m;
+            }
+        }
 
         // The amount the calories are for: "1 large = 50 g", "100g", "2 × 1 cup = 316 g" when scaled;
         // brand in front when known ("Lucky Me · 1 pack = 60 g")
@@ -96,6 +112,7 @@ namespace RunWise.ViewModels
 
         public LogFoodViewModel(DateTime date, MealType meal, Func<Task>? onLogged = null)
         {
+            PhotoFoods.CollectionChanged += (_, _) => NotifyPhotoFoods();
             _store = MauiProgram.Services.GetService(typeof(MealStore)) as MealStore ?? new MealStore();
             _api = MauiProgram.Services.GetService(typeof(CalorieApiService)) as CalorieApiService;
             _runs = MauiProgram.Services.GetService(typeof(RunTrackerService)) as RunTrackerService ?? new RunTrackerService();
@@ -118,6 +135,153 @@ namespace RunWise.ViewModels
         public ObservableCollection<MealChoice> MealChoices { get; } = new ObservableCollection<MealChoice>();
         public ObservableCollection<FoodOption> Foods { get; } = new ObservableCollection<FoodOption>();
         public ObservableCollection<FoodOption> RunFoods { get; } = new ObservableCollection<FoodOption>();
+
+        // ---------- Food photo (Search tab) ----------
+
+        public ObservableCollection<FoodOption> PhotoFoods { get; } = new ObservableCollection<FoodOption>();
+
+        private ImageSource? _photo;
+        public ImageSource? Photo
+        {
+            get => _photo;
+            private set { _photo = value; OnPropertyChanged(nameof(Photo)); OnPropertyChanged(nameof(HasPhoto)); OnPropertyChanged(nameof(NoPhoto)); }
+        }
+        public bool HasPhoto => Photo != null;
+        public bool NoPhoto => Photo == null;
+
+        private bool _isRecognizing;
+        public bool IsRecognizing
+        {
+            get => _isRecognizing;
+            private set
+            {
+                _isRecognizing = value;
+                OnPropertyChanged(nameof(IsRecognizing));
+                OnPropertyChanged(nameof(NotRecognizing));
+                OnPropertyChanged(nameof(PhotoTitle));
+            }
+        }
+        public bool NotRecognizing => !IsRecognizing;
+
+        public bool HasPhotoFoods => PhotoFoods.Count > 0;
+        public bool HasSeveralPhotoFoods => PhotoFoods.Count > 1;
+
+        // "3 items · about 820 kcal in total"
+        public string PhotoTotalText
+        {
+            get
+            {
+                var total = PhotoFoods.Sum(f => f.Calories);
+                return PhotoFoods.Count == 1 ? $"About {total:N0} kcal" : $"{PhotoFoods.Count} items · about {total:N0} kcal in total";
+            }
+        }
+
+        private void NotifyPhotoFoods()
+        {
+            OnPropertyChanged(nameof(HasPhotoFoods));
+            OnPropertyChanged(nameof(HasSeveralPhotoFoods));
+            OnPropertyChanged(nameof(PhotoTotalText));
+        }
+
+        // Logs every food from the photo to the selected meal (one serving each)
+        public async Task AddAllPhotoFoodsAsync()
+        {
+            var foods = PhotoFoods.ToList();
+            if (foods.Count == 0) return;
+            foreach (var food in foods)
+            {
+                await LogAsync(new MealItem
+                {
+                    Name = food.Title,
+                    Calories = Math.Max(0, food.Calories),
+                    Type = SelectedMeal,
+                    Quantity = 1,
+                    Date = Date,
+                    Notes = string.IsNullOrWhiteSpace(food.PortionText) ? null : food.PortionText
+                });
+            }
+            StatusMessage = $"Added {foods.Count} foods ({foods.Sum(f => f.Calories):N0} kcal) to {SelectedMeal}";
+        }
+
+        private string _photoDescription = string.Empty;
+        public string PhotoDescription
+        {
+            get => _photoDescription;
+            private set { _photoDescription = value; OnPropertyChanged(nameof(PhotoDescription)); OnPropertyChanged(nameof(HasPhotoDescription)); }
+        }
+        public bool HasPhotoDescription => PhotoDescription.Length > 0;
+
+        private string _photoMessage = string.Empty;
+        public string PhotoMessage
+        {
+            get => _photoMessage;
+            private set { _photoMessage = value; OnPropertyChanged(nameof(PhotoMessage)); OnPropertyChanged(nameof(HasPhotoMessage)); }
+        }
+        public bool HasPhotoMessage => PhotoMessage.Length > 0;
+
+        public string PhotoTitle => IsRecognizing ? "Looking at your photo…" : "From your photo";
+
+        // Shrinks the photo, sends it, and shows each recognised food with its estimated calories
+        public async Task RecognizePhotoAsync(FileResult file)
+        {
+            PhotoFoods.Clear();
+            PhotoDescription = string.Empty;
+            PhotoMessage = string.Empty;
+            IsRecognizing = true;
+            try
+            {
+                var jpeg = await FoodPhotoService.PrepareAsync(file);
+                Photo = ImageSource.FromStream(() => new System.IO.MemoryStream(jpeg));
+
+                var result = await FoodPhotoService.RecognizeAsync(jpeg);
+                if (result.Error != null)
+                {
+                    PhotoMessage = result.Error;
+                    return;
+                }
+                if (result.Items.Count == 0)
+                {
+                    PhotoMessage = "No food found in this photo. Try a clearer photo from above, or search by name.";
+                    return;
+                }
+
+                PhotoDescription = result.Description;
+                foreach (var f in result.Items)
+                {
+                    PhotoFoods.Add(new FoodOption
+                    {
+                        Title = Capitalize(f.Name),
+                        Calories = f.Calories,
+                        Measurement = string.IsNullOrWhiteSpace(f.Portion) ? "1 serving" : f.Portion,
+                        ServingAmount = f.Grams,
+                        ServingUnit = f.Grams.HasValue ? "g" : string.Empty,
+                        IsPhotoEstimate = true,
+                        IsLowConfidence = f.Confidence == "low",
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                PhotoMessage = ex.Message;
+            }
+            finally
+            {
+                IsRecognizing = false;
+            }
+        }
+
+        public void ClearPhoto()
+        {
+            PhotoFoods.Clear();
+            Photo = null;
+            PhotoDescription = string.Empty;
+            PhotoMessage = string.Empty;
+        }
+
+        // Look the dish up in the food database instead of using the photo estimate
+        public void SearchFor(string name) => SearchText = name;
+
+        private static string Capitalize(string s) => s.Length == 0 ? s : char.ToUpper(s[0]) + s[1..];
 
         public ICommand SelectMealCommand { get; }
         public ICommand ShowSearchCommand { get; }

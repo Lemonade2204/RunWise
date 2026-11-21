@@ -30,17 +30,27 @@ namespace RunWise.Services
         public async Task<bool> CanReadAsync() =>
             GetStatus() == HealthConnectStatus.Available && await HasPermissionsAsync();
 
+        // True when Health Connect also lets RunWise read while the app is closed (needed to attach
+        // heart rate to runs from the background). Not every Health Connect version supports it.
+        public Task<bool> CanReadInBackgroundAsync() => CanReadInBackgroundCoreAsync();
+
         // Heart rate samples recorded while the run was in progress
         public async Task<List<HeartRateReading>> ReadRunHeartRateAsync(RunWise.Models.RunSession run)
         {
             var start = run.LocalStartTime;
-            // EndTime includes pauses, which Duration leaves out
+            var end = RunEnd(run);
+            if (end <= start) return new List<HeartRateReading>();
+            return await ReadHeartRateAsync(start, end);
+        }
+
+        // Local end time of a run. EndTime includes pauses, which Duration leaves out.
+        public static DateTime RunEnd(RunWise.Models.RunSession run)
+        {
+            var start = run.LocalStartTime;
             var end = run.EndTime is DateTime e
                 ? (e.Kind == DateTimeKind.Local ? e : DateTime.SpecifyKind(e, DateTimeKind.Utc).ToLocalTime())
                 : start + run.Duration;
-            if (end <= start) end = start + run.Duration;
-            if (end <= start) return new List<HeartRateReading>();
-            return await ReadHeartRateAsync(start, end);
+            return end > start ? end : start + run.Duration;
         }
 
         // The newest reading from the last few minutes, for the live readout while running.
@@ -59,6 +69,21 @@ namespace RunWise.Services
         // in Health Connect / Fit next to the heart rate your watch recorded. Returns false when
         // Health Connect isn't available or write access wasn't granted.
         public Task<bool> SaveRunAsync(RunWise.Models.RunSession run) => SaveRunCoreAsync(run);
+
+        // True when RunWise may read workouts other apps (watch apps) saved to Health Connect
+        public Task<bool> CanImportRunsAsync() => CanImportRunsCoreAsync();
+
+        // Shows the Health Connect dialog for reading workouts, distance, steps, calories and routes
+        public Task<bool> RequestImportPermissionsAsync() => RequestImportPermissionsCoreAsync();
+
+        // Running / treadmill workouts other apps saved between start and end (RunWise's own are left out)
+        public Task<List<WatchWorkout>> ReadWatchWorkoutsAsync(DateTime start, DateTime end) =>
+            ReadWatchWorkoutsCoreAsync(start, end);
+
+        // Health Connect's "allow access to this route?" for one imported workout (phones without the
+        // blanket "exercise routes" permission). The route, or null when declined.
+        public Task<List<RunWise.Models.RunSession.RoutePoint>?> RequestWatchRouteAsync(string recordId) =>
+            RequestWatchRouteCoreAsync(recordId);
 
         public static int? AverageBpm(List<HeartRateReading> readings) =>
             readings.Count > 0 ? (int)Math.Round(readings.Average(r => r.Bpm)) : null;
@@ -100,6 +125,13 @@ namespace RunWise.Services
             Task.FromResult(new List<HeartRateReading>());
         private Task<bool> RequestRunPermissionsCoreAsync() => Task.FromResult(false);
         private Task<bool> SaveRunCoreAsync(RunWise.Models.RunSession run) => Task.FromResult(false);
+        private Task<bool> CanReadInBackgroundCoreAsync() => Task.FromResult(false);
+        private Task<bool> CanImportRunsCoreAsync() => Task.FromResult(false);
+        private Task<bool> RequestImportPermissionsCoreAsync() => Task.FromResult(false);
+        private Task<List<WatchWorkout>> ReadWatchWorkoutsCoreAsync(DateTime start, DateTime end) =>
+            Task.FromResult(new List<WatchWorkout>());
+        private Task<List<RunWise.Models.RunSession.RoutePoint>?> RequestWatchRouteCoreAsync(string recordId) =>
+            Task.FromResult<List<RunWise.Models.RunSession.RoutePoint>?>(null);
 #endif
     }
 }

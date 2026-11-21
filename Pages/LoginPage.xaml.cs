@@ -93,32 +93,43 @@ public partial class LoginPage : ContentPage
 		await Navigation.PushAsync(new RegisterPage());
 	}
 
+	// Always asks for the email in a pop-up (pre-filled from the login box when that looks like an
+	// email), checks it, and sends the code from inside the pop-up so mistakes can be fixed in place.
 	private async void OnForgotPasswordTapped(object? sender, EventArgs e)
 	{
-		// Prefer the email already entered, otherwise prompt the user
-		var current = EmailEntry.Text?.Trim();
-		string? email = current;
-		if (string.IsNullOrWhiteSpace(email))
-		{
-			email = await DisplayPromptAsync("Reset password", "Enter your email to receive reset instructions", "Send", "Cancel", "Email", -1, Keyboard.Email);
-			if (string.IsNullOrWhiteSpace(email))
-				return; // cancelled or empty
-		}
+		var typed = EmailEntry.Text?.Trim();
+		var email = await RunWise.Controls.AppSheet.AskAsync(this,
+			"Reset your password",
+			"Enter the email you signed up with. We'll send you a code to set a new password.",
+			"you@example.com",
+			"Send code",
+			submit: async text =>
+			{
+				if (string.IsNullOrWhiteSpace(text)) return "Enter your email address.";
+				if (!LooksLikeEmail(text)) return "That doesn't look like an email address. Check for typos.";
+				var (success, error) = await _authService.SendPasswordResetAsync(text);
+				return success ? null : FriendlyResetError(error);
+			},
+			initialText: LooksLikeEmail(typed) ? typed : "",
+			keyboard: Keyboard.Email);
 
-		BusyIndicator.IsVisible = true;
-		BusyIndicator.IsRunning = true;
-		var (success, error) = await _authService.SendPasswordResetAsync(email!);
-		BusyIndicator.IsRunning = false;
-		BusyIndicator.IsVisible = false;
+		// null = cancelled. The email has a code (not a link): enter it on the next screen.
+		if (email != null)
+			await Navigation.PushAsync(new ResetPasswordPage(email));
+	}
 
-		if (success)
-		{
-			// The email has a code (not a link): enter it on the next screen, then choose a new password
-			await Navigation.PushAsync(new ResetPasswordPage(email!));
-		}
-		else
-		{
-			await DisplayAlertAsync("Password reset failed", error ?? "Please wait a minute and try again.", "OK");
-		}
+	private static bool LooksLikeEmail(string? text) =>
+		!string.IsNullOrWhiteSpace(text) &&
+		System.Text.RegularExpressions.Regex.IsMatch(text, @"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$");
+
+	// Supabase's messages are technical; say what to do instead
+	private static string FriendlyResetError(string? error)
+	{
+		var e = error ?? "";
+		if (e.Contains("invalid format", StringComparison.OrdinalIgnoreCase) || e.Contains("validate email", StringComparison.OrdinalIgnoreCase))
+			return "That doesn't look like an email address. Check for typos.";
+		if (e.Contains("rate", StringComparison.OrdinalIgnoreCase) || e.Contains("seconds", StringComparison.OrdinalIgnoreCase))
+			return "A code was sent a moment ago. Wait a minute, then try again.";
+		return string.IsNullOrWhiteSpace(error) ? "Couldn't send the code. Check your connection and try again." : error!;
 	}
 }

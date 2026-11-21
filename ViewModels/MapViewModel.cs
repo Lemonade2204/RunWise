@@ -51,9 +51,10 @@ public partial class MapViewModel : ObservableObject
                 _mapLoaded = true;
             }
 
-            var listenRequest = new GeolocationListeningRequest(GeolocationAccuracy.Medium);
-            Geolocation.Default.LocationChanged += OnLocationChanged;
-            _isListening = await Geolocation.Default.StartListeningForegroundAsync(listenRequest);
+            // Shared app-wide location (also used by a run in progress), so the two never fight over GPS
+            RunWise.Services.LocationHub.FixReceived += OnLocationChanged;
+            _isListening = await RunWise.Services.LocationHub.AcquireAsync(LocationHolder);
+            if (!_isListening) RunWise.Services.LocationHub.FixReceived -= OnLocationChanged;
         }
         catch (Exception ex)
         {
@@ -61,28 +62,31 @@ public partial class MapViewModel : ObservableObject
         }
     }
 
+    private const string LocationHolder = "maps";
+
     public async Task StopLocationUpdates()
     {
         if (!_isListening) return;
 
-        Geolocation.Default.LocationChanged -= OnLocationChanged;
-        Geolocation.Default.StopListeningForeground();
+        RunWise.Services.LocationHub.FixReceived -= OnLocationChanged;
+        RunWise.Services.LocationHub.Release(LocationHolder);
         _isListening = false;
+        await Task.CompletedTask;
     }
 
-    private void OnLocationChanged(object? sender, GeolocationLocationChangedEventArgs e)
+    private void OnLocationChanged(RunWise.Services.LocationFix fix)
     {
         MainThread.BeginInvokeOnMainThread(async () =>
         {
             if (!_mapLoaded)
             {
-                LocationFirstFixed?.Invoke(e.Location.Latitude, e.Location.Longitude, e.Location.Accuracy);
+                LocationFirstFixed?.Invoke(fix.Latitude, fix.Longitude, fix.AccuracyMeters);
                 _mapLoaded = true;
             }
             else
             {
                 if (LocationUpdated != null)
-                    await LocationUpdated.Invoke(e.Location.Latitude, e.Location.Longitude, e.Location.Accuracy);
+                    await LocationUpdated.Invoke(fix.Latitude, fix.Longitude, fix.AccuracyMeters);
             }
         });
     }

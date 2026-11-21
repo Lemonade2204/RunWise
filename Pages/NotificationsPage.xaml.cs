@@ -137,7 +137,12 @@ public partial class NotificationsPage : ContentPage
 
     private async void OnClearTapped(object? sender, TappedEventArgs e)
     {
-        if (!await DisplayAlertAsync("Clear notifications", "Remove all earlier notifications?", "Clear", "Cancel")) return;
+        if (!await RunWise.Controls.AppSheet.ConfirmAsync(this, "Clear notifications?",
+                "All earlier notifications are removed from this list. Your runs, reminders and settings aren't affected.",
+                "Clear all", "Keep them", danger: true,
+                // bell with a cross
+                icon: "M6 16 V11 A6 6 0 0 1 18 11 V16 L19.5 18 H4.5 Z M10 21 H14 M9.5 8.5 L14.5 13.5 M14.5 8.5 L9.5 13.5"))
+            return;
         NotificationInbox.Clear();
         LoadHistory();
     }

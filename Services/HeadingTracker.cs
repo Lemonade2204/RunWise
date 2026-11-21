@@ -26,7 +26,8 @@ public sealed class HeadingTracker
     {
         if (_running) return;
         _running = true;
-        Geolocation.Default.LocationChanged += OnLocationChanged;
+        // Doesn't switch GPS on itself: it uses whatever the Run page / run are already receiving
+        LocationHub.FixReceived += OnLocationChanged;
         try
         {
             if (Compass.Default.IsSupported)
@@ -50,7 +51,7 @@ public sealed class HeadingTracker
     {
         if (!_running) return;
         _running = false;
-        Geolocation.Default.LocationChanged -= OnLocationChanged;
+        LocationHub.FixReceived -= OnLocationChanged;
         try
         {
             Compass.Default.ReadingChanged -= OnCompassChanged;
@@ -61,10 +62,9 @@ public sealed class HeadingTracker
         _lastSent = null;
     }
 
-    private void OnLocationChanged(object? sender, GeolocationLocationChangedEventArgs e)
+    private void OnLocationChanged(LocationFix l)
     {
-        var l = e.Location;
-        if (l.Course is double course && !double.IsNaN(course) && l.Speed is double speed && speed >= MovingSpeedMs)
+        if (l.Course is double course && !double.IsNaN(course) && l.SpeedMps is double speed && speed >= MovingSpeedMs)
         {
             _gpsCourse = course;
             _gpsAt = DateTime.UtcNow;

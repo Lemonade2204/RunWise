@@ -143,6 +143,39 @@
             </Grid>
             <BoxView Style="{StaticResource RowDivider}" />
 
+            <Grid Style="{StaticResource RowGrid}">
+                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                    <Label Text="Watch runs imported" Style="{StaticResource RowTitle}" />
+                    <Label Text="When a run from your smartwatch is added to your history automatically."
+                           Style="{StaticResource RowText}" />
+                </VerticalStackLayout>
+                <Switch x:Name="WatchImportSwitch" Grid.Column="1" OnColor="{StaticResource NPrimary}"
+                        VerticalOptions="Center" Toggled="OnSwitchToggled" />
+            </Grid>
+            <BoxView Style="{StaticResource RowDivider}" />
+
+            <Grid Style="{StaticResource RowGrid}">
+                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                    <Label Text="Run Together" Style="{StaticResource RowTitle}" />
+                    <Label Text="When a challenge starts and ends, and an evening nudge to run on days you haven't."
+                           Style="{StaticResource RowText}" />
+                </VerticalStackLayout>
+                <Switch x:Name="ChallengeSwitch" Grid.Column="1" OnColor="{StaticResource NPrimary}"
+                        VerticalOptions="Center" Toggled="OnSwitchToggled" />
+            </Grid>
+            <BoxView Style="{StaticResource RowDivider}" />
+
+            <Grid Style="{StaticResource RowGrid}">
+                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                    <Label Text="Heart rate added" Style="{StaticResource RowTitle}" />
+                    <Label Text="When your watch's heart rate is added to a run after it syncs."
+                           Style="{StaticResource RowText}" />
+                </VerticalStackLayout>
+                <Switch x:Name="HeartRateLinkedSwitch" Grid.Column="1" OnColor="{StaticResource NPrimary}"
+                        VerticalOptions="Center" Toggled="OnSwitchToggled" />
+            </Grid>
+            <BoxView Style="{StaticResource RowDivider}" />
+
             <Grid Style="{StaticResource RowGrid}" Padding="20,12,20,16">
                 <VerticalStackLayout Spacing="2" VerticalOptions="Center">
                     <Label Text="Injury risk alerts" Style="{StaticResource RowTitle}" />

@@ -33,9 +33,25 @@
 	<uses-permission android:name="android.permission.health.READ_RESTING_HEART_RATE" />
 	<uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
 	<uses-permission android:name="android.permission.health.WRITE_DISTANCE" />
+	<!-- Importing runs recorded by watches (Samsung Health, Fitbit, Garmin, ...) -->
+	<uses-permission android:name="android.permission.health.READ_EXERCISE" />
+	<uses-permission android:name="android.permission.health.READ_EXERCISE_ROUTES" />
+	<uses-permission android:name="android.permission.health.READ_DISTANCE" />
+	<uses-permission android:name="android.permission.health.READ_STEPS" />
+	<uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED" />
+	<uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
+	<!-- Attach heart rate to a finished run once the watch syncs, even with the app closed -->
+	<uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
 
-	<!-- Lets the app see whether the Health Connect app is installed (Android 13 and lower) -->
+	<!-- Food photos: take a picture of a meal to recognise it -->
+	<uses-permission android:name="android.permission.CAMERA" />
+
+	<!-- Lets the app see whether the Health Connect app is installed (Android 13 and lower),
+	     and find the camera app for food photos -->
 	<queries>
 		<package android:name="com.google.android.apps.healthdata" />
+		<intent>
+			<action android:name="android.media.action.IMAGE_CAPTURE" />
+		</intent>
 	</queries>
 </manifest>

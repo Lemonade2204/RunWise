@@ -1,0 +1,506 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RunWise.ViewModels"
+             x:Class="RunWise.Pages.ChallengeSummaryPage"
+             x:DataType="vm:ChallengeSummaryViewModel"
+             Shell.NavBarIsVisible="False"
+             Title="Challenge summary"
+             BackgroundColor="#F8F9FC">
+
+    <ContentPage.BindingContext>
+        <vm:ChallengeSummaryViewModel />
+    </ContentPage.BindingContext>
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Color x:Key="Primary">#4A6CF7</Color>
+            <Color x:Key="PrimarySoft">#E8EDFF</Color>
+            <Color x:Key="Hero">#2E3FB3</Color>
+            <Color x:Key="HeroDark">#24329A</Color>
+            <Color x:Key="TextDark">#1B2237</Color>
+            <Color x:Key="TextMuted">#7C8496</Color>
+            <Color x:Key="CardStroke">#E6EAF3</Color>
+            <Color x:Key="MapBg">#EEF1F6</Color>
+
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="Stroke" Value="{StaticResource CardStroke}" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 20" />
+                <Setter Property="Padding" Value="16" />
+                <Setter Property="Shadow">
+                    <Setter.Value>
+                        <Shadow Brush="Black" Opacity="0.05" Radius="12" Offset="0,4" />
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="CardTitle" TargetType="Label">
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="{StaticResource TextDark}" />
+            </Style>
+            <Style x:Key="Muted" TargetType="Label">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
+                <Setter Property="LineBreakMode" Value="WordWrap" />
+            </Style>
+            <Style x:Key="IconBox" TargetType="Border">
+                <Setter Property="WidthRequest" Value="32" />
+                <Setter Property="HeightRequest" Value="32" />
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+                <Setter Property="BackgroundColor" Value="{StaticResource PrimarySoft}" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+            <Style x:Key="Icon" TargetType="Path">
+                <Setter Property="WidthRequest" Value="20" />
+                <Setter Property="HeightRequest" Value="20" />
+                <Setter Property="Aspect" Value="Uniform" />
+                <Setter Property="HorizontalOptions" Value="Center" />
+                <Setter Property="VerticalOptions" Value="Center" />
+                <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                <Setter Property="StrokeThickness" Value="1.8" />
+                <Setter Property="StrokeLineCap" Value="Round" />
+                <Setter Property="StrokeLineJoin" Value="Round" />
+            </Style>
+            <Style x:Key="HeroValue" TargetType="Label">
+                <Setter Property="FontSize" Value="20" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="White" />
+                <Setter Property="HorizontalOptions" Value="Center" />
+            </Style>
+            <Style x:Key="HeroCaption" TargetType="Label">
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="TextColor" Value="#B9C3F5" />
+                <Setter Property="HorizontalOptions" Value="Center" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- ============ TOP BAR ============ -->
+        <Grid Padding="8,8,12,0" ColumnDefinitions="Auto,*,Auto">
+            <Border StrokeThickness="0" BackgroundColor="Transparent" WidthRequest="44" HeightRequest="44">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding BackCommand}" />
+                </Border.GestureRecognizers>
+                <Path Data="M15 5 L8 12 L15 19" WidthRequest="24" HeightRequest="24" Aspect="None"
+                      HorizontalOptions="Center" VerticalOptions="Center" Stroke="{StaticResource TextDark}"
+                      StrokeThickness="2.2" StrokeLineCap="Round" StrokeLineJoin="Round" />
+            </Border>
+            <Label Grid.Column="1" Text="Challenge summary" FontSize="18" FontAttributes="Bold"
+                   TextColor="{StaticResource TextDark}" VerticalOptions="Center" />
+
+            <!-- PDF: download / print / share -->
+            <Border Grid.Column="2" IsVisible="{Binding HasData}" BackgroundColor="{StaticResource PrimarySoft}" StrokeThickness="0"
+                    StrokeShape="RoundRectangle 14" Padding="12,8" VerticalOptions="Center">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnExportTapped" />
+                </Border.GestureRecognizers>
+                <Grid>
+                    <HorizontalStackLayout Spacing="6">
+                        <HorizontalStackLayout.Triggers>
+                            <DataTrigger TargetType="HorizontalStackLayout" Binding="{Binding IsExporting}" Value="True">
+                                <Setter Property="Opacity" Value="0" />
+                            </DataTrigger>
+                        </HorizontalStackLayout.Triggers>
+                        <Path Data="M12 4 V15 M7 10 L12 15 L17 10 M5 20 H19" WidthRequest="18" HeightRequest="18" Aspect="Uniform"
+                              Stroke="{StaticResource Primary}" StrokeThickness="2" StrokeLineCap="Round" StrokeLineJoin="Round"
+                              VerticalOptions="Center" />
+                        <Label Text="PDF" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Primary}" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                    <ActivityIndicator IsRunning="{Binding IsExporting}" IsVisible="{Binding IsExporting}" Color="{StaticResource Primary}"
+                                       WidthRequest="18" HeightRequest="18" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16,8,16,32" Spacing="16">
+
+                <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" Color="{StaticResource Primary}"
+                                   Margin="0,40" />
+
+                <Border IsVisible="{Binding HasError}" BackgroundColor="#FDECEC" StrokeThickness="0"
+                        StrokeShape="RoundRectangle 12" Padding="12,10">
+                    <Label Text="{Binding ErrorText}" FontSize="13" TextColor="#C62F3A" />
+                </Border>
+
+                <!-- ============ HERO: the result ============ -->
+                <Border StrokeThickness="0" StrokeShape="RoundRectangle 24" Padding="20,22" IsVisible="{Binding HasData}">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="{StaticResource Hero}" Offset="0" />
+                            <GradientStop Color="{StaticResource HeroDark}" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Shadow>
+                        <Shadow Brush="#2E3FB3" Opacity="0.25" Radius="16" Offset="0,6" />
+                    </Border.Shadow>
+                    <VerticalStackLayout Spacing="14">
+                        <Label Text="CHALLENGE COMPLETE" FontSize="11" FontAttributes="Bold" CharacterSpacing="1.5"
+                               TextColor="#B9C3F5" HorizontalOptions="Center" />
+
+                        <Border WidthRequest="64" HeightRequest="64" StrokeThickness="0" StrokeShape="RoundRectangle 32"
+                                BackgroundColor="#26FFFFFF" HorizontalOptions="Center">
+                            <Label Text="🏆" FontSize="30" HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="{Binding Headline}" FontSize="22" FontAttributes="Bold" TextColor="White"
+                                   HorizontalTextAlignment="Center" />
+                            <Label Text="{Binding DatesText}" FontSize="13" TextColor="#DCE3FF" HorizontalTextAlignment="Center" />
+                            <Label Text="{Binding DetailText}" FontSize="12" TextColor="#B9C3F5" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+
+                        <!-- everyone together -->
+                        <Border BackgroundColor="#1AFFFFFF" StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="8,12">
+                            <Grid ColumnDefinitions="*,1,*,1,*">
+                                <VerticalStackLayout>
+                                    <Label Text="{Binding TotalKmText}" Style="{StaticResource HeroValue}" />
+                                    <Label Text="km together" Style="{StaticResource HeroCaption}" />
+                                </VerticalStackLayout>
+                                <BoxView Grid.Column="1" Color="#33FFFFFF" WidthRequest="1" />
+                                <VerticalStackLayout Grid.Column="2">
+                                    <Label Text="{Binding TotalRunsText}" Style="{StaticResource HeroValue}" />
+                                    <Label Text="runs" Style="{StaticResource HeroCaption}" />
+                                </VerticalStackLayout>
+                                <BoxView Grid.Column="3" Color="#33FFFFFF" WidthRequest="1" />
+                                <VerticalStackLayout Grid.Column="4">
+                                    <Label Text="{Binding DaysPlayedText}" Style="{StaticResource HeroValue}" />
+                                    <Label Text="days" Style="{StaticResource HeroCaption}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ============ FINAL STANDINGS ============ -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding HasData}">
+                    <VerticalStackLayout Spacing="12">
+                        <HorizontalStackLayout Spacing="10">
+                            <Border Style="{StaticResource IconBox}">
+                                <Path Style="{StaticResource Icon}" Data="M4 20 V12 H9 V20 M9 20 V7 H15 V20 M15 20 V14 H20 V20 M3 20 H21" />
+                            </Border>
+                            <Label Text="Final standings" Style="{StaticResource CardTitle}" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Ranking}" Spacing="8">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SummaryRunnerItem">
+                                    <Border StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="10,10" BackgroundColor="Transparent">
+                                        <Border.Triggers>
+                                            <!-- your own row stands out -->
+                                            <DataTrigger TargetType="Border" Binding="{Binding IsMe}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource PrimarySoft}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Grid ColumnDefinitions="30,Auto,*,Auto" ColumnSpacing="10" RowDefinitions="Auto,Auto" RowSpacing="6">
+                                            <!-- medal, or the place for 4th and 5th -->
+                                            <Label Text="{Binding Medal}" IsVisible="{Binding HasMedal}" FontSize="20"
+                                                   VerticalOptions="Center" HorizontalOptions="Center" />
+                                            <Label Text="{Binding PlaceText}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource TextMuted}"
+                                                   VerticalOptions="Center" HorizontalOptions="Center">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding HasMedal}" Value="True">
+                                                        <Setter Property="IsVisible" Value="False" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+
+                                            <!-- coloured initial -->
+                                            <Border Grid.Column="1" WidthRequest="34" HeightRequest="34" StrokeThickness="0"
+                                                    StrokeShape="RoundRectangle 17" BackgroundColor="{Binding Color}" VerticalOptions="Center">
+                                                <Label Text="{Binding Initial}" FontSize="14" FontAttributes="Bold" TextColor="White"
+                                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                                            </Border>
+
+                                            <VerticalStackLayout Grid.Column="2" Spacing="1" VerticalOptions="Center">
+                                                <Label Text="{Binding Name}" FontSize="14" FontAttributes="Bold"
+                                                       TextColor="{StaticResource TextDark}" LineBreakMode="TailTruncation" />
+                                                <Label Text="{Binding Detail}" FontSize="11" TextColor="{StaticResource TextMuted}" />
+                                            </VerticalStackLayout>
+
+                                            <Label Grid.Column="3" Text="{Binding KmText}" FontSize="16" FontAttributes="Bold"
+                                                   TextColor="{StaticResource TextDark}" VerticalOptions="Center" />
+
+                                            <!-- share of the winner's distance -->
+                                            <ProgressBar Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Progress="{Binding Bar}"
+                                                         ProgressColor="{Binding Color}" BackgroundColor="#EEF1F6" HeightRequest="5" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ============ COMPARE: one column per runner ============ -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding HasData}">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <Border Style="{StaticResource IconBox}">
+                                <Path Style="{StaticResource Icon}" Data="M5 20 V10 M12 20 V4 M19 20 V14" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                                <Label Text="Compare" Style="{StaticResource CardTitle}" />
+                                <Label Text="{Binding StatsScope}" FontSize="12" TextColor="{StaticResource TextMuted}" />
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <!-- filter: whole challenge or one day -->
+                        <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                            <HorizontalStackLayout BindableLayout.ItemsSource="{Binding StatDayChips}" Spacing="6">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:StatFilterChip">
+                                        <Border StrokeThickness="1" Stroke="{StaticResource CardStroke}"
+                                                StrokeShape="RoundRectangle 15" Padding="13,6" BackgroundColor="White">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                                    <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ChallengeSummaryViewModel}}, Path=SelectStatDayCommand}"
+                                                                      CommandParameter="{Binding .}" />
+                                            </Border.GestureRecognizers>
+                                            <Label Text="{Binding Label}" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextDark}">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="TextColor" Value="White" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                        </Border>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </HorizontalStackLayout>
+                        </ScrollView>
+
+                        <!-- when the chosen day had several runs: all of them, or run 1 vs run 1, ... -->
+                        <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never" IsVisible="{Binding HasRunChips}"
+                                    Margin="0,-4,0,0">
+                            <HorizontalStackLayout BindableLayout.ItemsSource="{Binding StatRunChips}" Spacing="6">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:StatFilterChip">
+                                        <Border StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="10,5"
+                                                BackgroundColor="{StaticResource MapBg}">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{StaticResource PrimarySoft}" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ChallengeSummaryViewModel}}, Path=SelectStatRunCommand}"
+                                                                      CommandParameter="{Binding .}" />
+                                            </Border.GestureRecognizers>
+                                            <Label Text="{Binding Label}" FontSize="12" TextColor="{StaticResource TextMuted}">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                                                        <Setter Property="FontAttributes" Value="Bold" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                        </Border>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </HorizontalStackLayout>
+                        </ScrollView>
+
+                        <!-- the table -->
+                        <VerticalStackLayout Spacing="0">
+                            <!-- header: coloured initial + name per runner, equal widths -->
+                            <FlexLayout BindableLayout.ItemsSource="{Binding Columns}" Direction="Row" Padding="0,0,0,8">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:SummaryRunnerItem">
+                                        <VerticalStackLayout FlexLayout.Grow="1" FlexLayout.Basis="0" Spacing="3">
+                                            <Border WidthRequest="26" HeightRequest="26" StrokeThickness="0" StrokeShape="RoundRectangle 13"
+                                                    BackgroundColor="{Binding Color}" HorizontalOptions="Center">
+                                                <Label Text="{Binding Initial}" FontSize="12" FontAttributes="Bold" TextColor="White"
+                                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                                            </Border>
+                                            <Label Text="{Binding ShortName}" FontSize="11" FontAttributes="Bold" TextColor="{Binding Color}"
+                                                   HorizontalOptions="Center" LineBreakMode="TailTruncation" />
+                                        </VerticalStackLayout>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </FlexLayout>
+
+                            <!-- rows: the stat name, then each runner's value; the best are highlighted -->
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Stats}" Spacing="0">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:SummaryStatItem">
+                                        <Border BackgroundColor="{Binding RowBackground}" StrokeThickness="0" StrokeShape="RoundRectangle 10"
+                                                Padding="0,8">
+                                            <VerticalStackLayout Spacing="5">
+                                                <Label Text="{Binding Label}" FontSize="11" FontAttributes="Bold"
+                                                       TextColor="{StaticResource TextMuted}" Margin="10,0,0,0" />
+                                                <FlexLayout BindableLayout.ItemsSource="{Binding Cells}" Direction="Row">
+                                                    <BindableLayout.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:StatCell">
+                                                            <Grid FlexLayout.Grow="1" FlexLayout.Basis="0">
+                                                                <Border BackgroundColor="{Binding Background}" StrokeThickness="0" StrokeShape="RoundRectangle 8"
+                                                                        Padding="6,3" HorizontalOptions="Center">
+                                                                    <Label Text="{Binding Text}" FontSize="13" FontAttributes="{Binding Weight}"
+                                                                           TextColor="{Binding TextColor}" HorizontalTextAlignment="Center" />
+                                                                </Border>
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </BindableLayout.ItemTemplate>
+                                                </FlexLayout>
+                                            </VerticalStackLayout>
+                                        </Border>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ============ DAY BY DAY: one interactive map, arrows between days ============ -->
+                <Border Style="{StaticResource Card}" Padding="14" IsVisible="{Binding HasData}">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                            <Border Style="{StaticResource IconBox}">
+                                <Path Style="{StaticResource Icon}" Data="M9 4 L3 6.5 V20 L9 17.5 L15 20 L21 17.5 V4 L15 6.5 Z M9 4 V17.5 M15 6.5 V20" />
+                            </Border>
+                            <Label Grid.Column="1" Text="Day by day" Style="{StaticResource CardTitle}" VerticalOptions="Center" />
+                            <Border Grid.Column="2" BackgroundColor="{StaticResource MapBg}" StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 10" Padding="10,4" VerticalOptions="Center">
+                                <Label Text="{Binding DayCounterText}" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource TextMuted}" />
+                            </Border>
+                        </Grid>
+
+                        <!-- day switcher -->
+                        <Grid ColumnDefinitions="44,*,44">
+                            <Border StrokeThickness="0" StrokeShape="RoundRectangle 12" BackgroundColor="{StaticResource MapBg}"
+                                    WidthRequest="40" HeightRequest="40">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding CanGoPrevious}" Value="False">
+                                        <Setter Property="Opacity" Value="0.35" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding PreviousDayCommand}" />
+                                </Border.GestureRecognizers>
+                                <Path Data="M14 5 L8 11 L14 17" WidthRequest="22" HeightRequest="22" Aspect="None"
+                                      HorizontalOptions="Center" VerticalOptions="Center" Stroke="{StaticResource TextDark}"
+                                      StrokeThickness="2.2" StrokeLineCap="Round" StrokeLineJoin="Round" />
+                            </Border>
+
+                            <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                                <Label HorizontalOptions="Center" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource TextDark}">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding DayTitle}" />
+                                            <Span Text="  " />
+                                            <Span Text="{Binding DayDate}" FontAttributes="None" FontSize="12"
+                                                  TextColor="{StaticResource TextMuted}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                                <Label Text="{Binding DayResult}" HorizontalOptions="Center" FontSize="12"
+                                       FontAttributes="Bold" TextColor="{Binding DayResultColor}" />
+                            </VerticalStackLayout>
+
+                            <Border Grid.Column="2" StrokeThickness="0" StrokeShape="RoundRectangle 12" BackgroundColor="{StaticResource MapBg}"
+                                    WidthRequest="40" HeightRequest="40">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding CanGoNext}" Value="False">
+                                        <Setter Property="Opacity" Value="0.35" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding NextDayCommand}" />
+                                </Border.GestureRecognizers>
+                                <Path Data="M8 5 L14 11 L8 17" WidthRequest="22" HeightRequest="22" Aspect="None"
+                                      HorizontalOptions="Center" VerticalOptions="Center" Stroke="{StaticResource TextDark}"
+                                      StrokeThickness="2.2" StrokeLineCap="Round" StrokeLineJoin="Round" />
+                            </Border>
+                        </Grid>
+
+                        <!-- one dot per day, coloured by who won it; tap to jump (wraps for long challenges) -->
+                        <FlexLayout BindableLayout.ItemsSource="{Binding DayDots}" Wrap="Wrap" JustifyContent="Center"
+                                    Margin="0,-4,0,0">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SummaryDayDot">
+                                    <Grid WidthRequest="22" HeightRequest="20">
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ChallengeSummaryViewModel}}, Path=GoToDayCommand}"
+                                                                  CommandParameter="{Binding .}" />
+                                        </Grid.GestureRecognizers>
+                                        <Ellipse WidthRequest="16" HeightRequest="16" Stroke="{StaticResource TextDark}" StrokeThickness="2"
+                                                 IsVisible="{Binding IsCurrent}" HorizontalOptions="Center" VerticalOptions="Center" />
+                                        <Ellipse Fill="{Binding Fill}" WidthRequest="9" HeightRequest="9"
+                                                 HorizontalOptions="Center" VerticalOptions="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </FlexLayout>
+
+                        <!-- interactive map: drag, pinch or use + / - to zoom -->
+                        <Border StrokeThickness="0" StrokeShape="RoundRectangle 16" BackgroundColor="{StaticResource MapBg}"
+                                HeightRequest="320">
+                            <Grid>
+                                <WebView x:Name="DayMap" />
+                                <Border IsVisible="{Binding ShowNoRoutes}" BackgroundColor="#E6F8F9FC" StrokeThickness="0">
+                                    <Label Text="{Binding NoRoutesText}" FontSize="13" TextColor="{StaticResource TextMuted}"
+                                           HorizontalOptions="Center" VerticalOptions="Center" HorizontalTextAlignment="Center" />
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- a pill per runner: their km that day; tap to show / hide their routes -->
+                        <Label Text="Tap a runner to show or hide their routes" FontSize="11" TextColor="{StaticResource TextMuted}"
+                               Margin="2,0,0,-6" />
+                        <FlexLayout BindableLayout.ItemsSource="{Binding DayTiles}" Wrap="Wrap" JustifyContent="Start">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DayRunnerTile">
+                                    <Border Padding="0,0,8,8" StrokeThickness="0" BackgroundColor="Transparent">
+                                        <Border BackgroundColor="{Binding SoftColor}" StrokeThickness="0" StrokeShape="RoundRectangle 18"
+                                                Padding="10,7,12,7" Opacity="{Binding TileOpacity}">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ChallengeSummaryViewModel}}, Path=ToggleRunnerCommand}"
+                                                                      CommandParameter="{Binding .}" />
+                                            </Border.GestureRecognizers>
+                                            <HorizontalStackLayout Spacing="8">
+                                                <Ellipse Fill="{Binding Color}" WidthRequest="10" HeightRequest="10" VerticalOptions="Center" />
+                                                <VerticalStackLayout Spacing="0" VerticalOptions="Center">
+                                                    <Label FontSize="13" TextColor="{StaticResource TextDark}">
+                                                        <Label.FormattedText>
+                                                            <FormattedString>
+                                                                <Span Text="{Binding Name}" FontAttributes="Bold" />
+                                                                <Span Text="  " />
+                                                                <Span Text="{Binding KmText}" FontAttributes="Bold" TextColor="{Binding Color}" />
+                                                            </FormattedString>
+                                                        </Label.FormattedText>
+                                                    </Label>
+                                                    <Label Text="{Binding RunsText}" FontSize="11" TextColor="{StaticResource TextMuted}" />
+                                                </VerticalStackLayout>
+                                                <!-- eye: shown / crossed out when hidden -->
+                                                <Path VerticalOptions="Center" WidthRequest="20" HeightRequest="20" Aspect="Uniform"
+                                                      Stroke="{Binding Color}" StrokeThickness="1.7" StrokeLineCap="Round" StrokeLineJoin="Round"
+                                                      Data="M2 11 C5 6 8.5 4.5 11 4.5 C13.5 4.5 17 6 20 11 C17 16 13.5 17.5 11 17.5 C8.5 17.5 5 16 2 11 Z M11 8.5 A2.5 2.5 0 1 0 11.01 8.5 Z">
+                                                    <Path.Triggers>
+                                                        <DataTrigger TargetType="Path" Binding="{Binding IsVisible}" Value="False">
+                                                            <Setter Property="Data" Value="M2 11 C5 6 8.5 4.5 11 4.5 C13.5 4.5 17 6 20 11 C17 16 13.5 17.5 11 17.5 C8.5 17.5 5 16 2 11 Z M3 3 L19 19" />
+                                                        </DataTrigger>
+                                                    </Path.Triggers>
+                                                </Path>
+                                            </HorizontalStackLayout>
+                                        </Border>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </FlexLayout>
+
+                        <Label Text="{Binding MapNote}" IsVisible="{Binding HasMapNote}" Style="{StaticResource Muted}" FontSize="11" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

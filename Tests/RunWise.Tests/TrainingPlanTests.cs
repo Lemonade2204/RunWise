@@ -270,4 +270,88 @@ public class TrainingPlanTests
         Assert.Equal(4, TrainingPlanner.Suggest(input, recentRuns: 12).RunsPerWeek);
         Assert.Equal(3, TrainingPlanner.Suggest(input, recentRuns: 11).RunsPerWeek);
     }
+
+    // ---------- Chosen days ----------
+
+    [Fact]
+    public void ChosenDays_AreUsed_LongRunOnTheLastOne()
+    {
+        var days = new[] { DayOfWeek.Saturday, DayOfWeek.Monday, DayOfWeek.Wednesday };
+        var plan = TrainingPlanner.Create(PlanGoal.FiveK, 3, new PlanInputs(8, 3, ExperienceLevel.Beginner), Monday, days);
+
+        var week1 = plan.InWeek(1).OrderBy(s => s.Date).ToList();
+        Assert.Equal(new[] { DayOfWeek.Monday, DayOfWeek.Wednesday, DayOfWeek.Saturday }, week1.Select(s => s.Date.DayOfWeek));
+        Assert.Equal(SessionKind.Long, week1[2].Kind);
+        Assert.Equal(new[] { DayOfWeek.Monday, DayOfWeek.Wednesday, DayOfWeek.Saturday }, plan.RunDays);
+    }
+
+    [Fact]
+    public void WrongNumberOfDays_FallsBackToTheDefaults()
+    {
+        var plan = TrainingPlanner.Create(PlanGoal.FiveK, 3, new PlanInputs(8, 3, ExperienceLevel.Beginner), Monday,
+            new[] { DayOfWeek.Monday });
+        Assert.Equal(TrainingPlanner.DefaultDays(3), plan.RunDays);
+    }
+
+    [Fact]
+    public void BackToBackDays_AreSpotted()
+    {
+        Assert.False(TrainingPlanner.HasBackToBackDays(TrainingPlanner.DefaultDays(3)));
+        Assert.True(TrainingPlanner.HasBackToBackDays(new[] { DayOfWeek.Saturday, DayOfWeek.Sunday, DayOfWeek.Wednesday }));
+        Assert.True(TrainingPlanner.HasBackToBackDays(new[] { DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Thursday }));
+    }
+
+    // ---------- A day early or late still counts ----------
+
+    [Fact]
+    public void RunADayLate_CountsForTheMissedSession()
+    {
+        var plan = FiveK();
+        var tuesday = plan.InWeek(1).OrderBy(s => s.Date).First();          // Tue session
+        var wednesdayRun = (tuesday.Date.AddDays(1).AddHours(7), tuesday.Km);
+
+        var done = TrainingPlanner.DoneSessions(plan, new[] { wednesdayRun });
+
+        Assert.Contains(tuesday, done);
+        Assert.Equal(SessionStatus.Done, TrainingPlanner.Status(tuesday, done, tuesday.Date.AddDays(3)));
+    }
+
+    [Fact]
+    public void OneRun_TicksOffOnlyOneSession_AndOnlyOnFreeDays()
+    {
+        var plan = FiveK();
+        var week1 = plan.InWeek(1).OrderBy(s => s.Date).ToList();          // Tue, Thu, Sun
+        var wednesdayRun = (week1[0].Date.AddDays(1).AddHours(7), week1[0].Km);
+
+        var done = TrainingPlanner.DoneSessions(plan, new[] { wednesdayRun });
+        Assert.Contains(week1[0], done);
+        Assert.DoesNotContain(week1[1], done);   // Thursday still to do
+
+        // a short run doesn't count, and a run on another session's day only counts for that one
+        Assert.Empty(TrainingPlanner.DoneSessions(plan, new[] { (week1[0].Date.AddDays(1), week1[0].Km * 0.3) }));
+        Assert.Equal(new[] { week1[1] }, TrainingPlanner.DoneSessions(plan, new[] { (week1[1].Date, week1[1].Km) }));
+    }
+
+    // ---------- Half marathon ----------
+
+    [Fact]
+    public void HalfMarathon_BuildsLongRunsTo16kAndEndsWithTheRace()
+    {
+        var plan = TrainingPlanner.Create(PlanGoal.HalfMarathon, 4, new PlanInputs(25, 10, ExperienceLevel.Regular), Monday);
+
+        var goal = plan.Sessions.Single(s => s.IsGoalRun);
+        Assert.Equal(21.1, goal.Km, 1);
+        Assert.Equal(plan.Sessions.Max(s => s.Date), goal.Date);
+        var longestTraining = plan.Sessions.Where(s => !s.IsGoalRun).Max(s => s.Km);
+        Assert.InRange(longestTraining, 14, TrainingPlanner.HalfMarathonLongestTraining);
+        Assert.InRange(plan.Weeks, 10, 24);
+        Assert.Contains("half marathon goal run", goal.Detail);
+    }
+
+    [Fact]
+    public void Suggest_LongRunnersGetAHalfMarathon()
+    {
+        var s = TrainingPlanner.Suggest(new PlanInputs(25, 11, ExperienceLevel.Regular), recentRuns: 12);
+        Assert.Equal(PlanGoal.HalfMarathon, s.Goal);
+    }
 }

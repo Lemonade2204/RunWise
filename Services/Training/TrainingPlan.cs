@@ -2,7 +2,8 @@ using RunWise.Services.InjuryRisk;
 
 namespace RunWise.Services.Training;
 
-public enum PlanGoal { FiveK, TenK, Consistency }
+// New goals go at the end: saved plans store the goal as a number
+public enum PlanGoal { FiveK, TenK, Consistency, HalfMarathon }
 
 public enum SessionStatus { Done, Missed, Today, Upcoming }
 
@@ -19,6 +20,9 @@ public sealed class TrainingPlan
     public double StartWeeklyKm { get; init; }
     public double StartLongestKm { get; init; }
     public List<PlannedSession> Sessions { get; init; } = new();
+    // The days the runner chose (Monday first; the last one has the long run). Null on plans made
+    // before days could be picked: those used the default days.
+    public List<DayOfWeek>? RunDays { get; init; }
 
     public DateTime EndDate => StartDate.AddDays(Weeks * 7 - 1);
     public int WeekOf(DateTime day) => Math.Clamp((int)((day.Date - StartDate).TotalDays / 7) + 1, 1, Weeks);
@@ -50,10 +54,23 @@ public static class TrainingPlanner
     {
         PlanGoal.FiveK => "Run 5K",
         PlanGoal.TenK => "Run 10K",
+        PlanGoal.HalfMarathon => "Run a half marathon",
         _ => "Run consistently",
     };
 
-    private static double GoalKm(PlanGoal goal) => goal switch { PlanGoal.FiveK => 5, PlanGoal.TenK => 10, _ => 0 };
+    // "5K", "10K", "half marathon" (in sentences)
+    public static string GoalName(PlanGoal goal) => goal switch
+    {
+        PlanGoal.FiveK => "5K",
+        PlanGoal.TenK => "10K",
+        PlanGoal.HalfMarathon => "half marathon",
+        _ => "running habit",
+    };
+
+    public static double GoalKm(PlanGoal goal) => goal switch { PlanGoal.FiveK => 5, PlanGoal.TenK => 10, PlanGoal.HalfMarathon => 21.1, _ => 0 };
+
+    // Half marathon long runs build to 16 km; the race itself is the first 21.1 (as most plans do)
+    public const double HalfMarathonLongestTraining = 16;
 
     // ---------- Suggestion ----------
 
@@ -68,6 +85,9 @@ public static class TrainingPlanner
         if (recentRuns == 0)
             return new(PlanGoal.Consistency, 3,
                 "You haven't run in the last 4 weeks, so start by making running a habit.");
+        if (input.LongestRunKm >= 10 && input.WeeklyKm >= 20 && input.Experience == ExperienceLevel.Regular)
+            return new(PlanGoal.HalfMarathon, runs,
+                $"You already run {input.LongestRunKm:0.#} km and about {input.WeeklyKm:0} km a week, so a half marathon is within reach.");
         if (input.LongestRunKm >= 5 && input.Experience != ExperienceLevel.New)
             return new(PlanGoal.TenK, runs,
                 $"You already run {input.LongestRunKm:0.#} km, so 10K is a good next step" +
@@ -81,7 +101,26 @@ public static class TrainingPlanner
 
     // ---------- Building ----------
 
-    public static TrainingPlan Create(PlanGoal goal, int runsPerWeek, PlanInputs input, DateTime today)
+    // The days a plan uses when the runner didn't pick any (spread out, long run on Sunday)
+    public static List<DayOfWeek> DefaultDays(int runsPerWeek) => runsPerWeek >= 4
+        ? new() { DayOfWeek.Monday, DayOfWeek.Wednesday, DayOfWeek.Friday, DayOfWeek.Sunday }
+        : new() { DayOfWeek.Tuesday, DayOfWeek.Thursday, DayOfWeek.Sunday };
+
+    // Monday-first order (Sunday last), the order the week is laid out in
+    public static int WeekIndex(DayOfWeek d) => ((int)d + 6) % 7;
+
+    // True when two chosen days follow each other (Sunday → Monday counts too): fine for some
+    // runners, but worth a gentle warning since rest days between runs lower the injury risk
+    public static bool HasBackToBackDays(IReadOnlyCollection<DayOfWeek> days)
+    {
+        var idx = days.Select(WeekIndex).Distinct().OrderBy(i => i).ToList();
+        if (idx.Count < 2) return false;
+        for (int i = 1; i < idx.Count; i++) if (idx[i] - idx[i - 1] == 1) return true;
+        return idx[0] == 0 && idx[^1] == 6;
+    }
+
+    public static TrainingPlan Create(PlanGoal goal, int runsPerWeek, PlanInputs input, DateTime today,
+        IReadOnlyCollection<DayOfWeek>? runDays = null)
     {
         runsPerWeek = Math.Clamp(runsPerWeek, 3, 4);
         var longShare = runsPerWeek == 3 ? 0.40 : 0.35;   // part of the week's distance in the long run
@@ -91,16 +130,22 @@ public static class TrainingPlanner
         var start = today.DayOfWeek is DayOfWeek.Monday or DayOfWeek.Tuesday or DayOfWeek.Wednesday ? monday : monday.AddDays(7);
 
         // Starting point: never above what the runner already does
-        var minLong = goal == PlanGoal.TenK ? 4.0 : 2.0;
+        var minLong = goal switch { PlanGoal.TenK => 4.0, PlanGoal.HalfMarathon => 6.0, _ => 2.0 };
         var startLong = Math.Max(minLong, Math.Min(input.LongestRunKm, Math.Max(input.WeeklyKm * longShare * 1.2, minLong)));
         var goalKm = GoalKm(goal);
 
         // Long run per week: +10% (at least +0.5 km) until the goal distance, recovery every 4th week
         var longs = new List<double>();
         var buildLong = startLong;
-        var minWeeks = goal switch { PlanGoal.FiveK => 4, PlanGoal.TenK => 6, _ => 6 };
-        var targetLong = goal == PlanGoal.Consistency ? startLong : goalKm;
-        for (int w = 1; w <= 20; w++)
+        var minWeeks = goal switch { PlanGoal.FiveK => 4, PlanGoal.TenK => 6, PlanGoal.HalfMarathon => 10, _ => 6 };
+        var targetLong = goal switch
+        {
+            PlanGoal.Consistency => startLong,
+            PlanGoal.HalfMarathon => HalfMarathonLongestTraining,
+            _ => goalKm,
+        };
+        var maxWeeks = goal == PlanGoal.HalfMarathon ? 24 : 20;
+        for (int w = 1; w <= maxWeeks; w++)
         {
             if (w % 4 == 0) { longs.Add(RoundDown(buildLong * RecoveryWeekShare)); continue; }
             // Grow by 10% (at least 0.5 km), except straight after a lighter week: then just return to the previous level
@@ -113,9 +158,9 @@ public static class TrainingPlanner
         longs.Add(goal == PlanGoal.Consistency ? Round(buildLong) : goalKm);
         var weeks = longs.Count;
 
-        var days = runsPerWeek == 3
-            ? new[] { DayOfWeek.Tuesday, DayOfWeek.Thursday, DayOfWeek.Sunday }
-            : new[] { DayOfWeek.Monday, DayOfWeek.Wednesday, DayOfWeek.Friday, DayOfWeek.Sunday };
+        // The runner's days (exactly one per run), in week order; the last one gets the long run
+        var days = (runDays != null && runDays.Distinct().Count() == runsPerWeek ? runDays.Distinct() : DefaultDays(runsPerWeek))
+            .OrderBy(WeekIndex).ToArray();
 
         var sessions = new List<PlannedSession>();
         double? previousWeekKm = null;
@@ -145,7 +190,7 @@ public static class TrainingPlanner
                 {
                     sessions.Add(isLast && goal != PlanGoal.Consistency
                         ? new(w, date, SessionKind.Normal, longKm, $"Goal run · {longKm:0.#} km",
-                              $"Your {GoalTitle(goal)[4..]} goal run. Start easy, settle into a steady pace you can hold, and enjoy it. You trained for this.", IsGoalRun: true)
+                              $"Your {GoalName(goal)} goal run. Start easy, settle into a steady pace you can hold, and enjoy it. You trained for this.", IsGoalRun: true)
                         : new(w, date, SessionKind.Long, longKm, $"Long run · {longKm:0.#} km",
                               isRecovery ? "A lighter long run this week so your body can absorb the training. Easy, conversational pace."
                                          : "Your key run of the week. Easy, conversational pace the whole way; it's about time on your feet, not speed."));
@@ -179,6 +224,7 @@ public static class TrainingPlanner
             StartWeeklyKm = Math.Round(input.WeeklyKm, 1),
             StartLongestKm = Math.Round(input.LongestRunKm, 1),
             Sessions = sessions,
+            RunDays = days.ToList(),
         };
     }
 
@@ -194,12 +240,44 @@ public static class TrainingPlanner
         : s.Date.Date == today.Date ? SessionStatus.Today
         : SessionStatus.Upcoming;
 
+    // Which sessions are done, allowing for life: a run counts for the session on its own day, and a
+    // run on a day *without* a session counts for a not-yet-done session the day before (ran a day
+    // late) or else the day after (ran a day early). One run ticks off at most one session, and it
+    // still has to cover at least half the planned distance.
+    public static HashSet<PlannedSession> DoneSessions(TrainingPlan plan, IReadOnlyList<(DateTime Day, double Km)> runs)
+    {
+        var done = plan.Sessions.Where(s => IsDone(s, runs)).ToHashSet();
+        var byDate = plan.Sessions.GroupBy(s => s.Date.Date).ToDictionary(g => g.Key, g => g.First());
+
+        foreach (var run in runs.OrderBy(r => r.Day))
+        {
+            var day = run.Day.Date;
+            if (byDate.ContainsKey(day)) continue;   // that day has its own session
+            foreach (var neighbour in new[] { day.AddDays(-1), day.AddDays(1) })
+            {
+                if (byDate.TryGetValue(neighbour, out var s) && !done.Contains(s) && run.Km >= s.Km * 0.5)
+                {
+                    done.Add(s);
+                    break;
+                }
+            }
+        }
+        return done;
+    }
+
+    public static SessionStatus Status(PlannedSession s, ISet<PlannedSession> done, DateTime today) =>
+        done.Contains(s) ? SessionStatus.Done
+        : s.Date.Date < today.Date ? SessionStatus.Missed
+        : s.Date.Date == today.Date ? SessionStatus.Today
+        : SessionStatus.Upcoming;
+
     // Share of a finished week's sessions that were done (null for weeks not over yet)
     public static double? WeekCompletion(TrainingPlan plan, int week, IReadOnlyList<(DateTime Day, double Km)> runs, DateTime today)
     {
         var sessions = plan.InWeek(week).ToList();
         if (sessions.Count == 0 || sessions.Max(s => s.Date) >= today.Date) return null;
-        return sessions.Count(s => IsDone(s, runs)) / (double)sessions.Count;
+        var done = DoneSessions(plan, runs);
+        return sessions.Count(done.Contains) / (double)sessions.Count;
     }
 
     // ---------- Adapting ----------
@@ -211,7 +289,7 @@ public static class TrainingPlanner
     {
         var s = plan?.Sessions.FirstOrDefault(x => x.Date.Date == today.Date);
         if (plan == null || s == null) return null;
-        return (Adapt(plan, s, runs, today.Date, risk, null), IsDone(s, runs));
+        return (Adapt(plan, s, runs, today.Date, risk, null), DoneSessions(plan, runs).Contains(s));
     }
 
     // The session as it should be run today: scaled back after a mostly missed week (this week repeats

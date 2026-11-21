@@ -133,6 +133,15 @@ public class SupabaseAuthService
     }
 
     // Access tokens expire after about an hour. Swaps the refresh token for a new pair;
+    // Sends the request as the signed-in user. The apikey header is already on every request
+    // (DefaultRequestHeaders): adding it again sends it twice, and Supabase answers
+    // "Project not specified".
+    private void ApplyUserAuth(HttpRequestMessage req)
+    {
+        if (!string.IsNullOrEmpty(AccessToken))
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", AccessToken);
+    }
+
     // false when there's no session or Supabase refused (then the user has to sign in again).
     private readonly SemaphoreSlim _refreshGate = new(1, 1);
     public async Task<bool> RefreshSessionAsync()
@@ -322,10 +331,7 @@ public class SupabaseAuthService
                 Content = JsonContent.Create(payloadWithGender)
             };
 
-            if (!string.IsNullOrEmpty(AccessToken))
-                req2.Headers.Authorization = new AuthenticationHeaderValue("Bearer", AccessToken);
-            else
-                req2.Headers.Add("apikey", _apiKey);
+            ApplyUserAuth(req2);
 
             req2.Headers.Add("Accept", "application/json");
 
@@ -347,10 +353,7 @@ public class SupabaseAuthService
         };
 
         // Use the user's access token for auth so RLS policies based on auth.uid() work
-        if (!string.IsNullOrEmpty(AccessToken))
-            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", AccessToken);
-        else
-            req.Headers.Add("apikey", _apiKey);
+        ApplyUserAuth(req);
 
         req.Headers.Add("Accept", "application/json");
 
@@ -483,10 +486,7 @@ public class SupabaseAuthService
         var req = new HttpRequestMessage(HttpMethod.Get, url);
 
         // Use the user's access token for auth if available
-        if (!string.IsNullOrEmpty(AccessToken))
-            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", AccessToken);
-        else
-            req.Headers.Add("apikey", _apiKey);
+        ApplyUserAuth(req);
 
         req.Headers.Add("Accept", "application/json");
 
@@ -563,23 +563,31 @@ public class SupabaseAuthService
         if (profile.DateOfBirth.HasValue) payload["dateofbirth"] = profile.DateOfBirth.Value;
         if (!string.IsNullOrWhiteSpace(profile.Gender)) payload["gender"] = profile.Gender;
 
-        var req = new HttpRequestMessage(new HttpMethod("PATCH"), $"/rest/v1/profiles?id=eq.{UserId}")
+        // Saving needs the user's own session (row level security). Get a fresh one if it's missing.
+        if (string.IsNullOrEmpty(AccessToken) && !await RefreshSessionAsync())
+            return (false, "Your session has expired. Please sign in again to save your profile.");
+
+        async Task<HttpResponseMessage> Send()
         {
-            Content = JsonContent.Create(payload)
-        };
+            var req = new HttpRequestMessage(new HttpMethod("PATCH"), $"/rest/v1/profiles?id=eq.{UserId}")
+            {
+                Content = JsonContent.Create(payload)
+            };
+            ApplyUserAuth(req);
+            req.Headers.Add("Accept", "application/json");
+            return await _http.SendAsync(req);
+        }
 
-        if (!string.IsNullOrEmpty(AccessToken))
-            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", AccessToken);
-        else
-            req.Headers.Add("apikey", _apiKey);
+        var resp = await Send();
+        // the access token ran out (they last about an hour): refresh it and try once more
+        if (resp.StatusCode == System.Net.HttpStatusCode.Unauthorized && await RefreshSessionAsync())
+            resp = await Send();
 
-        req.Headers.Add("Accept", "application/json");
+        if (resp.IsSuccessStatusCode) return (true, null);
+        if (resp.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            return (false, "Your session has expired. Please sign in again to save your profile.");
 
-        var resp = await _http.SendAsync(req);
         var content = await resp.Content.ReadAsStringAsync();
-        if (!resp.IsSuccessStatusCode)
-            return (false, $"Update profile failed: {resp.StatusCode}: {content}");
-
-        return (true, null);
+        return (false, $"Update profile failed: {resp.StatusCode}: {content}");
     }
 }

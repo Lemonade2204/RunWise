@@ -23,6 +23,9 @@ public partial class NotificationSettingsView : ContentView
         WeeklySummarySwitch.IsToggled = NotificationService.IsEnabled(AppNotification.WeeklySummary);
         PersonalBestSwitch.IsToggled = NotificationService.IsEnabled(AppNotification.PersonalBest);
         AchievementSwitch.IsToggled = NotificationService.IsEnabled(AppNotification.Achievement);
+        ChallengeSwitch.IsToggled = NotificationService.IsEnabled(AppNotification.Challenge);
+        WatchImportSwitch.IsToggled = NotificationService.IsEnabled(AppNotification.WatchImport);
+        HeartRateLinkedSwitch.IsToggled = NotificationService.IsEnabled(AppNotification.HeartRateLinked);
         InjuryRiskSwitch.IsToggled = InjuryRiskService.Instance.NotificationsEnabled;
         _loading = false;
         UpdateBanner();
@@ -31,7 +34,8 @@ public partial class NotificationSettingsView : ContentView
     private void UpdateBanner()
     {
         bool anyOn = RunReminderSwitch.IsToggled || TrainingPlanSwitch.IsToggled || MealReminderSwitch.IsToggled || WeeklySummarySwitch.IsToggled
-                     || PersonalBestSwitch.IsToggled || AchievementSwitch.IsToggled || InjuryRiskSwitch.IsToggled;
+                     || PersonalBestSwitch.IsToggled || AchievementSwitch.IsToggled || ChallengeSwitch.IsToggled || WatchImportSwitch.IsToggled || HeartRateLinkedSwitch.IsToggled
+                     || InjuryRiskSwitch.IsToggled;
         BlockedBanner.IsVisible = anyOn && DeviceInfo.Platform == DevicePlatform.Android && !NotificationService.CanPost();
     }
 
@@ -51,6 +55,9 @@ public partial class NotificationSettingsView : ContentView
         else if (sender == WeeklySummarySwitch) NotificationService.SetEnabled(AppNotification.WeeklySummary, e.Value);
         else if (sender == PersonalBestSwitch) NotificationService.SetEnabled(AppNotification.PersonalBest, e.Value);
         else if (sender == AchievementSwitch) NotificationService.SetEnabled(AppNotification.Achievement, e.Value);
+        else if (sender == ChallengeSwitch) NotificationService.SetEnabled(AppNotification.Challenge, e.Value);
+        else if (sender == WatchImportSwitch) NotificationService.SetEnabled(AppNotification.WatchImport, e.Value);
+        else if (sender == HeartRateLinkedSwitch) NotificationService.SetEnabled(AppNotification.HeartRateLinked, e.Value);
         else if (sender == InjuryRiskSwitch) InjuryRiskService.Instance.NotificationsEnabled = e.Value;
 
         // Turning one on is the moment to ask Android 13+ for permission

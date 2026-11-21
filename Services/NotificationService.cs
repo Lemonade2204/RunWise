@@ -12,6 +12,9 @@ public enum AppNotification
     WeeklySummary,
     PersonalBest,
     Achievement,
+    HeartRateLinked,
+    Challenge,
+    WatchImport,
 }
 
 // Reminders and progress notifications. A background job (Android WorkManager, every 30 min)
@@ -53,6 +56,9 @@ public static partial class NotificationService
         AppNotification.MealReminder => "notif_meal_reminder",
         AppNotification.WeeklySummary => "notif_weekly_summary",
         AppNotification.Achievement => "notif_achievement",
+        AppNotification.HeartRateLinked => "notif_heart_rate_linked",
+        AppNotification.Challenge => "notif_challenge",
+        AppNotification.WatchImport => "notif_watch_import",
         _ => "notif_personal_best",
     };
 
@@ -162,10 +168,67 @@ public static partial class NotificationService
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Achievement check failed: {ex.Message}"); }
     }
 
+    // ---------- Heart rate attached to runs (after the watch synced) ----------
+
+    public static void HeartRateLinked(IReadOnlyList<RunSession> runs)
+    {
+        try
+        {
+            if (runs.Count == 0 || !IsEnabled(AppNotification.HeartRateLinked)) return;
+
+            static string Line(RunSession r)
+            {
+                var start = r.LocalStartTime;
+                var day = start.Date == DateTime.Today ? "today" : start.Date == DateTime.Today.AddDays(-1) ? "yesterday" : start.ToString("ddd, MMM d");
+                var max = r.MaxHeartRate is int m ? $", max {m}" : "";
+                return $"{r.DistanceKm:0.##} km run {day} at {start:h:mm tt}: avg {r.AvgHeartRate} bpm{max}.";
+            }
+
+            if (runs.Count == 1)
+                Show(AppNotification.HeartRateLinked, "❤️", "Heart rate added to your run", Line(runs[0]),
+                    $"rundetails?runId={Uri.EscapeDataString(runs[0].Id)}");
+            else
+                Show(AppNotification.HeartRateLinked, "❤️", $"Heart rate added to {runs.Count} runs",
+                    string.Join("\n", runs.Select(Line)), "//heartrate");
+        }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Heart rate notification failed: {ex.Message}"); }
+    }
+
+    // ---------- Runs imported from a watch (automatically, through Health Connect) ----------
+
+    public static void WatchRunsImported(IReadOnlyList<RunSession> runs, string source)
+    {
+        try
+        {
+            if (runs.Count == 0 || !IsEnabled(AppNotification.WatchImport)) return;
+
+            static string Line(RunSession r)
+            {
+                var start = r.LocalStartTime;
+                var day = start.Date == DateTime.Today ? "today" : start.Date == DateTime.Today.AddDays(-1) ? "yesterday" : start.ToString("ddd, MMM d");
+                var bpm = r.AvgHeartRate is int hr ? $" · avg {hr} bpm" : "";
+                return $"{r.DistanceKm:0.##} km {day} at {start:h:mm tt} · {r.DurationFormatted}{bpm}";
+            }
+
+            if (runs.Count == 1)
+                Show(AppNotification.WatchImport, "⌚", $"Run imported from {source}",
+                    $"{Line(runs[0])}. It's in your history now.", $"rundetails?runId={Uri.EscapeDataString(runs[0].Id)}");
+            else
+                Show(AppNotification.WatchImport, "⌚", $"{runs.Count} runs imported from {source}",
+                    string.Join("\n", runs.OrderByDescending(r => r.LocalStartTime).Select(Line)), "//history");
+        }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Watch import notification failed: {ex.Message}"); }
+    }
+
     // ---------- Background checks ----------
 
     public static async Task RunScheduledChecksAsync(DateTime now)
     {
+        // Pull in runs the watch synced while the app was closed (before the reminders below, so a
+        // freshly imported run counts as "ran today"). Quiet when Health Connect access isn't given.
+        try { await WatchRunImporter.AutoImportAsync(inBackground: true).WaitAsync(TimeSpan.FromMinutes(2)); }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Background watch import failed: {ex.Message}"); }
+
         bool runDue = IsEnabled(AppNotification.RunReminder) && InWindow(now, RunReminderFromHour, RunReminderToHour)
                       && !SentFor(AppNotification.RunReminder, DayKey(now));
         var planAt = TrainingPlanTime;
@@ -179,12 +242,17 @@ public static partial class NotificationService
                          && (now.DayOfWeek == DayOfWeek.Monday && now.Hour >= WeeklySummaryFromHour || now.DayOfWeek == DayOfWeek.Tuesday)
                          && !SentFor(AppNotification.WeeklySummary, DayKey(WeekStart(now)));
 
+        // Run Together: checked about once an hour (it asks the server)
+        bool challengeDue = IsEnabled(AppNotification.Challenge) && ChallengeCheckDue(now);
+
         // Most runs of the job end here without touching storage or the network
-        if (!(runDue || planDue || mealDue || weeklyDue) || !CanPost()) return;
+        if (!(runDue || planDue || mealDue || weeklyDue || challengeDue) || !CanPost()) return;
 
         var runs = await LoadRunsAsync();
         if (planDue) await TrainingPlanReminderAsync(runs, now);
-        if (runDue) RunReminder(runs, now);
+        // a challenge "time to run" tonight replaces the general run reminder
+        var challengeNudged = challengeDue && await ChallengeChecksAsync(runs, now);
+        if (runDue && !challengeNudged) RunReminder(runs, now);
         if (mealDue) await MealReminderAsync(now);
         if (weeklyDue) WeeklySummary(runs, now);
     }

@@ -16,10 +16,27 @@ public static class RouteMapImage
         return http;
     }
 
-    public static async Task<SKBitmap?> TryCreateAsync(IReadOnlyList<(double Lat, double Lon)>? route, int width, int height)
+    private static readonly SKColor RouteBlue = SKColor.Parse("#4A6CF7");
+
+    // One route in brand blue with green start / red finish markers
+    public static Task<SKBitmap?> TryCreateAsync(IReadOnlyList<(double Lat, double Lon)>? route, int width, int height) =>
+        route == null
+            ? Task.FromResult<SKBitmap?>(null)
+            : TryCreateAsync(new[] { (route, RouteBlue) }, width, height, endMarkers: true);
+
+    // Several routes, each in its own colour (Run Together: you blue, your friend yellow).
+    // endMarkers=false for routes whose ends were trimmed for privacy.
+    public static async Task<SKBitmap?> TryCreateAsync(
+        IReadOnlyList<(IReadOnlyList<(double Lat, double Lon)> Points, SKColor Color)> routes,
+        int width, int height, bool endMarkers)
     {
-        var points = route?.Where(p => !(p.Lat == 0 && p.Lon == 0) && Math.Abs(p.Lat) <= 85 && Math.Abs(p.Lon) <= 180).ToList();
-        if (points == null || points.Count < 2) return null;
+        static bool Valid((double Lat, double Lon) p) => !(p.Lat == 0 && p.Lon == 0) && Math.Abs(p.Lat) <= 85 && Math.Abs(p.Lon) <= 180;
+        var lines = routes
+            .Select(r => (Points: r.Points.Where(Valid).ToList(), r.Color))
+            .Where(r => r.Points.Count >= 2)
+            .ToList();
+        if (lines.Count == 0) return null;
+        var points = lines.SelectMany(l => l.Points).ToList();
 
         // MapTiler has sharp @2x tiles: lay out the map at half size and draw it twice as big
         int scale = MapTiles.UsingMapTiler ? 2 : 1;
@@ -63,25 +80,34 @@ public static class RouteMapImage
             }
         }
 
-        // Route: white outline, brand-blue line, green start and red finish (like the in-app maps)
+        // Routes: white outline under a coloured line (like the in-app maps)
         SKPoint ToCanvas((double X, double Y) p) => new((float)((p.X - originX) * scale), (float)((p.Y - originY) * scale));
-        using var builder = new SKPathBuilder();
-        builder.MoveTo(ToCanvas(pts[0]));
-        foreach (var p in pts.Skip(1)) builder.LineTo(ToCanvas(p));
-        using var path = builder.Detach();
+        foreach (var (linePoints, color) in lines)
+        {
+            var projected = linePoints.Select(p => Project(p.Lat, p.Lon, zoom)).ToList();
+            using var builder = new SKPathBuilder();
+            builder.MoveTo(ToCanvas(projected[0]));
+            foreach (var p in projected.Skip(1)) builder.LineTo(ToCanvas(p));
+            using var path = builder.Detach();
 
-        using (var outline = Stroke(SKColors.White, 16)) canvas.DrawPath(path, outline);
-        using (var line = Stroke(SKColor.Parse("#4A6CF7"), 9)) canvas.DrawPath(path, line);
+            using (var outline = Stroke(SKColors.White, 16)) canvas.DrawPath(path, outline);
+            using (var line = Stroke(color, 9)) canvas.DrawPath(path, line);
+        }
 
-        using var white = new SKPaint { Color = SKColors.White, IsAntialias = true };
-        using var red = new SKPaint { Color = SKColor.Parse("#E5484D"), IsAntialias = true };
-        using var green = new SKPaint { Color = SKColor.Parse("#22B07D"), IsAntialias = true };
-        var start = ToCanvas(pts[0]);
-        var end = ToCanvas(pts[^1]);
-        canvas.DrawCircle(end, 17, white);
-        canvas.DrawCircle(end, 11, red);
-        canvas.DrawCircle(start, 17, white);
-        canvas.DrawCircle(start, 11, green);
+        // Green start and red finish (only on full routes: trimmed ones don't end where the run did)
+        if (endMarkers)
+        {
+            var first = lines[0].Points;
+            using var white = new SKPaint { Color = SKColors.White, IsAntialias = true };
+            using var red = new SKPaint { Color = SKColor.Parse("#E5484D"), IsAntialias = true };
+            using var green = new SKPaint { Color = SKColor.Parse("#22B07D"), IsAntialias = true };
+            var start = ToCanvas(Project(first[0].Lat, first[0].Lon, zoom));
+            var end = ToCanvas(Project(first[^1].Lat, first[^1].Lon, zoom));
+            canvas.DrawCircle(end, 17, white);
+            canvas.DrawCircle(end, 11, red);
+            canvas.DrawCircle(start, 17, white);
+            canvas.DrawCircle(start, 11, green);
+        }
 
         // Attribution (required by the map providers)
         using (var regular = SKTypeface.FromFamilyName("sans-serif", SKFontStyle.Normal))

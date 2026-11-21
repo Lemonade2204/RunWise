@@ -22,6 +22,14 @@ namespace RunWise
                 if (CurrentWindow == window) CurrentWindow = null;
                 Pages.RunPage.DetachLive();
             };
+
+            // On open and every return to the app: attach heart rate the watch synced meanwhile
+            window.Activated += (_, _) =>
+            {
+                Services.HeartRateAutoLink.OnAppVisible();
+                // ...and runs a watch recorded meanwhile (they appear in History on their own)
+                Services.WatchRunImporter.OnAppVisible();
+            };
             return window;
         }
 

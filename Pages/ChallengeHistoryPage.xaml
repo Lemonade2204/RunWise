@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RunWise.ViewModels"
+             x:Class="RunWise.Pages.ChallengeHistoryPage"
+             x:DataType="vm:ChallengeHistoryViewModel"
+             Shell.NavBarIsVisible="False"
+             Title="Challenge history"
+             BackgroundColor="#F8F9FC">
+
+    <ContentPage.BindingContext>
+        <vm:ChallengeHistoryViewModel />
+    </ContentPage.BindingContext>
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Color x:Key="Primary">#4A6CF7</Color>
+            <Color x:Key="PrimarySoft">#E8EDFF</Color>
+            <Color x:Key="Hero">#2E3FB3</Color>
+            <Color x:Key="HeroDark">#24329A</Color>
+            <Color x:Key="TextDark">#1B2237</Color>
+            <Color x:Key="TextMuted">#7C8496</Color>
+            <Color x:Key="CardStroke">#E6EAF3</Color>
+
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="Stroke" Value="{StaticResource CardStroke}" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 18" />
+                <Setter Property="Padding" Value="16" />
+                <Setter Property="Shadow">
+                    <Setter.Value>
+                        <Shadow Brush="Black" Opacity="0.04" Radius="10" Offset="0,3" />
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="RecordValue" TargetType="Label">
+                <Setter Property="FontSize" Value="24" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="White" />
+                <Setter Property="HorizontalOptions" Value="Center" />
+            </Style>
+            <Style x:Key="RecordCaption" TargetType="Label">
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="TextColor" Value="#DCE3FF" />
+                <Setter Property="HorizontalOptions" Value="Center" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- ============ TOP BAR ============ -->
+        <Grid Padding="8,8,16,0" ColumnDefinitions="Auto,*">
+            <Border StrokeThickness="0" BackgroundColor="Transparent" WidthRequest="44" HeightRequest="44">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding BackCommand}" />
+                </Border.GestureRecognizers>
+                <Path Data="M15 5 L8 12 L15 19" WidthRequest="24" HeightRequest="24" Aspect="None"
+                      HorizontalOptions="Center" VerticalOptions="Center" Stroke="{StaticResource TextDark}"
+                      StrokeThickness="2.2" StrokeLineCap="Round" StrokeLineJoin="Round" />
+            </Border>
+            <Label Grid.Column="1" Text="Challenge history" FontSize="18" FontAttributes="Bold"
+                   TextColor="{StaticResource TextDark}" VerticalOptions="Center" />
+        </Grid>
+
+        <RefreshView Grid.Row="1" Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsRefreshing}"
+                     RefreshColor="{StaticResource Primary}">
+            <ScrollView>
+                <VerticalStackLayout Padding="16,8,16,32" Spacing="14">
+
+                    <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
+                                       Color="{StaticResource Primary}" Margin="0,40" />
+
+                    <Border IsVisible="{Binding HasError}" BackgroundColor="#FDECEC" StrokeThickness="0"
+                            StrokeShape="RoundRectangle 12" Padding="12,10">
+                        <Label Text="Couldn't load your challenges. Check your connection and pull down to try again."
+                               FontSize="13" TextColor="#C62F3A" />
+                    </Border>
+
+                    <!-- ============ RECORD ============ -->
+                    <Border IsVisible="{Binding HasItems}" StrokeThickness="0" StrokeShape="RoundRectangle 20" Padding="16">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="{StaticResource Hero}" Offset="0" />
+                                <GradientStop Color="{StaticResource HeroDark}" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Grid ColumnDefinitions="*,*,*,*">
+                            <VerticalStackLayout>
+                                <Label Text="{Binding Wins}" Style="{StaticResource RecordValue}" />
+                                <Label Text="Wins" Style="{StaticResource RecordCaption}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="{Binding Losses}" Style="{StaticResource RecordValue}" />
+                                <Label Text="Losses" Style="{StaticResource RecordCaption}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="2">
+                                <Label Text="{Binding Ties}" Style="{StaticResource RecordValue}" />
+                                <Label Text="Ties" Style="{StaticResource RecordCaption}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="3">
+                                <Label Text="{Binding TotalKm}" Style="{StaticResource RecordValue}" />
+                                <Label Text="km raced" Style="{StaticResource RecordCaption}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <!-- ============ EMPTY ============ -->
+                    <Border Style="{StaticResource Card}" IsVisible="{Binding IsEmpty}" Padding="20">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="No finished challenges yet" FontSize="16" FontAttributes="Bold"
+                                   TextColor="{StaticResource TextDark}" HorizontalTextAlignment="Center" />
+                            <Label Text="When a challenge ends, it shows up here with its result and summary."
+                                   FontSize="13" TextColor="{StaticResource TextMuted}" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- ============ CHALLENGES (tap one for its summary) ============ -->
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Items}" Spacing="10">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ChallengeHistoryItem">
+                                <Border Style="{StaticResource Card}" Padding="14,12">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ChallengeHistoryViewModel}}, Path=OpenCommand}"
+                                                              CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                        <!-- result badge: green won, grey lost, blue tie -->
+                                        <Border WidthRequest="52" HeightRequest="28" StrokeThickness="0" StrokeShape="RoundRectangle 14"
+                                                BackgroundColor="#EEF1F6" VerticalOptions="Center">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding Won}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="#E4F7EC" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Border" Binding="{Binding Tie}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{StaticResource PrimarySoft}" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Label Text="{Binding ResultText}" FontSize="12" FontAttributes="Bold"
+                                                   HorizontalOptions="Center" VerticalOptions="Center" TextColor="{StaticResource TextMuted}">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding Won}" Value="True">
+                                                        <Setter Property="TextColor" Value="#1E8E4F" />
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding Tie}" Value="True">
+                                                        <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                        </Border>
+
+                                        <!-- when, and what kind of challenge -->
+                                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                            <Label Text="{Binding DatesText}" FontSize="14" FontAttributes="Bold"
+                                                   TextColor="{StaticResource TextDark}" LineBreakMode="TailTruncation" />
+                                            <Label Text="{Binding DetailText}" FontSize="12" TextColor="{StaticResource TextMuted}"
+                                                   LineBreakMode="TailTruncation" />
+                                        </VerticalStackLayout>
+
+                                        <!-- your distance, and how far ahead / behind you finished -->
+                                        <HorizontalStackLayout Grid.Column="2" Spacing="8" VerticalOptions="Center">
+                                            <VerticalStackLayout Spacing="1" VerticalOptions="Center">
+                                                <Label Text="{Binding MyKmText}" FontSize="15" FontAttributes="Bold"
+                                                       TextColor="{StaticResource TextDark}" HorizontalTextAlignment="End" />
+                                                <Label Text="{Binding MarginText}" FontSize="11" TextColor="{StaticResource TextMuted}"
+                                                       HorizontalTextAlignment="End">
+                                                    <Label.Triggers>
+                                                        <DataTrigger TargetType="Label" Binding="{Binding Won}" Value="True">
+                                                            <Setter Property="TextColor" Value="#1E8E4F" />
+                                                        </DataTrigger>
+                                                    </Label.Triggers>
+                                                </Label>
+                                            </VerticalStackLayout>
+                                            <Path Data="M7.5 4 L13.5 10 L7.5 16" WidthRequest="14" HeightRequest="20" Aspect="None"
+                                                  VerticalOptions="Center" Stroke="{StaticResource TextMuted}" StrokeThickness="2"
+                                                  StrokeLineCap="Round" StrokeLineJoin="Round" />
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

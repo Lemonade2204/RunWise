@@ -1,4 +1,5 @@
 using Microsoft.Maui.Platform;
+using RunWise.Services;
 using RunWise.ViewModels;
 using System.Globalization;
 
@@ -39,6 +40,7 @@ public partial class RunPage : ContentPage
         _pageVisible = false;
         try { _heading.Stop(); } catch { }
         try { StopPreview(); } catch { }
+        try { StopGpsPill(); } catch { }
         Unsubscribe();
         try { BindingContext = null; } catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Run page detach: {ex.Message}"); }
     }
@@ -131,35 +133,73 @@ public partial class RunPage : ContentPage
             var status = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
             if (status != PermissionStatus.Granted)
                 status = await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
-            if (status != PermissionStatus.Granted || Geolocation.Default.IsListeningForeground) return;
+            if (status != PermissionStatus.Granted) return;
 
-            Geolocation.Default.LocationChanged += OnPreviewLocation;
-            // High = GPS, every 2 seconds, only while this page is open
-            _previewing = await Geolocation.Default.StartListeningForegroundAsync(
-                new GeolocationListeningRequest(GeolocationAccuracy.High, TimeSpan.FromSeconds(2)));
-            if (!_previewing) Geolocation.Default.LocationChanged -= OnPreviewLocation;
+            // Warms GPS up while the runner gets ready; the run takes over the same updates on Start
+            LocationHub.FixReceived += OnPreviewLocation;
+            _previewing = await LocationHub.AcquireAsync(PreviewHolder);
+            if (!_previewing) LocationHub.FixReceived -= OnPreviewLocation;
             System.Diagnostics.Debug.WriteLine($"RunPage preview listening: {_previewing}");
+            UpdateGpsPill();
         }
         catch (Exception ex)
         {
-            Geolocation.Default.LocationChanged -= OnPreviewLocation;
+            LocationHub.FixReceived -= OnPreviewLocation;
             _previewing = false;
             System.Diagnostics.Debug.WriteLine($"RunPage preview failed: {ex}");
         }
     }
 
+    private const string PreviewHolder = "run-preview";
+
+    // ---------- GPS status pill ----------
+    private IDispatcherTimer? _gpsPillTimer;
+    private GpsSignalLevel? _shownSignal;
+
+    private void StartGpsPill()
+    {
+        UpdateGpsPill();
+        _gpsPillTimer ??= Dispatcher.CreateTimer();
+        _gpsPillTimer.Interval = TimeSpan.FromSeconds(1);
+        _gpsPillTimer.Tick -= OnGpsPillTick;
+        _gpsPillTimer.Tick += OnGpsPillTick;
+        _gpsPillTimer.Start();
+    }
+
+    private void StopGpsPill() => _gpsPillTimer?.Stop();
+
+    private void OnGpsPillTick(object? sender, EventArgs e) => UpdateGpsPill();
+
+    // Re-checked every second too, so a lost signal (tunnel, indoors) shows even without new fixes
+    private void UpdateGpsPill()
+    {
+        try
+        {
+            var level = LocationHub.Signal;
+            var latest = LocationHub.Latest;
+            GpsPill.IsVisible = level != GpsSignalLevel.Off;
+            GpsPillLabel.Text = GpsSignal.Text(level, latest);
+            if (_shownSignal == level) return;
+            _shownSignal = level;
+            GpsPillDot.Fill = new SolidColorBrush(Color.FromArgb(level == GpsSignalLevel.Good ? "#22B07D" : "#F5A623"));
+        }
+        catch { }
+    }
+
     private void StopPreview()
     {
         if (!_previewing) return;
-        Geolocation.Default.LocationChanged -= OnPreviewLocation;
-        try { Geolocation.Default.StopListeningForeground(); } catch { }
+        LocationHub.FixReceived -= OnPreviewLocation;
+        // GPS keeps running when the run holds it too (Start), or for a few seconds otherwise
+        LocationHub.Release(PreviewHolder);
         _previewing = false;
     }
 
-    private void OnPreviewLocation(object? sender, GeolocationLocationChangedEventArgs e)
+    private void OnPreviewLocation(LocationFix fix)
     {
-        var lat = e.Location.Latitude;
-        var lon = e.Location.Longitude;
+        UpdateGpsPill();
+        var lat = fix.Latitude;
+        var lon = fix.Longitude;
         MainThread.BeginInvokeOnMainThread(async () =>
         {
             if (!_previewing) return;
@@ -188,6 +228,7 @@ public partial class RunPage : ContentPage
         base.OnAppearing();
         _pageVisible = true;
         Subscribe();
+        StartGpsPill();
         // Compass while standing, GPS direction once running
         _heading.Start();
 
@@ -229,6 +270,7 @@ public partial class RunPage : ContentPage
         _pageVisible = false;
         _heading.Stop();
         StopPreview();
+        StopGpsPill();
         Unsubscribe();
     }
 

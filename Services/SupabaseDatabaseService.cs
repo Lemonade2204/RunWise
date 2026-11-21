@@ -62,11 +62,10 @@ public class SupabaseDatabaseService
 
     private void SetAuthHeader(HttpRequestMessage req)
     {
-        // Use user access token when available
+        // Use user access token when available. The apikey header is already on every request
+        // (DefaultRequestHeaders); adding it again sends it twice -> "Project not specified".
         if (!string.IsNullOrEmpty(_auth.AccessToken))
             req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _auth.AccessToken);
-        else
-            req.Headers.Add("apikey", _apiKey);
     }
 
     public async Task<(bool Success, string? Error)> CreateRunAsync(RunData run)
@@ -401,6 +400,106 @@ public class SupabaseDatabaseService
         // Optionally log created row
         Console.WriteLine($"Supabase create run succeeded: {respContent}");
         return (true, null);
+    }
+
+    // ---------- Run Together challenges (see supabase/migrations/*run_together*.sql, groups since part 6) ----------
+
+    // The user's newest challenge they're still in. Success=true with null: none.
+    public async Task<(bool Success, string? Error, RunWise.Models.Challenge? Challenge)> GetLatestChallengeAsync()
+    {
+        var (ok, err, list) = await RpcAsync<List<RunWise.Models.Challenge>>("my_current_challenge", new { });
+        return (ok, err, list?.FirstOrDefault());
+    }
+
+    // Finished challenges they took part in until the end (newest first). Cancelled ones aren't included.
+    public Task<(bool Success, string? Error, List<RunWise.Models.Challenge>? Challenges)> GetFinishedChallengesAsync(int limit = 50) =>
+        RpcAsync<List<RunWise.Models.Challenge>>("my_finished_challenges", new { p_limit = limit });
+
+    // Host only: starts the clock once at least 2 runners are in the lobby
+    public Task<(bool Success, string? Error, RunWise.Models.Challenge? Challenge)> StartChallengeAsync(Guid id) =>
+        RpcAsync<RunWise.Models.Challenge>("start_challenge", new { p_id = id });
+
+    public async Task<(bool Success, string? Error, RunWise.Models.Challenge? Challenge)> GetChallengeAsync(Guid id)
+    {
+        if (string.IsNullOrEmpty(_auth.UserId)) return (false, "Sign in to use Run Together", null);
+        var req = new HttpRequestMessage(HttpMethod.Get, $"/rest/v1/challenges?select=*&id=eq.{id}");
+        SetAuthHeader(req);
+        req.Headers.Add("Accept", "application/json");
+        var resp = await _http.SendAsync(req);
+        var body = await resp.Content.ReadAsStringAsync();
+        if (!resp.IsSuccessStatusCode) return (false, ErrorMessage(body), null);
+        var list = JsonSerializer.Deserialize<List<RunWise.Models.Challenge>>(body);
+        return list?.FirstOrDefault() is { } c ? (true, null, c) : (false, "Challenge not found", null);
+    }
+
+    public Task<(bool Success, string? Error, RunWise.Models.Challenge? Challenge)> CreateChallengeAsync(bool shareRoutes, int days) =>
+        RpcAsync<RunWise.Models.Challenge>("create_challenge", new { p_share_routes = shareRoutes, p_days = days });
+
+    public Task<(bool Success, string? Error, RunWise.Models.Challenge? Challenge)> JoinChallengeAsync(string code, bool shareRoutes) =>
+        RpcAsync<RunWise.Models.Challenge>("join_challenge", new { p_code = code, p_share_routes = shareRoutes });
+
+    // Host only: finishes the challenge now with the current scores
+    public Task<(bool Success, string? Error, RunWise.Models.Challenge? Challenge)> EndChallengeEarlyAsync(Guid id) =>
+        RpcAsync<RunWise.Models.Challenge>("end_challenge_early", new { p_id = id });
+
+    public async Task<(bool Success, string? Error)> SetRouteSharingAsync(Guid id, bool share)
+    {
+        var (ok, err, _) = await RpcAsync<object>("set_route_sharing", new { p_id = id, p_share = share });
+        return (ok, err);
+    }
+
+    // Every run of both runners once the challenge has ended (routes trimmed, only if shared)
+    public Task<(bool Success, string? Error, List<RunWise.Models.ChallengeRun>? Runs)> GetChallengeSummaryAsync(Guid id) =>
+        RpcAsync<List<RunWise.Models.ChallengeRun>>("challenge_summary", new { p_id = id });
+
+    public async Task<(bool Success, string? Error)> LeaveChallengeAsync(Guid id)
+    {
+        var (ok, err, _) = await RpcAsync<object>("leave_challenge", new { p_id = id });
+        return (ok, err);
+    }
+
+    public Task<(bool Success, string? Error, List<RunWise.Models.ChallengeStanding>? Standings)> GetChallengeStandingsAsync(Guid id) =>
+        RpcAsync<List<RunWise.Models.ChallengeStanding>>("challenge_standings", new { p_id = id });
+
+    // Calls a Postgres function. Its "raise exception" text comes back as the error, ready to show.
+    private async Task<(bool Success, string? Error, T? Result)> RpcAsync<T>(string function, object args) where T : class
+    {
+        if (string.IsNullOrEmpty(_auth.UserId)) return (false, "Sign in to use Run Together", null);
+        try
+        {
+            var req = new HttpRequestMessage(HttpMethod.Post, $"/rest/v1/rpc/{function}")
+            {
+                Content = JsonContent.Create(args, options: ExactNames)
+            };
+            SetAuthHeader(req);
+            req.Headers.Add("Accept", "application/json");
+            var resp = await _http.SendAsync(req);
+            var body = await resp.Content.ReadAsStringAsync();
+            if (!resp.IsSuccessStatusCode) return (false, ErrorMessage(body), null);
+            if (string.IsNullOrWhiteSpace(body) || typeof(T) == typeof(object)) return (true, null, null);
+            return (true, null, JsonSerializer.Deserialize<T>(body));
+        }
+        catch (HttpRequestException)
+        {
+            return (false, "No connection. Check your internet and try again.", null);
+        }
+    }
+
+    private static string ErrorMessage(string body)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            if (doc.RootElement.TryGetProperty("message", out var m) && m.GetString() is { Length: > 0 } msg)
+            {
+                // table/function missing: the SQL migration hasn't been run on this project
+                if (msg.Contains("challenge") && (msg.Contains("does not exist") || msg.Contains("schema cache")))
+                    return "Run Together isn't set up on the server yet.";
+                return msg;
+            }
+        }
+        catch { }
+        return "Something went wrong. Try again.";
     }
 
     // ---------- Training plan (one row per user in training_plans, the plan as JSON) ----------
