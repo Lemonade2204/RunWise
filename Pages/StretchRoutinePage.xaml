@@ -223,7 +223,7 @@
                         </HorizontalStackLayout>
                     </HorizontalStackLayout>
                     <Border StrokeThickness="0" StrokeShape="RoundRectangle 12" BackgroundColor="White"
-                            HeightRequest="44" Margin="0,6,0,0">
+                            HeightRequest="44" Margin="0,6,0,0" AutomationId="StretchStartButton">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnStartTapped" />
                         </Border.GestureRecognizers>

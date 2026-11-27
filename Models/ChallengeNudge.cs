@@ -3,7 +3,6 @@ namespace RunWise.Models;
 // A Run Together notification. Key makes sure each one is only sent once.
 public sealed record ChallengeNotice(string Key, string Icon, string Title, string Body, string Route);
 
-// Decides which Run Together notifications are due (no MAUI here, so it's unit tested):
 //  - the challenge ended: the result, once (tap -> summary)
 //  - the challenge started (for everyone but the host, who pressed Start), once
 //  - time to run: once a day in the early evening while it runs, only if you haven't run today,

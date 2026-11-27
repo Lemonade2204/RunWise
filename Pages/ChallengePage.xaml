@@ -94,7 +94,7 @@
                 <!-- ============ ERROR ============ -->
                 <Border IsVisible="{Binding HasError}" BackgroundColor="#FDECEC" StrokeThickness="0"
                         StrokeShape="RoundRectangle 12" Padding="12,10">
-                    <Label Text="{Binding ErrorText}" FontSize="13" TextColor="{StaticResource Error}" />
+                    <Label Text="{Binding ErrorText}" AutomationId="ChallengeErrorLabel" FontSize="13" TextColor="{StaticResource Error}" />
                 </Border>
 
                 <!-- ============ NOT SIGNED IN ============ -->
@@ -131,7 +131,7 @@
                                 <TapGestureRecognizer Command="{Binding CopyCodeCommand}" />
                             </Border.GestureRecognizers>
                             <VerticalStackLayout Spacing="2">
-                                <Label Text="{Binding Code}" FontSize="32" FontAttributes="Bold" CharacterSpacing="6"
+                                <Label Text="{Binding Code}" AutomationId="ChallengeCodeLabel" FontSize="32" FontAttributes="Bold" CharacterSpacing="6"
                                        TextColor="{StaticResource Primary}" HorizontalOptions="Center" />
                                 <Label Text="Tap to copy" FontSize="11" TextColor="{StaticResource TextMuted}"
                                        HorizontalOptions="Center" />
@@ -167,7 +167,7 @@
                                     IsEnabled="{Binding CanInvite}" />
                             <Button Grid.Column="1" Text="Refresh" Style="{StaticResource OutlineButton}" Command="{Binding LoadCommand}" />
                         </Grid>
-                        <Button Text="{Binding LeaveText}" Style="{StaticResource TextButton}" TextColor="{StaticResource Error}"
+                        <Button Text="{Binding LeaveText}" AutomationId="LeaveLobbyButton" Style="{StaticResource TextButton}" TextColor="{StaticResource Error}"
                                 Command="{Binding LeaveCommand}" />
                     </VerticalStackLayout>
                 </Border>
@@ -412,7 +412,7 @@
                                         Command="{Binding AddDayCommand}" IsEnabled="{Binding CanAddDay}" />
                             </Grid>
 
-                            <Button Text="Create challenge" Style="{StaticResource PrimaryButton}"
+                            <Button Text="Create challenge" AutomationId="CreateChallengeButton" Style="{StaticResource PrimaryButton}"
                                     Command="{Binding CreateCommand}" />
                         </VerticalStackLayout>
                     </Border>
@@ -422,13 +422,13 @@
                             <Label Text="Got a code?" Style="{StaticResource SectionTitle}" />
                             <Border Stroke="{StaticResource CardStroke}" StrokeThickness="1"
                                     StrokeShape="RoundRectangle 12" Padding="12,0" BackgroundColor="#F8F9FC">
-                                <Entry Text="{Binding JoinCode}" Placeholder="e.g. K7QX2M" MaxLength="8"
+                                <Entry Text="{Binding JoinCode}" AutomationId="JoinCodeEntry" Placeholder="e.g. K7QX2M" MaxLength="8"
                                        FontSize="18" FontAttributes="Bold" CharacterSpacing="3"
                                        Keyboard="Text" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
                                        TextTransform="Uppercase" ReturnCommand="{Binding JoinCommand}"
                                        TextColor="{StaticResource TextDark}" PlaceholderColor="#B4BAC8" />
                             </Border>
-                            <Button Text="Join challenge" Style="{StaticResource OutlineButton}"
+                            <Button Text="Join challenge" AutomationId="JoinChallengeButton" Style="{StaticResource OutlineButton}"
                                     Command="{Binding JoinCommand}" />
                         </VerticalStackLayout>
                     </Border>

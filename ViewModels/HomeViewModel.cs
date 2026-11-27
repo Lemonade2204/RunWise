@@ -21,6 +21,11 @@ public partial class HomeViewModel : ObservableObject
             }
         }
         catch { }
+
+        // Watch runs are imported in the background (app open, History, background job):
+        // refresh distance, steps and calories when they land
+        RunWise.Services.WatchRunImporter.Imported += _ =>
+            MainThread.BeginInvokeOnMainThread(async () => await LoadDashboard());
     }
 
     // Observable collection used by the UI for the weekly mileage chart
@@ -249,6 +254,7 @@ public partial class HomeViewModel : ObservableObject
             // Calories eaten per day, from whichever of the week or month starts earlier up to today
             var eatenByDay = await GetEatenByDayAsync(startOfWeek < startOfMonth ? startOfWeek : startOfMonth, today);
 
+            // runs and walks imported from the watch both count here
             PeriodStats StatsFrom(DateTime from)
             {
                 var periodRuns = runs.Where(r => r.LocalStartTime.Date >= from && r.LocalStartTime.Date <= today).ToList();

@@ -30,9 +30,9 @@ public partial class LoginPage : ContentPage
 
 		var email = EmailEntry.Text?.Trim() ?? string.Empty;
 		var password = PasswordEntry.Text ?? string.Empty;
-		if (email.Length == 0 || password.Length == 0)
+		if (FormRules.LoginError(email, password) is string missing)
 		{
-			ErrorLabel.Text = "Please enter your email and password";
+			ErrorLabel.Text = missing;
 			ErrorLabel.IsVisible = true;
 			return;
 		}
@@ -63,9 +63,8 @@ public partial class LoginPage : ContentPage
 			// First login after confirming the email: create the profile row now
 			try { await _authService.EnsureProfileAsync(email); } catch { }
 
-			// Replace the app's MainPage with the AppShell to show the main app UI
-			// Ensure this runs on the UI thread to avoid fragment/view attach timing issues on Android
-			MainThread.BeginInvokeOnMainThread(() => App.SetRootPage(new AppShell()));
+			// Open the app, first asking for weight, height, birthday, gender and allergies if they're missing
+			await ProfileGate.OpenAppAsync();
 		}
 		else if (SupabaseAuthService.IsEmailNotConfirmedError(result.Error))
 		{
@@ -105,8 +104,7 @@ public partial class LoginPage : ContentPage
 			"Send code",
 			submit: async text =>
 			{
-				if (string.IsNullOrWhiteSpace(text)) return "Enter your email address.";
-				if (!LooksLikeEmail(text)) return "That doesn't look like an email address. Check for typos.";
+				if (FormRules.ResetEmailError(text) is string bad) return bad;
 				var (success, error) = await _authService.SendPasswordResetAsync(text);
 				return success ? null : FriendlyResetError(error);
 			},
@@ -118,9 +116,7 @@ public partial class LoginPage : ContentPage
 			await Navigation.PushAsync(new ResetPasswordPage(email));
 	}
 
-	private static bool LooksLikeEmail(string? text) =>
-		!string.IsNullOrWhiteSpace(text) &&
-		System.Text.RegularExpressions.Regex.IsMatch(text, @"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$");
+	private static bool LooksLikeEmail(string? text) => FormRules.LooksLikeEmail(text);
 
 	// Supabase's messages are technical; say what to do instead
 	private static string FriendlyResetError(string? error)

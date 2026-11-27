@@ -82,7 +82,7 @@
                    HorizontalOptions="Center" Margin="0,0,0,10" />
 
             <!-- Pre run -->
-            <Border Style="{StaticResource StretchCard}">
+            <Border Style="{StaticResource StretchCard}" AutomationId="StartWarmUpCard">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnStartPreRunClicked" />
                 </Border.GestureRecognizers>

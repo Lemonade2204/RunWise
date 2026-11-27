@@ -49,7 +49,8 @@ namespace RunWise.Services
             else
             {
                 // A few Filipino terms, one after the other, to fill the suggestion list
-                var termsToQuery = FilipinoDishes.Take(6).ToList();
+                // (none the runner is allergic to or avoids)
+                var termsToQuery = FilipinoDishes.Where(DietaryProfile.IsSafe).Take(6).ToList();
                 var perTerm = Math.Max(3, number / Math.Max(1, termsToQuery.Count));
 
                 foreach (var term in termsToQuery)
@@ -65,9 +66,10 @@ namespace RunWise.Services
                 }
             }
 
-            // Deduplicate by title
+            // Deduplicate by title, leaving out foods that match the runner's allergies or foods to avoid
             var dedup = results
                 .Where(f => !string.IsNullOrWhiteSpace(f.Title) && f.Calories > 0)
+                .Where(f => DietaryProfile.IsSafe(f.Title))
                 .GroupBy(f => f.Title.Trim(), StringComparer.OrdinalIgnoreCase)
                 .Select(g => g.First())
                 .ToList();

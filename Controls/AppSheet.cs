@@ -68,9 +68,9 @@ public sealed class AppSheet : Popup
             Children =
             {
                 new Label { Text = title, FontSize = 19, FontAttributes = FontAttributes.Bold, TextColor = TextDark,
-                            HorizontalTextAlignment = TextAlignment.Center },
+                            HorizontalTextAlignment = TextAlignment.Center, AutomationId = "SheetTitle" },
                 new Label { Text = message, FontSize = 14, TextColor = TextMuted, LineBreakMode = LineBreakMode.WordWrap,
-                            HorizontalTextAlignment = TextAlignment.Center }
+                            HorizontalTextAlignment = TextAlignment.Center, AutomationId = "SheetMessage" }
             }
         });
 
@@ -80,7 +80,8 @@ public sealed class AppSheet : Popup
             {
                 Placeholder = placeholder, Text = initialText ?? "", Keyboard = keyboard ?? Keyboard.Default,
                 FontSize = 16, TextColor = TextDark, PlaceholderColor = Color.FromArgb("#B4BAC8"),
-                IsSpellCheckEnabled = false, IsTextPredictionEnabled = false, ReturnType = ReturnType.Go
+                IsSpellCheckEnabled = false, IsTextPredictionEnabled = false, ReturnType = ReturnType.Go,
+                AutomationId = "SheetEntry"
             };
             _entry.Completed += async (_, _) => await OnConfirmAsync();
             _entry.TextChanged += (_, _) => ShowError(null);
@@ -94,13 +95,15 @@ public sealed class AppSheet : Popup
         }
 
         _error = new Label { FontSize = 13, TextColor = Danger, IsVisible = false, LineBreakMode = LineBreakMode.WordWrap,
-                             HorizontalTextAlignment = TextAlignment.Center, Margin = new Thickness(0, -6, 0, 0) };
+                             HorizontalTextAlignment = TextAlignment.Center, Margin = new Thickness(0, -6, 0, 0),
+                             AutomationId = "SheetErrorLabel" };
         stack.Add(_error);
 
         _confirm = new Button
         {
             Text = confirmText, BackgroundColor = accent, TextColor = Colors.White, FontSize = 15,
-            FontAttributes = FontAttributes.Bold, CornerRadius = 14, HeightRequest = 48
+            FontAttributes = FontAttributes.Bold, CornerRadius = 14, HeightRequest = 48,
+            AutomationId = "SheetConfirmButton"
         };
         _confirm.Clicked += async (_, _) => await OnConfirmAsync();
         _busy = new ActivityIndicator { Color = Colors.White, IsRunning = false, IsVisible = false, WidthRequest = 22, HeightRequest = 22,

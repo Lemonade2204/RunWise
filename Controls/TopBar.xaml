@@ -20,7 +20,8 @@
             BackgroundColor="Transparent"
             StrokeThickness="0"
             StrokeShape="RoundRectangle 22"
-            Padding="0">
+            Padding="0"
+            AutomationId="TopBarMenu">
         <Border.GestureRecognizers>
             <TapGestureRecognizer Tapped="OnMenuTapped" />
         </Border.GestureRecognizers>

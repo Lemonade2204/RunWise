@@ -184,6 +184,10 @@ namespace RunWise.ViewModels
             private set { if (Set(ref _needsConnection, value)) OnPropertyChanged(nameof(IsConnected)); }
         }
         public bool IsConnected => !_needsConnection;
+        // Heart rate is connected but watch runs (distance, steps, calories) can't be imported yet,
+        // e.g. connected before the import existed
+        private bool _needsRunImport;
+        public bool NeedsRunImport { get => _needsRunImport; private set => Set(ref _needsRunImport, value); }
         public string StatusMessage { get => _statusMessage; private set => Set(ref _statusMessage, value); }
         public string ConnectButtonText { get => _connectButtonText; private set => Set(ref _connectButtonText, value); }
         public bool HasData
@@ -292,7 +296,16 @@ namespace RunWise.ViewModels
                 return;
             }
 
-            if (granted) { await LoadAsync(); await LoadRunsAsync(); }
+            if (granted)
+            {
+                // watch-only users never save a run in RunWise, which is when notifications are
+                // normally asked for: ask now, so imports can be announced
+                await RunWise.Services.NotificationService.RequestPermissionOnceAsync();
+                // pull in the watch's runs now, so Home and History show them straight away
+                _ = RunWise.Services.WatchRunImporter.AutoImportAsync(force: true);
+                await LoadAsync();
+                await LoadRunsAsync();
+            }
             else StatusMessage = "Heart rate permission was not granted. Tap Connect to try again, or allow it in the Health Connect app.";
         }
 
@@ -320,6 +333,7 @@ namespace RunWise.ViewModels
 
             if (!await _service.HasPermissionsAsync())
             {
+                NeedsRunImport = false;
                 NeedsConnection = true;
                 StatusMessage = "Allow RunWise to read your heart rate from Health Connect.";
                 ConnectButtonText = "Connect Health Connect";
@@ -327,6 +341,8 @@ namespace RunWise.ViewModels
             }
 
             NeedsConnection = false;
+            // also when import works but only while the app is open
+            NeedsRunImport = !await _service.CanImportRunsAsync() || await _service.NeedsBackgroundAccessAsync();
             StatusMessage = "";
             return true;
         }

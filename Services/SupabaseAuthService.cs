@@ -541,6 +541,16 @@ public class SupabaseAuthService
                     profile.Gender = gEl.GetString();
             }
 
+            // Food allergies (columns added by supabase/migrations/20261123_profile_dietary.sql)
+            if (el.TryGetProperty("allergies", out var aEl) && aEl.ValueKind == JsonValueKind.Array)
+                profile.Allergies = aEl.EnumerateArray()
+                    .Where(a => a.ValueKind == JsonValueKind.String).Select(a => a.GetString()!).ToList();
+            if (el.TryGetProperty("foods_to_avoid", out var fEl) && fEl.ValueKind == JsonValueKind.String)
+                profile.FoodsToAvoid = fEl.GetString();
+            // the account's choices win over what this phone remembered
+            if (profile.Allergies != null && !string.IsNullOrEmpty(UserId))
+                DietaryProfile.Save(UserId, profile.Allergies, profile.FoodsToAvoid);
+
             return (true, null, profile);
         }
         catch (Exception ex)
@@ -562,6 +572,13 @@ public class SupabaseAuthService
         if (profile.HeightCm.HasValue) payload["height_cm"] = profile.HeightCm.Value;
         if (profile.DateOfBirth.HasValue) payload["dateofbirth"] = profile.DateOfBirth.Value;
         if (!string.IsNullOrWhiteSpace(profile.Gender)) payload["gender"] = profile.Gender;
+        if (profile.Allergies != null)
+        {
+            payload["allergies"] = profile.Allergies;
+            payload["foods_to_avoid"] = string.IsNullOrWhiteSpace(profile.FoodsToAvoid) ? null : profile.FoodsToAvoid.Trim();
+            // filtering works on this phone straight away, even before the server has them
+            DietaryProfile.Save(UserId, profile.Allergies, profile.FoodsToAvoid);
+        }
 
         // Saving needs the user's own session (row level security). Get a fresh one if it's missing.
         if (string.IsNullOrEmpty(AccessToken) && !await RefreshSessionAsync())
@@ -582,6 +599,19 @@ public class SupabaseAuthService
         // the access token ran out (they last about an hour): refresh it and try once more
         if (resp.StatusCode == System.Net.HttpStatusCode.Unauthorized && await RefreshSessionAsync())
             resp = await Send();
+
+        // The allergy columns aren't in the database yet (migration not run): save the rest, the
+        // allergies stay on this phone meanwhile
+        if (resp.StatusCode == System.Net.HttpStatusCode.BadRequest && payload.ContainsKey("allergies"))
+        {
+            var body = await resp.Content.ReadAsStringAsync();
+            if (body.Contains("allergies") || body.Contains("foods_to_avoid"))
+            {
+                payload.Remove("allergies");
+                payload.Remove("foods_to_avoid");
+                resp = await Send();
+            }
+        }
 
         if (resp.IsSuccessStatusCode) return (true, null);
         if (resp.StatusCode == System.Net.HttpStatusCode.Unauthorized)

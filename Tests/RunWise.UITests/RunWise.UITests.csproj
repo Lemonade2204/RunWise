@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- Appium UI tests: drive the installed RunWise app on a phone or emulator.
+	     Separate from RunWise.Tests (logic unit tests) because these need a device and the Appium server.
+	     See README.md in this folder for how to run them. -->
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<IsPackable>false</IsPackable>
+		<RootNamespace>RunWise.UITests</RootNamespace>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Appium.WebDriver" Version="8.4.0" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+		<PackageReference Include="xunit" Version="2.9.3" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+		<PackageReference Include="Xunit.SkippableFact" Version="1.5.61" />
+	</ItemGroup>
+
+	<!-- The test account (env vars or the git-ignored Tests/test-account.json) -->
+	<ItemGroup>
+		<Compile Include="..\TestAccount.cs" Link="TestAccount.cs" />
+	</ItemGroup>
+
+	<!-- For the integration screens (IntegrationScreens.cs): the app's own training planner and injury risk
+	     engine build the plan and check the seeded run histories, the same way RunWise.IntegrationTests does -->
+	<ItemGroup>
+		<Compile Include="..\..\Services\InjuryRisk\*.cs" Link="App\InjuryRisk\%(Filename)%(Extension)" />
+		<Compile Include="..\..\Services\Training\TrainingPlan.cs" Link="App\Training\TrainingPlan.cs" />
+		<Compile Include="..\..\Services\ElevationTracker.cs" Link="App\ElevationTracker.cs" />
+		<Compile Include="..\..\Services\SpeedTracker.cs" Link="App\SpeedTracker.cs" />
+		<Compile Include="..\..\Services\SupabaseConfig.cs" Link="App\SupabaseConfig.cs" />
+		<Compile Include="..\..\Models\RunSession.cs" Link="App\RunSession.cs" />
+	</ItemGroup>
+
+	<!-- One device, one app: run test classes one after another, never in parallel -->
+	<ItemGroup>
+		<Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+</Project>

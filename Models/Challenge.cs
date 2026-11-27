@@ -30,11 +30,13 @@ public class Challenge
 
     public string LengthText => $"{DurationDays} day{(DurationDays == 1 ? "" : "s")}";
 
-    // "finished" isn't stored: an active challenge is over once its end time has passed
+    // "finished" isn't stored: an active challenge is over once its end time has passed.
+    // Ended early counts straight away: the server sets ends_at to its own "now", which the phone's
+    // clock may not have reached yet when the page refreshes right after "End now".
     public ChallengeState StateAt(DateTimeOffset now) => Status switch
     {
         "cancelled" => ChallengeState.Cancelled,
-        "active" when EndsAt is { } end && now >= end => ChallengeState.Finished,
+        "active" when EndedEarly || (EndsAt is { } end && now >= end) => ChallengeState.Finished,
         "active" => ChallengeState.Active,
         _ => ChallengeState.Waiting
     };
@@ -42,7 +44,8 @@ public class Challenge
     // "3 days left", "5 h left", "12 min left"
     public string TimeLeftText(DateTimeOffset now)
     {
-        if (EndsAt is not { } end || now >= end) return EndedEarly ? "Ended early" : "Finished";
+        if (EndedEarly) return "Ended early";
+        if (EndsAt is not { } end || now >= end) return "Finished";
         var left = end - now;
         if (left.TotalDays >= 1)
         {

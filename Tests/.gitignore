@@ -1,3 +1,6 @@
 bin/
 obj/
 TestResults/
+# the test account's password: local only, never commit
+test-account.json
+RunWise.UITests/account-runs-backup.json

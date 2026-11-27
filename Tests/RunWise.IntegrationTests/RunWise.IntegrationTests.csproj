@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- Integration tests: check that RunWise modules work together, passing real data from one to the next
+	     (watch import -> run history -> injury risk -> training plan / dashboard / analytics / achievements /
+	     Run Together), plus the app <-> Supabase backend round trip.
+	     Like RunWise.Tests, the app's MAUI-free source files are linked in instead of referencing the Android project.
+	     The backend tests are skipped unless a test account is set (see README.md). -->
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<IsPackable>false</IsPackable>
+		<RootNamespace>RunWise.IntegrationTests</RootNamespace>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Compile Include="..\..\Services\InjuryRisk\*.cs" Link="App\InjuryRisk\%(Filename)%(Extension)" />
+		<Compile Include="..\..\Services\Training\TrainingPlan.cs" Link="App\Training\TrainingPlan.cs" />
+		<Compile Include="..\..\Services\TrainingAnalytics.cs" Link="App\Analytics\TrainingAnalytics.cs" />
+		<Compile Include="..\..\Services\Achievements.cs" Link="App\Achievements\Achievements.cs" />
+		<Compile Include="..\..\Services\WatchRunImport.cs" Link="App\Watch\WatchRunImport.cs" />
+		<Compile Include="..\..\Services\ElevationTracker.cs" Link="App\Watch\ElevationTracker.cs" />
+		<Compile Include="..\..\Services\SpeedTracker.cs" Link="App\Watch\SpeedTracker.cs" />
+		<Compile Include="..\..\Services\SupabaseConfig.cs" Link="App\Backend\SupabaseConfig.cs" />
+		<Compile Include="..\..\Models\RunSession.cs" Link="App\Models\RunSession.cs" />
+		<Compile Include="..\..\Models\Challenge.cs" Link="App\Models\Challenge.cs" />
+		<Compile Include="..\..\Models\ChallengeSummary.cs" Link="App\Models\ChallengeSummary.cs" />
+		<Compile Include="..\..\Services\DietaryProfile.cs" Link="App\Food\DietaryProfile.cs" />
+		<Compile Include="..\..\Services\RecoveryFoods.cs" Link="App\Food\RecoveryFoods.cs" />
+		<Compile Include="..\..\Models\MealItem.cs" Link="App\Food\MealItem.cs" />
+		<Compile Include="..\TestAccount.cs" Link="TestAccount.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+		<PackageReference Include="xunit" Version="2.9.3" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+		<PackageReference Include="Xunit.SkippableFact" Version="1.5.61" />
+	</ItemGroup>
+
+</Project>

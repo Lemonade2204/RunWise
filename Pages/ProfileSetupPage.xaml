@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:RunWise.Controls"
+             x:Class="RunWise.Pages.ProfileSetupPage"
+             NavigationPage.HasNavigationBar="False"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             BackgroundColor="White">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Color x:Key="Primary">#4A6CF7</Color>
+            <Color x:Key="TextDark">#1B2237</Color>
+            <Color x:Key="TextMuted">#6B7489</Color>
+            <Color x:Key="FieldBackground">#F4F6FB</Color>
+            <Color x:Key="CardStroke">#E6EAF3</Color>
+
+            <Style x:Key="SectionTitle" TargetType="Label">
+                <Setter Property="FontSize" Value="17" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="{StaticResource TextDark}" />
+                <Setter Property="Margin" Value="0,18,0,0" />
+            </Style>
+
+            <Style x:Key="FieldLabel" TargetType="Label">
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="TextColor" Value="{StaticResource TextDark}" />
+                <Setter Property="Margin" Value="0,8,0,0" />
+            </Style>
+
+            <Style x:Key="Field" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="{StaticResource FieldBackground}" />
+                <Setter Property="Stroke" Value="{StaticResource CardStroke}" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+                <Setter Property="Padding" Value="14,0" />
+                <Setter Property="HeightRequest" Value="50" />
+            </Style>
+
+            <Style x:Key="FieldEntry" TargetType="controls:BorderlessEntry">
+                <Setter Property="BackgroundColor" Value="Transparent" />
+                <Setter Property="TextColor" Value="{StaticResource TextDark}" />
+                <Setter Property="PlaceholderColor" Value="#A3AABB" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <Grid RowDefinitions="Auto,*">
+
+            <!-- Blue header -->
+            <Grid BackgroundColor="{StaticResource Primary}" Padding="20,20,20,64" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+                <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,18">
+                    <Border x:Name="BackButton" WidthRequest="42" HeightRequest="42" BackgroundColor="#33FFFFFF"
+                            StrokeThickness="0" StrokeShape="RoundRectangle 12" IsVisible="False">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnBackTapped" />
+                        </Border.GestureRecognizers>
+                        <Path Data="M16 10 H4 M9 5 L4 10 L9 15" WidthRequest="20" HeightRequest="20" Aspect="None"
+                              HorizontalOptions="Center" VerticalOptions="Center"
+                              Stroke="White" StrokeThickness="2" StrokeLineCap="Round" StrokeLineJoin="Round" />
+                    </Border>
+                    <Label Grid.Column="1" Text="RUNWISE" TextColor="White" FontSize="14" FontAttributes="Bold" CharacterSpacing="3"
+                           HorizontalOptions="End" VerticalOptions="Center" />
+                </Grid>
+                <Label Grid.Row="1" x:Name="HeaderTitle" Text="Tell us about&#10;yourself." TextColor="White"
+                       FontSize="30" FontAttributes="Bold" LineHeight="1.1" />
+                <Label Grid.Row="2" x:Name="HeaderSubtitle" TextColor="#D9E1FF" FontSize="14"
+                       Text="RunWise uses this for calories burned, injury risk and food that suits you." />
+            </Grid>
+
+            <!-- White form sheet overlapping the header -->
+            <Border Grid.Row="1" BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 28,28,0,0"
+                    Margin="0,-32,0,0" Padding="20,20,20,32">
+                <VerticalStackLayout Spacing="6">
+
+                    <!-- ============ About you ============ -->
+                    <VerticalStackLayout x:Name="BasicsSection" Spacing="6">
+                        <Label Text="About you" Style="{StaticResource SectionTitle}" Margin="0,4,0,0" />
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="Weight (kg)" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource Field}">
+                                    <controls:BorderlessEntry x:Name="WeightEntry" AutomationId="SetupWeightEntry"
+                                                              Style="{StaticResource FieldEntry}" Keyboard="Numeric" Placeholder="e.g. 65" />
+                                </Border>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="6">
+                                <Label Text="Height (cm)" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource Field}">
+                                    <controls:BorderlessEntry x:Name="HeightEntry" AutomationId="SetupHeightEntry"
+                                                              Style="{StaticResource FieldEntry}" Keyboard="Numeric" Placeholder="e.g. 168" />
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Label Text="Date of birth" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource Field}">
+                            <controls:BorderlessDatePicker x:Name="DobPicker" AutomationId="SetupDobPicker"
+                                                           TextColor="{StaticResource TextDark}" FontSize="15"
+                                                           Format="MMMM d, yyyy" VerticalOptions="Center" />
+                        </Border>
+
+                        <Label Text="Gender" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource Field}">
+                            <controls:BorderlessPicker x:Name="GenderPicker" AutomationId="SetupGenderPicker"
+                                                       Title="Select gender" TextColor="{StaticResource TextDark}"
+                                                       TitleColor="#A3AABB" FontSize="15" VerticalOptions="Center">
+                                <controls:BorderlessPicker.ItemsSource>
+                                    <x:Array Type="{x:Type x:String}">
+                                        <x:String>Male</x:String>
+                                        <x:String>Female</x:String>
+                                        <x:String>Other</x:String>
+                                        <x:String>Prefer not to say</x:String>
+                                    </x:Array>
+                                </controls:BorderlessPicker.ItemsSource>
+                            </controls:BorderlessPicker>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- ============ Food ============ -->
+                    <Label Text="Food allergies" Style="{StaticResource SectionTitle}" />
+                    <Label Text="Tap any you're allergic to or don't eat. We'll keep them out of your food recommendations."
+                           FontSize="13" TextColor="{StaticResource TextMuted}" />
+
+                    <FlexLayout x:Name="AllergyChips" Wrap="Wrap" Direction="Row" JustifyContent="Start"
+                                AlignItems="Start" Margin="0,6,0,0" />
+
+                    <Label Text="Other foods to avoid (optional)" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource Field}">
+                        <controls:BorderlessEntry x:Name="AvoidEntry" AutomationId="SetupAvoidEntry"
+                                                  Style="{StaticResource FieldEntry}" Keyboard="Text"
+                                                  Placeholder="e.g. mango, coconut" />
+                    </Border>
+                    <Label Text="Separate foods with commas. We match food names, so always check the ingredients too."
+                           FontSize="12" TextColor="{StaticResource TextMuted}" />
+
+                    <Label x:Name="ErrorLabel" AutomationId="SetupErrorLabel" TextColor="#E5484D" FontSize="13"
+                           IsVisible="False" Margin="0,8,0,0" />
+
+                    <Button x:Name="SaveButton" AutomationId="SetupSaveButton" Text="Save and continue" Clicked="OnSaveClicked"
+                            BackgroundColor="{StaticResource Primary}" TextColor="White" FontAttributes="Bold" FontSize="16"
+                            CornerRadius="16" HeightRequest="54" Margin="0,14,0,0">
+                        <Button.Shadow>
+                            <Shadow Brush="#4A6CF7" Opacity="0.35" Radius="14" Offset="0,6" />
+                        </Button.Shadow>
+                    </Button>
+
+                    <ActivityIndicator x:Name="BusyIndicator" IsVisible="False" IsRunning="False" Color="{StaticResource Primary}" />
+
+                    <Label x:Name="LogOutLink" Text="Not you? Log out" FontSize="14" TextColor="{StaticResource TextMuted}"
+                           HorizontalOptions="Center" Margin="0,12,0,0">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnLogOutTapped" />
+                        </Label.GestureRecognizers>
+                    </Label>
+
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+    </ScrollView>
+</ContentPage>

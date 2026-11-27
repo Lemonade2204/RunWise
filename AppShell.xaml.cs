@@ -66,8 +66,16 @@ namespace RunWise
             FlyoutIsPresented = false;
 
             var page = CurrentPage ?? (Page)this;
-            if (!await RunWise.Controls.AppSheet.ConfirmAsync(page, "Log out?",
-                    "You'll need to sign in again to see your runs and challenges.",
+
+            // Runs saved offline: try to upload them first, and warn if some still only exist on this phone
+            if (OfflineSync.PendingCount > 0) await OfflineSync.SyncAsync();
+            var notUploaded = OfflineSync.NotUploadedCount;
+            var message = notUploaded == 0
+                ? "You'll need to sign in again to see your runs and challenges."
+                : $"{(notUploaded == 1 ? "1 run hasn't" : $"{notUploaded} runs haven't")} uploaded yet because you're offline. " +
+                  "Logging out now deletes them from this phone. Connect to the internet first to keep them.";
+
+            if (!await RunWise.Controls.AppSheet.ConfirmAsync(page, "Log out?", message,
                     "Log out", "Stay signed in", danger: true, icon: RunWise.Controls.AppSheet.Icons.Logout))
                 return;
 

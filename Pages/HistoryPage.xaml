@@ -101,7 +101,7 @@
         </ResourceDictionary>
     </ContentPage.Resources>
 
-    <Grid RowDefinitions="Auto,*">
+    <Grid RowDefinitions="Auto,Auto,*">
         <!-- ============ HEADER ============ -->
         <Border Grid.Row="0" BackgroundColor="{StaticResource Brand}" StrokeThickness="0"
                 StrokeShape="RoundRectangle 0,0,28,28" Padding="18,24,18,22">
@@ -191,7 +191,7 @@
                      Lighter than the toggle above: icon tabs with an underline on the selected one. -->
                 <Grid ColumnDefinitions="*,*,*" Margin="0,-4,0,0">
                     <!-- All -->
-                    <VerticalStackLayout Spacing="7">
+                    <VerticalStackLayout Spacing="7" AutomationId="HistoryFilterAll">
                         <VerticalStackLayout.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding ShowSourceCommand}" CommandParameter="{x:Static vm:HistorySource.All}" />
                         </VerticalStackLayout.GestureRecognizers>
@@ -215,7 +215,7 @@
                     </VerticalStackLayout>
 
                     <!-- RunWise (tracked on the phone) -->
-                    <VerticalStackLayout Grid.Column="1" Spacing="7">
+                    <VerticalStackLayout Grid.Column="1" Spacing="7" AutomationId="HistoryFilterRunWise">
                         <VerticalStackLayout.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding ShowSourceCommand}" CommandParameter="{x:Static vm:HistorySource.RunWise}" />
                         </VerticalStackLayout.GestureRecognizers>
@@ -240,7 +240,7 @@
                     </VerticalStackLayout>
 
                     <!-- Watch (imported through Health Connect) -->
-                    <VerticalStackLayout Grid.Column="2" Spacing="7">
+                    <VerticalStackLayout Grid.Column="2" Spacing="7" AutomationId="HistoryFilterWatch">
                         <VerticalStackLayout.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding ShowSourceCommand}" CommandParameter="{x:Static vm:HistorySource.Watch}" />
                         </VerticalStackLayout.GestureRecognizers>
@@ -266,8 +266,35 @@
             </VerticalStackLayout>
         </Border>
 
+        <!-- Watch runs whose map Health Connect shares once allowed (route by route).
+             Outside the list: as a CollectionView header on Android it kept its height after
+             hiding, leaving an empty gap above the first run. -->
+        <Border Grid.Row="1" IsVisible="{Binding ShowPendingMaps}" Margin="14,12,14,0" Padding="14,12" BackgroundColor="White"
+                Stroke="{StaticResource BrandTile}" StrokeThickness="1" StrokeShape="RoundRectangle 16">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding AddMapsCommand}" />
+            </Border.GestureRecognizers>
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <Border WidthRequest="36" HeightRequest="36" StrokeThickness="0" StrokeShape="RoundRectangle 12"
+                        BackgroundColor="{StaticResource StatTile}" VerticalOptions="Center">
+                    <Path Data="M9 4 L3 6.5 V20 L9 17.5 L15 20 L21 17.5 V4 L15 6.5 Z M9 4 V17.5 M15 6.5 V20"
+                          WidthRequest="20" HeightRequest="20" Aspect="Uniform" HorizontalOptions="Center" VerticalOptions="Center"
+                          Stroke="{StaticResource Brand}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeLineJoin="Round" />
+                </Border>
+                <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                    <Label Text="{Binding PendingMapsText}" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource TextDark}" />
+                    <Label Text="Allow their routes in Health Connect to see them on the map." FontSize="12"
+                           TextColor="{StaticResource TextMuted}" />
+                </VerticalStackLayout>
+                <Border Grid.Column="2" BackgroundColor="{StaticResource Brand}" StrokeThickness="0" StrokeShape="RoundRectangle 12"
+                        Padding="12,7" VerticalOptions="Center">
+                    <Label Text="Add maps" FontSize="12" FontAttributes="Bold" TextColor="White" />
+                </Border>
+            </Grid>
+        </Border>
+
         <!-- Loading -->
-        <ActivityIndicator Grid.Row="1"
+        <ActivityIndicator Grid.Row="2"
                            IsRunning="{Binding IsLoading}"
                            IsVisible="{Binding IsLoading}"
                            Color="{StaticResource Brand}"
@@ -275,38 +302,11 @@
                            HorizontalOptions="Center"/>
 
         <!-- ============ RUN CARDS ============ -->
-        <CollectionView Grid.Row="1"
+        <CollectionView Grid.Row="2"
                         ItemsSource="{Binding RunHistory}"
                         IsVisible="{Binding IsRunsView}"
                         SelectionMode="None"
                         Margin="0,8,0,0">
-
-            <!-- Watch runs whose map Health Connect shares once allowed (route by route) -->
-            <CollectionView.Header>
-                <Border IsVisible="{Binding HasPendingMaps}" Margin="14,8,14,0" Padding="14,12" BackgroundColor="White"
-                        Stroke="{StaticResource BrandTile}" StrokeThickness="1" StrokeShape="RoundRectangle 16">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding AddMapsCommand}" />
-                    </Border.GestureRecognizers>
-                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                        <Border WidthRequest="36" HeightRequest="36" StrokeThickness="0" StrokeShape="RoundRectangle 12"
-                                BackgroundColor="{StaticResource StatTile}" VerticalOptions="Center">
-                            <Path Data="M9 4 L3 6.5 V20 L9 17.5 L15 20 L21 17.5 V4 L15 6.5 Z M9 4 V17.5 M15 6.5 V20"
-                                  WidthRequest="20" HeightRequest="20" Aspect="Uniform" HorizontalOptions="Center" VerticalOptions="Center"
-                                  Stroke="{StaticResource Brand}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeLineJoin="Round" />
-                        </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
-                            <Label Text="{Binding PendingMapsText}" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource TextDark}" />
-                            <Label Text="Allow their routes in Health Connect to see them on the map." FontSize="12"
-                                   TextColor="{StaticResource TextMuted}" />
-                        </VerticalStackLayout>
-                        <Border Grid.Column="2" BackgroundColor="{StaticResource Brand}" StrokeThickness="0" StrokeShape="RoundRectangle 12"
-                                Padding="12,7" VerticalOptions="Center">
-                            <Label Text="Add maps" FontSize="12" FontAttributes="Bold" TextColor="White" />
-                        </Border>
-                    </Grid>
-                </Border>
-            </CollectionView.Header>
 
             <CollectionView.Footer>
                 <!-- Room so the last card isn't hidden behind the nav bar's Run button -->
@@ -346,6 +346,13 @@
                                                        TextColor="{StaticResource Brand}" VerticalOptions="Center" />
                                             </HorizontalStackLayout>
                                         </Border>
+                                        <!-- walks imported from the watch, so they're not mistaken for slow runs -->
+                                        <Border IsVisible="{Binding IsWalk}" BackgroundColor="#E6F7EE"
+                                                StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="6,1"
+                                                VerticalOptions="Center">
+                                            <Label Text="Walk" FontSize="11" FontAttributes="Bold"
+                                                   TextColor="#1F9D5C" VerticalOptions="Center" />
+                                        </Border>
                                     </HorizontalStackLayout>
                                 </VerticalStackLayout>
 
@@ -384,7 +391,7 @@
 
                             <!-- Actions -->
                             <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                                <Button Text="View Details"
+                                <Button Text="View Details" AutomationId="HistoryViewRunButton"
                                         FontSize="14" FontAttributes="Bold"
                                         BackgroundColor="{StaticResource Brand}"
                                         TextColor="White"
@@ -408,7 +415,7 @@
 
             <CollectionView.EmptyView>
                 <VerticalStackLayout Padding="24,60" Spacing="6" HorizontalOptions="Center">
-                    <Label Text="{Binding EmptyTitle}"
+                    <Label Text="{Binding EmptyTitle}" AutomationId="HistoryEmptyTitle"
                            FontSize="18" FontAttributes="Bold" TextColor="{StaticResource TextDark}"
                            HorizontalTextAlignment="Center"/>
                     <Label Text="{Binding EmptyHint}"
@@ -419,7 +426,7 @@
         </CollectionView>
 
         <!-- ============ WEEKLY / MONTHLY ============ -->
-        <CollectionView Grid.Row="1"
+        <CollectionView Grid.Row="2"
                         ItemsSource="{Binding Periods}"
                         IsVisible="{Binding IsPeriodView}"
                         SelectionMode="None"
@@ -504,7 +511,7 @@
 
             <CollectionView.EmptyView>
                 <VerticalStackLayout Padding="24,60" Spacing="6" HorizontalOptions="Center">
-                    <Label Text="No runs yet!"
+                    <Label Text="No runs yet!" AutomationId="HistoryEmptyTitle"
                            FontSize="18" FontAttributes="Bold" TextColor="{StaticResource TextDark}"
                            HorizontalTextAlignment="Center"/>
                     <Label Text="Your weekly and monthly totals will show up here"

@@ -111,6 +111,19 @@
                     </VerticalStackLayout>
                 </Border>
 
+                <!-- ============ WATCH RUNS CARD (heart rate connected, run import not allowed yet) ============ -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding NeedsRunImport}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Add your watch runs" FontSize="17" FontAttributes="Bold"
+                               TextColor="{StaticResource TextDark}" />
+                        <Label Text="Allow RunWise to read workouts, distance, steps and calories, also in the background, so runs and walks from your watch are added automatically and you get notified."
+                               FontSize="14" TextColor="{StaticResource TextMuted}" />
+                        <Button Text="Allow watch runs" Command="{Binding ConnectCommand}"
+                                BackgroundColor="{StaticResource Heart}" TextColor="White"
+                                FontAttributes="Bold" CornerRadius="14" HeightRequest="46" />
+                    </VerticalStackLayout>
+                </Border>
+
                 <VerticalStackLayout Spacing="14" IsVisible="{Binding IsConnected}">
 
                     <!-- ============ DAY / WEEK / MONTH ============ -->

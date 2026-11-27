@@ -215,7 +215,7 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Label Text="{Binding Disclaimer}" Style="{StaticResource Muted}" HorizontalTextAlignment="Center" Margin="8,0" />
+            <Label Text="{Binding Disclaimer}" AutomationId="InjuryRiskDisclaimer" Style="{StaticResource Muted}" HorizontalTextAlignment="Center" Margin="8,0" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

@@ -454,7 +454,8 @@ namespace RunWise.ViewModels
             var mine = MyFoodsStore.GetAll().Select(f => FoodOption.From(f, true)).ToList();
             ListTitle = "Recommended foods";
             EmptyMessage = string.Empty;
-            SetFoods(mine.Concat(_recommendedCache ?? new List<FoodOption>()));
+            // (filtered again: allergies may have changed since the list was cached)
+            SetFoods(mine.Concat((_recommendedCache ?? new List<FoodOption>()).Where(f => DietaryProfile.IsSafe(f.Title))));
 
             if (_recommendedCache == null && _api != null)
             {
@@ -507,7 +508,7 @@ namespace RunWise.ViewModels
                 }
 
                 // A GPS jump can turn a run into thousands of km: leave those out of the meal size
-                var runs = dayRuns.Where(IsPlausibleRun).ToList();
+                var runs = dayRuns.Where(RecoveryFoods.IsPlausibleRun).ToList();
                 if (runs.Count == 0)
                 {
                     RunSummary = $"Your run data {day} looks wrong (a GPS error made it far too long).";
@@ -534,7 +535,7 @@ namespace RunWise.ViewModels
                 if (cts.IsCancellationRequested) return;
 
                 // Refuel what the run burned, kept to one meal's size
-                var target = Math.Clamp(burned, 150, SelectedMeal == MealType.Snack ? 400 : 900);
+                var target = RecoveryFoods.TargetKcal(burned, SelectedMeal);
                 RunTargetText = $"Target for {SelectedMeal}: about {target:N0} kcal";
                 BudgetText = $"{eaten:N0} kcal eaten {day}";
 
@@ -544,8 +545,8 @@ namespace RunWise.ViewModels
                 var cacheKey = $"{key}|{target}";
                 if (!force && _runFoodsCache.TryGetValue(cacheKey, out var cached))
                 {
-                    foreach (var f in cached) RunFoods.Add(f);
-                    return;
+                    foreach (var f in cached.Where(f => DietaryProfile.IsSafe(f.Title))) RunFoods.Add(f);
+                    if (RunFoods.Count > 0) return;
                 }
 
                 // Only real foods from the calorie database, skipping what's already eaten or was just shown
@@ -598,10 +599,6 @@ namespace RunWise.ViewModels
                 .ToList();
         }
 
-        // Runnable on foot: under 100 km and an average under 25 km/h
-        private static bool IsPlausibleRun(RunSession r) =>
-            r.DistanceKm <= 100 && (r.Duration.TotalHours <= 0 || r.DistanceKm / r.Duration.TotalHours <= 25);
-
         private const int MaxServings = 3;          // 4 bowls of rice or 3 packs of noodles isn't a meal
         private const double GoodProteinShare = 0.20; // ~20% of calories from protein suits recovery
 
@@ -614,7 +611,7 @@ namespace RunWise.ViewModels
             var skip = exclude.Where(s => !string.IsNullOrWhiteSpace(s)).ToList();
 
             return items
-                .Where(x => x.Food.Calories > 0 && !RecoveryFoods.IsNotAMeal(x.Food.Title))
+                .Where(x => x.Food.Calories > 0 && !RecoveryFoods.IsNotAMeal(x.Food.Title) && DietaryProfile.IsSafe(x.Food.Title))
                 .Where(x => !skip.Any(s => x.Food.Title.Contains(s, StringComparison.OrdinalIgnoreCase)
                                         || s.Contains(x.Food.Title, StringComparison.OrdinalIgnoreCase)))
                 .Select(x =>
@@ -745,7 +742,7 @@ namespace RunWise.ViewModels
 
             IsSearching = false;
             SetFoods(local.Concat(remote.Select(f => FoodOption.From(f))));
-            if (Foods.Count == 0) EmptyMessage = NoResultsMessage;
+            if (Foods.Count == 0) EmptyMessage = DietaryProfile.HiddenMessage(query) ?? NoResultsMessage;
         }
 
         public async Task AddFoodAsync(FoodOption food)

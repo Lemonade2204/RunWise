@@ -61,13 +61,13 @@
 
                         <Label Text="Email address" Style="{StaticResource FieldLabel}" />
                         <Border Style="{StaticResource Field}">
-                            <controls:BorderlessEntry x:Name="EmailEntry" Style="{StaticResource FieldEntry}" Keyboard="Email" />
+                            <controls:BorderlessEntry x:Name="EmailEntry" AutomationId="LoginEmailEntry" Style="{StaticResource FieldEntry}" Keyboard="Email" />
                         </Border>
 
                         <Label Text="Password" Style="{StaticResource FieldLabel}" />
                         <Border Style="{StaticResource Field}">
                             <Grid ColumnDefinitions="*,Auto">
-                                <controls:BorderlessEntry x:Name="PasswordEntry" Style="{StaticResource FieldEntry}" IsPassword="True"
+                                <controls:BorderlessEntry x:Name="PasswordEntry" AutomationId="LoginPasswordEntry" Style="{StaticResource FieldEntry}" IsPassword="True"
                                                           ReturnType="Go" Completed="OnLoginClicked" />
                                 <Grid Grid.Column="1" WidthRequest="36" HeightRequest="36" VerticalOptions="Center">
                                     <Grid.GestureRecognizers>
@@ -81,16 +81,16 @@
                             </Grid>
                         </Border>
 
-                        <Label Text="Forgot password?" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Primary}"
+                        <Label Text="Forgot password?" AutomationId="ForgotPasswordLink" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Primary}"
                                HorizontalOptions="End" Margin="0,8,0,0">
                             <Label.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnForgotPasswordTapped" />
                             </Label.GestureRecognizers>
                         </Label>
 
-                        <Label x:Name="ErrorLabel" TextColor="#E5484D" FontSize="13" IsVisible="False" />
+                        <Label x:Name="ErrorLabel" AutomationId="LoginErrorLabel" TextColor="#E5484D" FontSize="13" IsVisible="False" />
 
-                        <Button x:Name="LoginButton" Text="Log in" Clicked="OnLoginClicked"
+                        <Button x:Name="LoginButton" AutomationId="LoginButton" Text="Log in" Clicked="OnLoginClicked"
                                 BackgroundColor="{StaticResource Primary}" TextColor="White" FontAttributes="Bold" FontSize="16"
                                 CornerRadius="16" HeightRequest="54" Margin="0,12,0,0">
                             <Button.Shadow>
@@ -108,7 +108,7 @@
         <!-- Register link pinned to the bottom -->
         <HorizontalStackLayout Grid.Row="1" HorizontalOptions="Center" Spacing="4" Padding="0,12,0,24">
             <Label Text="Don't have an account?" FontSize="14" TextColor="{StaticResource TextMuted}" />
-            <Label Text="Register" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource Primary}">
+            <Label Text="Register" AutomationId="GoToRegisterLink" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource Primary}">
                 <Label.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnRegisterTapped" />
                 </Label.GestureRecognizers>

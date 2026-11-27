@@ -30,32 +30,6 @@ namespace RunWise.Pages
         await Navigation.PushAsync(new StretchRoutinePage(RunWise.ViewModels.StretchKind.PostRun));
     }
 
-    private async void OnStartExerciseClicked(object? sender, EventArgs e)
-    {
-        if (sender is Button b && b.CommandParameter is RunWise.Models.Exercise ex)
-        {
-            if (BindingContext is ExercisesViewModel vm)
-            {
-                
-                var pre = vm.PreRunExercises?.ToList() ?? new System.Collections.Generic.List<RunWise.Models.Exercise>();
-                var post = vm.PostRunExercises?.ToList() ?? new System.Collections.Generic.List<RunWise.Models.Exercise>();
-                if (pre.Contains(ex))
-                {
-                    await Navigation.PushAsync(new ExerciseDetailPage(pre, pre.IndexOf(ex)));
-                    return;
-                }
-                if (post.Contains(ex))
-                {
-                    await Navigation.PushAsync(new ExerciseDetailPage(post, post.IndexOf(ex)));
-                    return;
-                }
-
-                // fallback: open single exercise
-                await Navigation.PushAsync(new ExerciseDetailPage(new[] { ex }, 0));
-            }
-        }
-    }
-           
 
         protected override void OnAppearing()
         {

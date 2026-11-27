@@ -65,7 +65,9 @@ public partial class RunDetailsPage : ContentPage
     public string StepsDisplay => _run != null ? _run.Steps.ToString() : "0";
     // runs recorded before max speed was saved have no data, so show "--"
     public string MaxSpeedDisplay => _run?.MaxSpeedKmh is double s ? $"{s:0.##} km/h" : "--";
-    public string HeaderText => _run != null ? $"DISTANCE · {_run.LocalStartTime:MMM dd, yyyy}".ToUpperInvariant() : "DISTANCE";
+    public string HeaderText => _run != null
+        ? $"{(_run.IsWalk ? "WALK · " : "")}DISTANCE · {_run.LocalStartTime:MMM dd, yyyy}".ToUpperInvariant()
+        : "DISTANCE";
 
     // e.g. "6:12 AM – 6:41 AM"; the end includes any paused time
     public string TimeRangeText
@@ -210,7 +212,9 @@ public partial class RunDetailsPage : ContentPage
             else
             {
                 readings = await _heartRate.ReadRunHeartRateAsync(run);
-                message = "No heart rate was recorded during this run. Wear your watch while running to see it here.";
+                message = run.IsWalk
+                    ? "No heart rate was recorded during this walk."
+                    : "No heart rate was recorded during this run. Wear your watch while running to see it here.";
             }
         }
         catch (Exception ex)
@@ -218,21 +222,36 @@ public partial class RunDetailsPage : ContentPage
             message = "Couldn't read heart rate: " + ex.Message;
         }
 
-        // Store the stats with the run once Health Connect has all of them (watches can sync after
-        // the run ends). A half-synced run is shown but not saved, so the auto-link still finishes it.
-        if (HeartRateService.ApplyStats(run, readings) && HeartRateAutoLink.IsComplete(run, readings, DateTime.Now))
-            _ = _runService.SaveHeartRateAsync(run);
+        // Store the stats and the graph's samples with the run once Health Connect has all of them
+        // (watches can sync after the run ends). A half-synced run is shown but not saved, so the
+        // auto-link still finishes it. Older runs get their graph saved the first time they're opened.
+        var saved = run.HeartRateSeries.ToList();
+        var complete = HeartRateAutoLink.IsComplete(run, readings, DateTime.Now);
+        if (readings.Count > 0 && complete)
+        {
+            if (HeartRateService.ApplyStats(run, readings)) _ = _runService.SaveHeartRateAsync(run);
+        }
+        else if (readings.Count > 0 && saved.Count == 0)
+        {
+            HeartRateService.ApplyStats(run, readings);   // shown now, saved once the watch has synced it all
+        }
 
-        // Without Health Connect access the stats saved with the run still show
-        HasHeartRate = readings.Count > 0;
+        // The graph: Health Connect's samples when it has them, otherwise the ones saved with the run
+        // (another phone, a reinstall, older runs Health Connect no longer keeps)
+        List<(double Seconds, int Bpm)> points = readings.Count > 0
+            ? HeartRateService.ToSeries(run, readings).Select(p => ((double)p.S, p.Bpm)).ToList()
+            : saved.Select(p => ((double)p.S, p.Bpm)).ToList();
+
+        HasHeartRate = points.Count > 0;
+        if (!HasHeartRate && run.AvgHeartRate.HasValue)
+            message = "Only the heart rate summary was saved for this run, so there's no graph for it.";
         HeartRateMessage = message;
         AvgBpmText = run.AvgHeartRate?.ToString() ?? "--";
         MaxBpmText = run.MaxHeartRate?.ToString() ?? "--";
         MinBpmText = run.MinHeartRate?.ToString() ?? "--";
 
-        var start = run.LocalStartTime;
-        _chart.Points = readings.Select(r => ((r.Time - start).TotalSeconds, r.Bpm)).ToList();
-        _chart.DurationSeconds = run.Duration.TotalSeconds;
+        _chart.Points = points;
+        _chart.DurationSeconds = Math.Max(run.Duration.TotalSeconds, points.Count > 0 ? points[^1].Seconds : 0);
         HeartRateChart.Invalidate();
 
         OnPropertyChanged(nameof(HasHeartRate));

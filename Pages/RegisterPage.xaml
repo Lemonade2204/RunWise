@@ -73,18 +73,18 @@
 
                     <Label Text="Full name" Style="{StaticResource FieldLabel}" />
                     <Border Style="{StaticResource Field}">
-                        <controls:BorderlessEntry x:Name="NameEntry" Style="{StaticResource FieldEntry}" Keyboard="Text" />
+                        <controls:BorderlessEntry x:Name="NameEntry" AutomationId="RegisterNameEntry" Style="{StaticResource FieldEntry}" Keyboard="Text" />
                     </Border>
 
                     <Label Text="Email address" Style="{StaticResource FieldLabel}" />
                     <Border Style="{StaticResource Field}">
-                        <controls:BorderlessEntry x:Name="EmailEntry" Style="{StaticResource FieldEntry}" Keyboard="Email" />
+                        <controls:BorderlessEntry x:Name="EmailEntry" AutomationId="RegisterEmailEntry" Style="{StaticResource FieldEntry}" Keyboard="Email" />
                     </Border>
 
                     <Label Text="Password" Style="{StaticResource FieldLabel}" />
                     <Border Style="{StaticResource Field}">
                         <Grid ColumnDefinitions="*,Auto">
-                            <controls:BorderlessEntry x:Name="PasswordEntry" Style="{StaticResource FieldEntry}" IsPassword="True" />
+                            <controls:BorderlessEntry x:Name="PasswordEntry" AutomationId="RegisterPasswordEntry" Style="{StaticResource FieldEntry}" IsPassword="True" />
                             <Grid Grid.Column="1" WidthRequest="36" HeightRequest="36" VerticalOptions="Center">
                                 <Grid.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnTogglePasswordTapped" />
@@ -97,13 +97,16 @@
                         </Grid>
                     </Border>
 
+                    <Label Text="At least 8 characters, with letters and numbers. Avoid easy ones like 123456789."
+                           FontSize="12" TextColor="{StaticResource TextMuted}" />
+
                     <Label Text="Confirm password" Style="{StaticResource FieldLabel}" />
                     <Border Style="{StaticResource Field}">
-                        <controls:BorderlessEntry x:Name="ConfirmEntry" Style="{StaticResource FieldEntry}" IsPassword="True" />
+                        <controls:BorderlessEntry x:Name="ConfirmEntry" AutomationId="RegisterConfirmEntry" Style="{StaticResource FieldEntry}" IsPassword="True" />
                     </Border>
 
                     <HorizontalStackLayout Spacing="4" Margin="-6,10,0,0">
-                        <CheckBox x:Name="TermsCheckBox" Color="{StaticResource Primary}" VerticalOptions="Center" />
+                        <CheckBox x:Name="TermsCheckBox" AutomationId="RegisterTermsCheckBox" Color="{StaticResource Primary}" VerticalOptions="Center" />
                         <Label VerticalOptions="Center" FontSize="13" TextColor="{StaticResource TextMuted}">
                             <Label.FormattedText>
                                 <FormattedString>
@@ -116,9 +119,9 @@
                         </Label>
                     </HorizontalStackLayout>
 
-                    <Label x:Name="ErrorLabel" TextColor="#E5484D" FontSize="13" IsVisible="False" />
+                    <Label x:Name="ErrorLabel" AutomationId="RegisterErrorLabel" TextColor="#E5484D" FontSize="13" IsVisible="False" />
 
-                    <Button x:Name="CreateButton" Text="Create account" Clicked="OnRegisterClicked"
+                    <Button x:Name="CreateButton" AutomationId="CreateAccountButton" Text="Create account" Clicked="OnRegisterClicked"
                             BackgroundColor="{StaticResource Primary}" TextColor="White" FontAttributes="Bold" FontSize="16"
                             CornerRadius="16" HeightRequest="54" Margin="0,10,0,0">
                         <Button.Shadow>
@@ -130,11 +133,11 @@
                   <!-- ============ STEP 2: confirm email with the code ============ -->
                   <VerticalStackLayout x:Name="CodeStep" Spacing="6" IsVisible="False">
                     <Label Text="Confirm your email" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource TextDark}" />
-                    <Label x:Name="CodeSentLabel" FontSize="13" TextColor="{StaticResource TextMuted}" Margin="0,0,0,6" />
+                    <Label x:Name="CodeSentLabel" AutomationId="RegisterCodeSentLabel" FontSize="13" TextColor="{StaticResource TextMuted}" Margin="0,0,0,6" />
 
                     <Label Text="Confirmation code" Style="{StaticResource FieldLabel}" />
                     <Border Style="{StaticResource Field}">
-                        <controls:BorderlessEntry x:Name="CodeEntry" Style="{StaticResource FieldEntry}"
+                        <controls:BorderlessEntry x:Name="CodeEntry" AutomationId="RegisterCodeEntry" Style="{StaticResource FieldEntry}"
                                                   Keyboard="Numeric" MaxLength="10" Placeholder="123456"
                                                   FontSize="22" FontAttributes="Bold" CharacterSpacing="6"
                                                   HorizontalTextAlignment="Center" />

@@ -95,7 +95,7 @@
 
             <!-- ============ HEADER ============ -->
             <VerticalStackLayout Spacing="2">
-                <Label Text="Training plan" FontSize="26" FontAttributes="Bold" TextColor="{StaticResource TextDark}"
+                <Label Text="Training plan" AutomationId="TrainingPlanTitle" FontSize="26" FontAttributes="Bold" TextColor="{StaticResource TextDark}"
                        SemanticProperties.HeadingLevel="Level1" />
                 <Label Text="A plan that adapts to your progress and your injury risk" Style="{StaticResource Muted}" FontSize="13" />
             </VerticalStackLayout>
@@ -324,7 +324,7 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <Button Text="Create my plan" Style="{StaticResource PrimaryButton}" Command="{Binding CreatePlanCommand}"
+                <Button Text="Create my plan" AutomationId="CreatePlanButton" Style="{StaticResource PrimaryButton}" Command="{Binding CreatePlanCommand}"
                         IsEnabled="{Binding CanCreate}" />
             </VerticalStackLayout>
 
@@ -347,7 +347,7 @@
                     <VerticalStackLayout Spacing="14">
                         <Grid ColumnDefinitions="*,Auto">
                             <VerticalStackLayout Spacing="2">
-                                <Label Text="{Binding GoalTitle}" FontSize="22" FontAttributes="Bold" TextColor="White" />
+                                <Label Text="{Binding GoalTitle}" AutomationId="PlanGoalTitle" FontSize="22" FontAttributes="Bold" TextColor="White" />
                                 <Label Text="{Binding DatesText}" FontSize="12" TextColor="#B9C3F5" />
                             </VerticalStackLayout>
                             <Border Grid.Column="1" BackgroundColor="#26FFFFFF" StrokeThickness="0" StrokeShape="RoundRectangle 12"

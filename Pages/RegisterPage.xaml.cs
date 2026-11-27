@@ -31,9 +31,6 @@ public partial class RegisterPage : ContentPage
 
     // Catches typos like "name@gmail" or "name gmail.com". Whether the address really exists
     // is checked by the confirmation email, not here.
-    private static bool LooksLikeEmail(string email) =>
-        System.Text.RegularExpressions.Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$");
-
     private void ShowError(string message)
     {
         ErrorLabel.Text = message;
@@ -49,11 +46,11 @@ public partial class RegisterPage : ContentPage
         var password = PasswordEntry.Text ?? string.Empty;
         var confirm = ConfirmEntry.Text ?? string.Empty;
 
-        if (fullName.Length == 0) { ShowError("Please enter your full name"); return; }
-        if (email.Length == 0) { ShowError("Please enter your email address"); return; }
-        if (!LooksLikeEmail(email)) { ShowError("Please enter a valid email address"); return; }
-        if (password != confirm) { ShowError("Passwords do not match"); return; }
-        if (!TermsCheckBox.IsChecked) { ShowError("Please agree to the Terms of Service and Privacy Policy"); return; }
+        if (FormRules.RegisterError(fullName, email, password, confirm, TermsCheckBox.IsChecked) is string invalid)
+        {
+            ShowError(invalid);
+            return;
+        }
 
         CreateButton.IsEnabled = false;
         BusyIndicator.IsVisible = true;
@@ -165,9 +162,10 @@ public partial class RegisterPage : ContentPage
                 return;
             }
 
-            // Email confirmed and signed in: create the profile row, then open the app
+            // Email confirmed and signed in: create the profile row, then the profile setup
+            // (weight, height, birthday, gender, food allergies) before the app opens
             try { await _authService.EnsureProfileAsync(_pendingEmail); } catch { }
-            MainThread.BeginInvokeOnMainThread(() => App.SetRootPage(new AppShell()));
+            await ProfileGate.OpenAppAsync();
         }
         catch (Exception ex)
         {

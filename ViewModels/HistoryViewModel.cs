@@ -22,6 +22,8 @@ public partial class HistoryRunItem : ObservableObject
 
     // Imported from a smartwatch through Health Connect (vs tracked in RunWise)
     public bool IsFromWatch => WatchRunImport.IsWatchRun(Run.Id);
+    // A walk / hike from the watch rather than a run
+    public bool IsWalk => Run.IsWalk;
 
     public string DistanceText => Run.DistanceFormatted.ToString("0.##");
     public string DateText => Run.LocalStartTime.ToString("MMM dd, yyyy");
@@ -89,6 +91,24 @@ public partial class HistoryViewModel : ObservableObject
             catch (Exception ex) { Console.WriteLine($"History refresh after import failed: {ex.Message}"); }
         });
 
+        // Runs saved offline just reached the server: reload so History shows the server's copy
+        OfflineSync.Synced += _ => MainThread.BeginInvokeOnMainThread(async () =>
+        {
+            try { await LoadRunsAsync(); }
+            catch (Exception ex) { Console.WriteLine($"History refresh after sync failed: {ex.Message}"); }
+        });
+
+        // Maps that arrived on their own (Health Connect started sharing routes)
+        WatchRunImporter.MapsAdded += _ => MainThread.BeginInvokeOnMainThread(async () =>
+        {
+            try
+            {
+                await LoadRunsAsync();
+                RefreshPendingMaps();
+            }
+            catch (Exception ex) { Console.WriteLine($"History refresh after maps failed: {ex.Message}"); }
+        });
+
         try
         {
             if (Enum.TryParse(Preferences.Get(ViewPreferenceKey, nameof(HistoryView.Runs)), out HistoryView saved))
@@ -154,7 +174,7 @@ public partial class HistoryViewModel : ObservableObject
     ObservableCollection<HistoryPeriodItem> periods = new();
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsRunsView), nameof(IsWeeklyView), nameof(IsMonthlyView), nameof(IsPeriodView))]
+    [NotifyPropertyChangedFor(nameof(IsRunsView), nameof(IsWeeklyView), nameof(IsMonthlyView), nameof(IsPeriodView), nameof(ShowPendingMaps))]
     HistoryView selectedView = HistoryView.Runs;
 
     public bool IsRunsView => SelectedView == HistoryView.Runs;
@@ -211,13 +231,55 @@ public partial class HistoryViewModel : ObservableObject
             await LoadRunsAsync();
         RefreshPendingMaps();
         await LoadHeartRatesAsync();
+        await OfferAutomaticMapsOnceAsync();
+    }
+
+    private const string AutoMapsOfferedKey = "watch_route_auto_offered";
+    private const string MapIcon = "M9 4 L3 6.5 V20 L9 17.5 L15 20 L21 17.5 V4 L15 6.5 Z M9 4 V17.5 M15 6.5 V20";
+
+    // The first time watch runs are waiting for their maps, offer the automatic way on its own
+    // (asked once; the "Add maps" banner stays for later)
+    private async Task OfferAutomaticMapsOnceAsync()
+    {
+        try
+        {
+            if (!HasPendingMaps || Preferences.Get(AutoMapsOfferedKey, false)) return;
+            if (await _heartRate.HasRouteAccessAsync()) return;
+            var page = Shell.Current?.CurrentPage;
+            if (page == null) return;
+            Preferences.Set(AutoMapsOfferedKey, true);
+            await AskForAutomaticMapsAsync(page, "One by one later");
+        }
+        catch (Exception ex) { Console.WriteLine($"Automatic maps offer failed: {ex.Message}"); }
+    }
+
+    // "Exercise routes: Always allow" in Health Connect: every route is shared, and the next import
+    // adds all the maps (and future ones) by itself, with a notification. False when declined.
+    private async Task<bool> AskForAutomaticMapsAsync(Page page, string declineText)
+    {
+        if (!await RunWise.Controls.AppSheet.ConfirmAsync(page, "Add maps automatically?",
+                "In Health Connect, open \"Exercise routes\" and choose \"Always allow\". RunWise then adds the maps of your watch runs and walks by itself, these ones and every future one, and lets you know when a run gets its map.",
+                "Open Health Connect", declineText, icon: MapIcon))
+            return false;
+
+        // back in RunWise, the import runs straight away and picks up the routes
+        WatchRunImporter.ImportSoon();
+        if (!await _heartRate.OpenHealthPermissionsAsync())
+            await RunWise.Controls.AppSheet.AlertAsync(page, "Couldn't open Health Connect",
+                "Open the Health Connect app, go to App permissions → RunWise → Exercise routes and choose \"Always allow\".");
+        return true;
     }
 
     [ObservableProperty]
     bool isImporting;
 
     // Watch runs whose map Health Connect will share once the runner allows it (route by route)
-    [ObservableProperty] bool hasPendingMaps;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowPendingMaps))]
+    bool hasPendingMaps;
+
+    // The "Add maps" banner: only on the Runs view
+    public bool ShowPendingMaps => HasPendingMaps && IsRunsView;
     [ObservableProperty] string pendingMapsText = "";
 
     private void RefreshPendingMaps()
@@ -233,9 +295,14 @@ public partial class HistoryViewModel : ObservableObject
         var page = Shell.Current?.CurrentPage;
         var count = WatchRunImporter.PendingRouteCount;
         if (page == null || count == 0) return;
+
+        // The automatic way first
+        if (!await _heartRate.HasRouteAccessAsync() && await AskForAutomaticMapsAsync(page, "One by one instead"))
+            return;
+
         if (!await RunWise.Controls.AppSheet.ConfirmAsync(page, "Add maps to your watch runs?",
                 $"Health Connect will ask you to allow each route{(count == 1 ? "" : $", one at a time ({count} runs)")}. Routes you don't allow stay private.",
-                "Continue", "Not now", icon: "M9 4 L3 6.5 V20 L9 17.5 L15 20 L21 17.5 V4 L15 6.5 Z M9 4 V17.5 M15 6.5 V20"))
+                "Continue", "Not now", icon: MapIcon))
             return;
 
         var added = await WatchRunImporter.AddPendingMapsAsync();
@@ -256,6 +323,9 @@ public partial class HistoryViewModel : ObservableObject
         try
         {
             var result = await WatchRunImporter.ImportAsync();
+            // later imports happen in the background and are announced with a notification
+            if (result.Outcome is WatchRunImporter.Outcome.Imported or WatchRunImporter.Outcome.NothingNew)
+                await NotificationService.RequestPermissionOnceAsync();
             var page = Shell.Current?.CurrentPage;
             if (page == null) return;
             const string watchIcon = "M9 3 H15 L15.5 6.5 M9 3 L8.5 6.5 M8.5 17.5 L9 21 H15 L15.5 17.5 M8 6.5 H16 A2 2 0 0 1 18 8.5 V15.5 A2 2 0 0 1 16 17.5 H8 A2 2 0 0 1 6 15.5 V8.5 A2 2 0 0 1 8 6.5 Z M12 9.5 V12 L13.5 13.2";

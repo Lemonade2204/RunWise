@@ -163,7 +163,7 @@
             </Border>
 
             <!-- ============ ACTIONS ============ -->
-            <Button Margin="14,0" Text="Share run" Clicked="OnShareClicked"
+            <Button Margin="14,0" Text="Share run" AutomationId="RunDetailsShareButton" Clicked="OnShareClicked"
                     BackgroundColor="{StaticResource Brand}" TextColor="White"
                     FontSize="14" FontAttributes="Bold" CornerRadius="14" HeightRequest="48" />
             <Grid Padding="14,0" ColumnDefinitions="*,1.35*,*" ColumnSpacing="8">
@@ -180,7 +180,7 @@
             </Grid>
 
             <!-- Delete: quieter than the other actions, red so it isn't tapped by mistake -->
-            <Button x:Name="DeleteRunButton" Margin="14,2,14,0" Text="Delete run" Clicked="OnDeleteRunClicked"
+            <Button x:Name="DeleteRunButton" AutomationId="DeleteRunButton" Margin="14,2,14,0" Text="Delete run" Clicked="OnDeleteRunClicked"
                     BackgroundColor="Transparent" TextColor="{StaticResource Heart}"
                     BorderColor="#F3C9CC" BorderWidth="1"
                     FontSize="14" FontAttributes="Bold" CornerRadius="14" HeightRequest="46" />
@@ -244,7 +244,7 @@
                        FontSize="12" TextColor="{StaticResource TextMuted}" HorizontalTextAlignment="Center" />
 
                 <VerticalStackLayout Spacing="6" Margin="0,2,0,0">
-                    <Button x:Name="DeleteConfirmButton" Text="Delete run" Clicked="OnDeleteConfirmClicked"
+                    <Button x:Name="DeleteConfirmButton" AutomationId="DeleteConfirmButton" Text="Delete run" Clicked="OnDeleteConfirmClicked"
                             BackgroundColor="{StaticResource Heart}" TextColor="White" FontAttributes="Bold" FontSize="16"
                             CornerRadius="14" HeightRequest="50" />
                     <Button Text="Cancel" Clicked="OnDeleteCancelClicked"

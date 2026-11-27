@@ -123,6 +123,21 @@ public partial class ProfilePage : ContentPage
 		DobPicker.Date = profile.DateOfBirth?.Date ?? DateTime.Now.AddYears(-25);
 		GenderPicker.SelectedItem = string.IsNullOrEmpty(profile.Gender) ? null : MapStoredGenderToDisplay(profile.Gender);
 		UpdateHeader(profile);
+		ShowAllergies();
+	}
+
+	// "Peanuts, Shellfish, mango" or "None"
+	private void ShowAllergies()
+	{
+		var items = DietaryProfile.Allergies.Select(DietaryProfile.LabelFor)
+			.Concat(DietaryProfile.SplitFoods(DietaryProfile.FoodsToAvoid)).ToList();
+		AllergiesLabel.Text = items.Count == 0 ? "None" : string.Join(", ", items);
+	}
+
+	private async void OnAllergiesTapped(object? sender, TappedEventArgs e)
+	{
+		try { await Navigation.PushAsync(new ProfileSetupPage(firstTime: false)); }
+		catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Open allergies failed: {ex.Message}"); }
 	}
 
 	// Header: initials avatar, name, email, and weight/height pills when known (age is kept off the header)

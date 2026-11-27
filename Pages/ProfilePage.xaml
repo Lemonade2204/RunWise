@@ -245,13 +245,13 @@
                         <Grid ColumnDefinitions="*,Auto" Padding="20,14">
                             <Label Text="Personal Info" Style="{StaticResource SectionTitle}" />
                             <HorizontalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
-                                <Button x:Name="EditButton" Text="✎  Edit"
+                                <Button x:Name="EditButton" AutomationId="ProfileEditButton" Text="✎  Edit"
                                         Style="{StaticResource PillButton}"
                                         Clicked="OnEditClicked" />
                                 <Button x:Name="CancelButton" Text="Cancel"
                                         Style="{StaticResource PillButton}"
                                         Clicked="OnCancelClicked" IsVisible="False" />
-                                <Button x:Name="SaveButton" Text="Save"
+                                <Button x:Name="SaveButton" AutomationId="ProfileSaveButton" Text="Save"
                                         Style="{StaticResource PillButton}"
                                         BackgroundColor="{StaticResource Primary}" TextColor="White"
                                         Clicked="OnSaveClicked" IsVisible="False" />
@@ -274,7 +274,7 @@
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Style="{StaticResource InfoRow}">
                                 <Label Text="Name" Style="{StaticResource KeyLabel}" />
                                 <Border x:Name="NameField" Grid.Column="1" Style="{StaticResource FieldBox}">
-                                    <controls:BorderlessEntry x:Name="NameEntry"
+                                    <controls:BorderlessEntry x:Name="NameEntry" AutomationId="ProfileNameEntry"
                                                               Style="{StaticResource InlineEntry}"
                                                               Placeholder="Your name" IsEnabled="False" />
                                 </Border>
@@ -343,6 +343,20 @@
                                         </controls:BorderlessPicker.Items>
                                     </controls:BorderlessPicker>
                                 </Border>
+                            </Grid>
+                            <BoxView Style="{StaticResource Divider}" />
+
+                            <!-- Food allergies: opens their own screen -->
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Style="{StaticResource InfoRow}"
+                                  AutomationId="ProfileAllergiesRow">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnAllergiesTapped" />
+                                </Grid.GestureRecognizers>
+                                <Label Text="Food allergies" Style="{StaticResource KeyLabel}" />
+                                <Label x:Name="AllergiesLabel" Grid.Column="1" Text="None"
+                                       Style="{StaticResource ValueLabel}" LineBreakMode="TailTruncation" />
+                                <Label Grid.Column="2" Text="›" TextColor="{StaticResource TextMuted}"
+                                       FontSize="20" VerticalOptions="Center" />
                             </Grid>
 
                         </VerticalStackLayout>

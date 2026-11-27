@@ -97,7 +97,7 @@
 
             <!-- ============ HEADER ============ -->
             <VerticalStackLayout Spacing="2">
-                <Label Text="RunWise" FontSize="26" FontAttributes="Bold" TextColor="{StaticResource TextDark}" />
+                <Label Text="RunWise" AutomationId="HomeTitle" FontSize="26" FontAttributes="Bold" TextColor="{StaticResource TextDark}" />
                 <Label Text="{Binding TodayText}" FontSize="13" TextColor="{StaticResource TextMuted}" />
             </VerticalStackLayout>
 

@@ -31,15 +31,45 @@ public static class ChallengeHistory
         try
         {
             var (ok, _, challenges) = await db.GetFinishedChallengesAsync(50);
-            if (!ok || challenges == null) return null;
+            if (!ok || challenges == null) return LoadCached();
             var items = await Task.WhenAll(challenges.Select(c => ToItemAsync(db, c)));
-            return items.Where(i => i != null).Select(i => i!).ToList();
+            var list = items.Where(i => i != null).Select(i => i!).ToList();
+            SaveCached(list);
+            return list;
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Challenge history failed: {ex.Message}");
-            return null;
+            return LoadCached();
         }
+    }
+
+    // The last history that loaded, kept on this phone per user so it still shows offline
+    private static string? CacheKey()
+    {
+        var user = IPlatformApplication.Current?.Services.GetService<SupabaseAuthService>()?.UserId;
+        return string.IsNullOrEmpty(user) ? null : $"challenge_history_{user}";
+    }
+
+    private static void SaveCached(List<ChallengeHistoryItem> list)
+    {
+        try
+        {
+            if (CacheKey() is { } key)
+                Preferences.Default.Set(key, System.Text.Json.JsonSerializer.Serialize(list));
+        }
+        catch { }
+    }
+
+    private static List<ChallengeHistoryItem>? LoadCached()
+    {
+        try
+        {
+            if (CacheKey() is not { } key) return null;
+            var json = Preferences.Default.Get(key, "");
+            return json.Length == 0 ? null : System.Text.Json.JsonSerializer.Deserialize<List<ChallengeHistoryItem>>(json);
+        }
+        catch { return null; }
     }
 
     private static async Task<ChallengeHistoryItem?> ToItemAsync(SupabaseDatabaseService db, Challenge c)

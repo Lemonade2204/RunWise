@@ -9,15 +9,18 @@ namespace RunWise.Pages
     {
         private static readonly Color Accent = Color.FromArgb("#5B3CDD");
         private static readonly Color Track = Color.FromArgb("#ECE8FB");
+        // a stop square inside a circle
+        private const string StopIcon = "M12 3 A9 9 0 1 0 12.01 3 Z M9 9 H15 V15 H9 Z";
 
         private readonly StretchSessionViewModel _vm;
         private readonly RingDrawable _ring = new();
         private readonly List<Border> _segments = new();
 
-        public StretchSessionPage(IEnumerable<Exercise> moves, string level, StretchKind kind = StretchKind.PreRun)
+        // startIndex: tapping a move in the routine starts the session right at that move
+        public StretchSessionPage(IEnumerable<Exercise> moves, string level, StretchKind kind = StretchKind.PreRun, int startIndex = 0)
         {
             InitializeComponent();
-            BindingContext = _vm = new StretchSessionViewModel(moves, level, kind);
+            BindingContext = _vm = new StretchSessionViewModel(moves, level, kind, startIndex);
 
             Ring.Drawable = _ring;
             BuildProgressBar();
@@ -71,9 +74,9 @@ namespace RunWise.Pages
         private async void OnCompleted()
         {
             if (_vm.IsPostRun)
-                await DisplayAlert("Cool-down complete", "Nice work. Grab some water and let your legs recover.", "Done");
+                await RunWise.Controls.AppSheet.AlertAsync(this, "Cool-down complete", "Nice work. Grab some water and let your legs recover.", ok: "Done");
             else
-                await DisplayAlert("Warm-up complete", "Your legs are ready. Have a great run!", "Let's go");
+                await RunWise.Controls.AppSheet.AlertAsync(this, "Warm-up complete", "Your legs are ready. Have a great run!", ok: "Let's go");
             await Navigation.PopAsync();
         }
 
@@ -82,7 +85,12 @@ namespace RunWise.Pages
             var wasRunning = _vm.IsRunning;
             _vm.Pause();
             var name = _vm.IsPostRun ? "cool-down" : "warm-up";
-            if (await DisplayAlert($"End {name}?", $"Your progress on this {name} won't be saved.", "End", "Keep going"))
+            var left = _vm.MoveCount - _vm.CurrentIndex;
+            var message = left <= 1
+                ? $"You're on the last {(_vm.IsPostRun ? "stretch" : "move")}. Stop now and your progress on this {name} won't be saved."
+                : $"{left} {(_vm.IsPostRun ? "stretches" : "moves")} to go. If you stop now, your progress on this {name} won't be saved.";
+            if (await RunWise.Controls.AppSheet.ConfirmAsync(this, $"End {name}?", message,
+                    $"End {name}", "Keep going", danger: true, icon: StopIcon))
             {
                 await Navigation.PopAsync();
                 return;

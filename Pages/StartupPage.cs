@@ -60,6 +60,13 @@ public class StartupPage : ContentPage
                 return;
             }
 
+            // Signed up but closed the app before the profile setup: ask again (not mid-run)
+            if (!ViewModels.RunViewModel.HasActiveRun && await ProfileGate.NeedsSetupAsync())
+            {
+                App.SetRootPage(new NavigationPage(new ProfileSetupPage(firstTime: true)));
+                return;
+            }
+
             var shell = new AppShell();
             App.SetRootPage(shell);
 

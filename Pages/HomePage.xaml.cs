@@ -16,6 +16,8 @@ public partial class HomePage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        // check for new watch runs too (throttled); the dashboard reloads when any arrive
+        _ = RunWise.Services.WatchRunImporter.AutoImportAsync();
         await _viewModel.LoadDashboard();
     }
 

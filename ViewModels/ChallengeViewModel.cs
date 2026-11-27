@@ -237,20 +237,22 @@ public partial class ChallengeViewModel : ObservableObject
             {
                 SetError(err);
                 if (_challenge == null) Show(start: true);
-                return;
             }
-            await ApplyAsync(challenge);
-            await LoadHistoryAsync();
+            else
+                await ApplyAsync(challenge);
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Challenge load failed: {ex}");
             SetError("No connection. Check your internet and try again.");
+            if (_challenge == null) Show(start: true);
         }
         finally
         {
             IsLoading = false;
         }
+        // history even when the challenge didn't load (offline it comes from this phone)
+        try { await LoadHistoryAsync(); } catch { }
     }
 
     // ---------- Actions ----------
@@ -272,10 +274,10 @@ public partial class ChallengeViewModel : ObservableObject
     async Task Join()
     {
         if (_db == null) return;
-        var code = (JoinCode ?? "").Trim().ToUpperInvariant().Replace("-", "").Replace(" ", "");
-        if (code.Length != 6)
+        var code = FormRules.InviteCode(JoinCode);
+        if (FormRules.InviteCodeError(code) is string invalid)
         {
-            SetError("Codes are 6 letters and numbers, like K7QX2M.");
+            SetError(invalid);
             return;
         }
         await BusyAsync(async () =>

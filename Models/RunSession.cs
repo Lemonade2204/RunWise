@@ -21,6 +21,13 @@ public class RunSession
 
 
     public string Id { get; set; } = Guid.NewGuid().ToString();
+
+    // A walk or hike imported from a watch, not a run. Told apart by its id (a version 5 UUID,
+    // see WatchRunImport.WalkIdFor), so it needs no extra column in the database.
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsWalk => IsWalkId(Id);
+
+    public static bool IsWalkId(string id) => Guid.TryParse(id, out var g) && g.Version == 5;
     public DateTime StartTime { get; set; } = DateTime.UtcNow;
     // optional owner id (supabase user id) - helps filter local runs per user
     public string? UserId { get; set; }
@@ -35,6 +42,17 @@ public class RunSession
     public int? AvgHeartRate { get; set; }
     public int? MaxHeartRate { get; set; }
     public int? MinHeartRate { get; set; }
+
+    // Heart rate during the run for the graph on Run details, kept with the run (Health Connect
+    // may not have the samples later: another phone, a reinstall, older runs). S = seconds since
+    // the start. Thinned out to at most MaxHeartRatePoints.
+    public class HeartRatePoint
+    {
+        public int S { get; set; }
+        public int Bpm { get; set; }
+    }
+    public List<HeartRatePoint> HeartRateSeries { get; set; } = new();
+    public const int MaxHeartRatePoints = 300;
 
 
     // Start time in the phone's time zone (Supabase/JSON may hand back UTC or unspecified times)

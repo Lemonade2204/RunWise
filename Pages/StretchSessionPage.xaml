@@ -119,7 +119,7 @@
                     </Border>
 
                     <Border WidthRequest="50" HeightRequest="50" StrokeThickness="0" StrokeShape="RoundRectangle 25"
-                            BackgroundColor="{StaticResource AccentSoft}" VerticalOptions="Center">
+                            BackgroundColor="{StaticResource AccentSoft}" VerticalOptions="Center" AutomationId="StretchNextButton">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnNextTapped" />
                         </Border.GestureRecognizers>

@@ -36,8 +36,9 @@ namespace RunWise.Pages
 
         private async void OnMoveTapped(object? sender, TappedEventArgs e)
         {
-            if (e.Parameter is StretchMoveItem item)
-                await Navigation.PushAsync(new ExerciseDetailPage(_vm.Routine, item.Index));
+            // Starts the guided session at the tapped move (timer ring, up next, progress)
+            if (e.Parameter is StretchMoveItem item && _vm.Routine.Count > 0)
+                await Navigation.PushAsync(new StretchSessionPage(_vm.Routine, _vm.SelectedLevel, _vm.Kind, item.Index));
         }
     }
 }

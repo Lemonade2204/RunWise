@@ -355,41 +355,26 @@ public class SupabaseDatabaseService
             return (false, "User not signed in");
         var routePoints = run.RoutePoints?.Select(r => new { latitude = r.Latitude, longitude = r.Longitude, altitude = r.Altitude, speed = r.Speed }).ToList();
 
-        var payload = new
+        var payload = new Dictionary<string, object?>
         {
-            id = Guid.TryParse(run.Id, out var gid) ? gid : Guid.NewGuid(),
-            user_id = Guid.Parse(_auth.UserId),
-            distance_km = Math.Round(run.DistanceKm, 3),
-            steps = run.Steps,
-            calories = run.Calories,
-            duration_seconds = (int)run.Duration.TotalSeconds,
+            ["id"] = Guid.TryParse(run.Id, out var gid) ? gid : Guid.NewGuid(),
+            ["user_id"] = Guid.Parse(_auth.UserId),
+            ["distance_km"] = Math.Round(run.DistanceKm, 3),
+            ["steps"] = run.Steps,
+            ["calories"] = run.Calories,
+            ["duration_seconds"] = (int)run.Duration.TotalSeconds,
             // prefer datecreated column; avoid created_at if not present in schema
-            datecreated = run.StartTime,
-            route_points = routePoints,
-            avg_heart_rate = run.AvgHeartRate,
-            max_heart_rate = run.MaxHeartRate,
-            min_heart_rate = run.MinHeartRate,
-            avg_speed = Math.Round(run.AveragePaceKmh, 2),
-            max_speed = run.MaxSpeedKmh
+            ["datecreated"] = run.StartTime,
+            ["route_points"] = routePoints,
+            ["avg_heart_rate"] = run.AvgHeartRate,
+            ["max_heart_rate"] = run.MaxHeartRate,
+            ["min_heart_rate"] = run.MinHeartRate,
+            ["avg_speed"] = Math.Round(run.AveragePaceKmh, 2),
+            ["max_speed"] = run.MaxSpeedKmh
         };
+        AddHeartRateSeries(payload, run);
 
-        // Log payload for debugging (remove or reduce logging in production)
-        try
-        {
-            var dbg = JsonSerializer.Serialize(payload);
-            Console.WriteLine($"Supabase CreateRun payload: {dbg}");
-        }
-        catch { }
-
-        var req = new HttpRequestMessage(HttpMethod.Post, "/rest/v1/runs")
-        {
-            Content = JsonContent.Create(payload, options: ExactNames)
-        };
-
-        SetAuthHeader(req);
-        req.Headers.Add("Accept", "application/json");
-
-        var resp = await _http.SendAsync(req);
+        var resp = await SendRunWriteAsync(HttpMethod.Post, "/rest/v1/runs", payload);
         var respContent = await resp.Content.ReadAsStringAsync();
         if (!resp.IsSuccessStatusCode)
         {
@@ -667,6 +652,17 @@ public class SupabaseDatabaseService
                     run.ElevationLoss = ReadOptionalDouble(el, "ElevationLoss");
                     run.MaxSpeed = ReadOptionalDouble(el, "max_speed");
 
+                    // heart rate graph samples: [{ "s": 12, "bpm": 141 }, ...]
+                    if (el.TryGetProperty("heart_rate_series", out var hrEl) && hrEl.ValueKind == JsonValueKind.Array)
+                    {
+                        run.HeartRateSeries = hrEl.EnumerateArray()
+                            .Where(p => p.ValueKind == JsonValueKind.Object)
+                            .Select(p => (S: ReadOptionalInt(p, "s"), Bpm: ReadOptionalInt(p, "bpm")))
+                            .Where(p => p.S.HasValue && p.Bpm is > 0)
+                            .Select(p => new RunWise.Models.RunSession.HeartRatePoint { S = p.S!.Value, Bpm = p.Bpm!.Value })
+                            .ToList();
+                    }
+
                     list.Add(run);
                 }
                 catch (Exception exInner)
@@ -693,32 +689,24 @@ public class SupabaseDatabaseService
 
         var routePoints = run.RoutePoints?.Select(r => new { latitude = r.Latitude, longitude = r.Longitude, altitude = r.Altitude, speed = r.Speed }).ToList();
 
-        var payload = new
+        var payload = new Dictionary<string, object?>
         {
-            distance_km = run.DistanceKm,
-            duration_seconds = (int)run.Duration.TotalSeconds,
+            ["distance_km"] = run.DistanceKm,
+            ["duration_seconds"] = (int)run.Duration.TotalSeconds,
             // prefer datecreated column; avoid created_at if not present in schema
-            datecreated = run.StartTime,
-            steps = run.Steps,
-            calories = run.Calories,
-            route_points = routePoints,
-            avg_heart_rate = run.AvgHeartRate,
-            max_heart_rate = run.MaxHeartRate,
-            min_heart_rate = run.MinHeartRate,
-            avg_speed = Math.Round(run.AveragePaceKmh, 2),
-            max_speed = run.MaxSpeedKmh
+            ["datecreated"] = run.StartTime,
+            ["steps"] = run.Steps,
+            ["calories"] = run.Calories,
+            ["route_points"] = routePoints,
+            ["avg_heart_rate"] = run.AvgHeartRate,
+            ["max_heart_rate"] = run.MaxHeartRate,
+            ["min_heart_rate"] = run.MinHeartRate,
+            ["avg_speed"] = Math.Round(run.AveragePaceKmh, 2),
+            ["max_speed"] = run.MaxSpeedKmh
         };
+        AddHeartRateSeries(payload, run);
 
-        var url = $"/rest/v1/runs?id=eq.{gid}";
-        var req = new HttpRequestMessage(new HttpMethod("PATCH"), url)
-        {
-            Content = JsonContent.Create(payload, options: ExactNames)
-        };
-
-        SetAuthHeader(req);
-        req.Headers.Add("Accept", "application/json");
-
-        var resp = await _http.SendAsync(req);
+        var resp = await SendRunWriteAsync(new HttpMethod("PATCH"), $"/rest/v1/runs?id=eq.{gid}", payload);
         if (!resp.IsSuccessStatusCode)
         {
             var content = await resp.Content.ReadAsStringAsync();
@@ -737,22 +725,15 @@ public class SupabaseDatabaseService
         if (!Guid.TryParse(run.Id, out var gid))
             return (false, "Invalid run id");
 
-        var payload = new
+        var payload = new Dictionary<string, object?>
         {
-            avg_heart_rate = run.AvgHeartRate,
-            max_heart_rate = run.MaxHeartRate,
-            min_heart_rate = run.MinHeartRate
+            ["avg_heart_rate"] = run.AvgHeartRate,
+            ["max_heart_rate"] = run.MaxHeartRate,
+            ["min_heart_rate"] = run.MinHeartRate
         };
+        AddHeartRateSeries(payload, run);
 
-        var req = new HttpRequestMessage(new HttpMethod("PATCH"), $"/rest/v1/runs?id=eq.{gid}")
-        {
-            Content = JsonContent.Create(payload)
-        };
-
-        SetAuthHeader(req);
-        req.Headers.Add("Accept", "application/json");
-
-        var resp = await _http.SendAsync(req);
+        var resp = await SendRunWriteAsync(new HttpMethod("PATCH"), $"/rest/v1/runs?id=eq.{gid}", payload);
         if (!resp.IsSuccessStatusCode)
         {
             var content = await resp.Content.ReadAsStringAsync();
@@ -760,6 +741,40 @@ public class SupabaseDatabaseService
         }
 
         return (true, null);
+    }
+
+    // The heart rate graph's samples, when the run has them (never sent empty, so an edit made
+    // without them doesn't wipe the saved ones)
+    private static void AddHeartRateSeries(Dictionary<string, object?> payload, RunWise.Models.RunSession run)
+    {
+        if (run.HeartRateSeries is { Count: > 0 } series)
+            payload["heart_rate_series"] = series.Select(p => new { s = p.S, bpm = p.Bpm }).ToList();
+    }
+
+    // Sends a write to the runs table. If heart_rate_series isn't in the database yet
+    // (supabase/migrations/20261124_run_heart_rate_series.sql not run), sends it again without it.
+    private async Task<HttpResponseMessage> SendRunWriteAsync(HttpMethod method, string url, Dictionary<string, object?> payload)
+    {
+        async Task<HttpResponseMessage> Send()
+        {
+            var req = new HttpRequestMessage(method, url) { Content = JsonContent.Create(payload, options: ExactNames) };
+            SetAuthHeader(req);
+            req.Headers.Add("Accept", "application/json");
+            return await _http.SendAsync(req);
+        }
+
+        var resp = await Send();
+        if (resp.StatusCode == System.Net.HttpStatusCode.BadRequest && payload.ContainsKey("heart_rate_series"))
+        {
+            var body = await resp.Content.ReadAsStringAsync();
+            if (body.Contains("heart_rate_series"))
+            {
+                payload.Remove("heart_rate_series");
+                resp.Dispose();
+                resp = await Send();
+            }
+        }
+        return resp;
     }
 
     // int2 columns can come back as numbers, strings or null

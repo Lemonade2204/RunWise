@@ -15,6 +15,7 @@
 		<Compile Include="..\..\Services\TrainingAnalytics.cs" Link="Analytics\TrainingAnalytics.cs" />
 		<Compile Include="..\..\Services\Training\TrainingPlan.cs" Link="Training\TrainingPlan.cs" />
 		<Compile Include="..\..\Services\GpsFilter.cs" Link="Gps\GpsFilter.cs" />
+		<Compile Include="..\..\Services\PasswordRules.cs" Link="Auth\PasswordRules.cs" />
 		<Compile Include="..\..\Services\GpsSignal.cs" Link="Gps\GpsSignal.cs" />
 		<Compile Include="..\..\Services\WatchRunImport.cs" Link="Watch\WatchRunImport.cs" />
 		<Compile Include="..\..\Models\RunSession.cs" Link="Watch\RunSession.cs" />
@@ -23,6 +24,8 @@
 		<Compile Include="..\..\Models\Challenge.cs" Link="Challenge\Challenge.cs" />
 		<Compile Include="..\..\Models\ChallengeSummary.cs" Link="Challenge\ChallengeSummary.cs" />
 		<Compile Include="..\..\Models\ChallengeNudge.cs" Link="Challenge\ChallengeNudge.cs" />
+		<Compile Include="..\..\Services\FormRules.cs" Link="Auth\FormRules.cs" />
+		<Compile Include="..\..\Services\Achievements.cs" Link="Achievements\Achievements.cs" />
 	</ItemGroup>
 
 	<ItemGroup>

@@ -34,7 +34,7 @@
                          Color="#E6EAF3" HorizontalOptions="Center" Margin="0,0,0,8"/>
 
                 <!-- Duration -->
-                <Label Text="{Binding ElapsedTime, StringFormat='{0:hh\\:mm\\:ss}'}"
+                <Label Text="{Binding ElapsedTime, StringFormat='{0:hh\\:mm\\:ss}'}" AutomationId="RunTimerLabel"
                        FontSize="52" FontAttributes="Bold" TextColor="#1B2237"
                        HorizontalOptions="Center"/>
                 <Label Text="Duration" FontSize="12" TextColor="#9AA3B5"
@@ -109,7 +109,7 @@
                 </Border>
 
                 <!-- Start (idle) -->
-                <Button Text="Start run"
+                <Button Text="Start run" AutomationId="StartRunButton"
                         Command="{Binding StartTrackingCommand}"
                         BackgroundColor="#4A6CF7"
                         TextColor="White"
@@ -129,7 +129,7 @@
 
                 <!-- Pause/Resume + Stop (tracking) -->
                 <Grid ColumnDefinitions="*, *" ColumnSpacing="10" IsVisible="{Binding IsTracking}">
-                    <Button Grid.Column="0"
+                    <Button Grid.Column="0" AutomationId="PauseRunButton"
                             Text="Pause"
                             Command="{Binding PauseTrackingCommand}"
                             BackgroundColor="#E8EDFF"
@@ -144,7 +144,7 @@
                             </DataTrigger>
                         </Button.Triggers>
                     </Button>
-                    <Button Grid.Column="1"
+                    <Button Grid.Column="1" AutomationId="StopRunButton"
                             Text="Stop"
                             Command="{Binding StopTrackingCommand}"
                             BackgroundColor="#4A6CF7"
@@ -178,7 +178,7 @@
                     </Border>
 
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="No distance recorded" FontSize="21" FontAttributes="Bold" TextColor="#1B2237"
+                        <Label Text="No distance recorded" AutomationId="EmptyRunTitle" FontSize="21" FontAttributes="Bold" TextColor="#1B2237"
                                HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level1" />
                         <Label Text="This looks like a test run, or GPS couldn't get a signal."
                                FontSize="14" TextColor="#5B6275" HorizontalTextAlignment="Center" />
@@ -205,10 +205,10 @@
                            FontSize="12" TextColor="#9AA3B5" HorizontalTextAlignment="Center" />
 
                     <VerticalStackLayout Spacing="6" Margin="0,2,0,0">
-                        <Button Text="Discard run" Clicked="OnDiscardEmptyRunClicked"
+                        <Button Text="Discard run" AutomationId="DiscardRunButton" Clicked="OnDiscardEmptyRunClicked"
                                 BackgroundColor="#4A6CF7" TextColor="White" FontAttributes="Bold" FontSize="16"
                                 CornerRadius="14" HeightRequest="50" />
-                        <Button Text="Save anyway" Clicked="OnSaveEmptyRunClicked"
+                        <Button Text="Save anyway" AutomationId="SaveEmptyRunButton" Clicked="OnSaveEmptyRunClicked"
                                 BackgroundColor="Transparent" TextColor="#5B6275" FontAttributes="Bold" FontSize="14"
                                 HeightRequest="44" />
                     </VerticalStackLayout>

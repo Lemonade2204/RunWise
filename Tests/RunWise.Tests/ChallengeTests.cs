@@ -55,6 +55,19 @@ public class ChallengeTests
         Assert.True(c.IsHost(c.CreatorId));
     }
 
+    // Right after "End now" the server's end time can be a moment ahead of the phone's clock
+    [Fact]
+    public void EndedEarly_IsFinishedEvenBeforeThePhoneReachesTheEndTime()
+    {
+        var c = Active();
+        c.EndsAt = Start.AddDays(2);
+        c.EndedEarly = true;
+
+        var phoneNow = Start.AddDays(2).AddSeconds(-1);
+        Assert.Equal(ChallengeState.Finished, c.StateAt(phoneNow));
+        Assert.Equal("Ended early", c.TimeLeftText(phoneNow));
+    }
+
     [Fact]
     public void TwoRunners_KeepTheOneVsOneWording()
     {

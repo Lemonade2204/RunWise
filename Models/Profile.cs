@@ -15,4 +15,13 @@ public class Profile
     // New profile fields
     public DateTime? DateOfBirth { get; set; }
     public string? Gender { get; set; }
+
+    // Food allergy keys (DietaryProfile.Allergens) and other foods to avoid. Null = not loaded or
+    // not being changed, so a save leaves them as they are.
+    public List<string>? Allergies { get; set; }
+    public string? FoodsToAvoid { get; set; }
+
+    // The basics the app asks for right after sign-up
+    public bool HasBasics =>
+        WeightKg is > 0 && HeightCm is > 0 && DateOfBirth.HasValue && !string.IsNullOrWhiteSpace(Gender);
 }

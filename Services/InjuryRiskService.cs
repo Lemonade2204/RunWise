@@ -271,10 +271,5 @@ public class InjuryRiskService
 
     // ---------- Mapping ----------
 
-    private static RunInput? ToInput(RunSession run)
-    {
-        if (run.DistanceKm <= 0 || run.Duration.TotalSeconds <= 0) return null;
-        var startUtc = run.LocalStartTime.ToUniversalTime();
-        return new RunInput(startUtc, run.DistanceKm, run.Duration.TotalMinutes / run.DistanceKm, run.AvgHeartRate);
-    }
+    private static RunInput? ToInput(RunSession run) => RunInputMapper.From(run);
 }

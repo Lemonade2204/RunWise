@@ -210,14 +210,40 @@ public static partial class NotificationService
                 return $"{r.DistanceKm:0.##} km {day} at {start:h:mm tt} · {r.DurationFormatted}{bpm}";
             }
 
+            // "run", "walk", or "workouts" when both came in
+            var noun = runs.All(r => r.IsWalk) ? "walk" : runs.Any(r => r.IsWalk) ? "workout" : "run";
             if (runs.Count == 1)
-                Show(AppNotification.WatchImport, "⌚", $"Run imported from {source}",
+                Show(AppNotification.WatchImport, "⌚", $"{char.ToUpper(noun[0])}{noun[1..]} imported from {source}",
                     $"{Line(runs[0])}. It's in your history now.", $"rundetails?runId={Uri.EscapeDataString(runs[0].Id)}");
             else
-                Show(AppNotification.WatchImport, "⌚", $"{runs.Count} runs imported from {source}",
+                Show(AppNotification.WatchImport, "⌚", $"{runs.Count} {noun}s imported from {source}",
                     string.Join("\n", runs.OrderByDescending(r => r.LocalStartTime).Select(Line)), "//history");
         }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Watch import notification failed: {ex.Message}"); }
+    }
+
+    // Watch runs that came in without a map just got it (Health Connect now shares their routes)
+    public static void WatchMapsAdded(IReadOnlyList<RunSession> runs)
+    {
+        try
+        {
+            if (runs.Count == 0 || !IsEnabled(AppNotification.WatchImport)) return;
+
+            static string Line(RunSession r)
+            {
+                var start = r.LocalStartTime;
+                var day = start.Date == DateTime.Today ? "today" : start.Date == DateTime.Today.AddDays(-1) ? "yesterday" : start.ToString("ddd, MMM d");
+                return $"{r.DistanceKm:0.##} km {(r.IsWalk ? "walk" : "run")} {day} at {start:h:mm tt}";
+            }
+
+            if (runs.Count == 1)
+                Show(AppNotification.WatchImport, "🗺️", runs[0].IsWalk ? "Map added to your walk" : "Map added to your run",
+                    $"{Line(runs[0])}. Tap to see where you went.", $"rundetails?runId={Uri.EscapeDataString(runs[0].Id)}");
+            else
+                Show(AppNotification.WatchImport, "🗺️", $"Maps added to {runs.Count} watch workouts",
+                    string.Join("\n", runs.OrderByDescending(r => r.LocalStartTime).Select(Line)), "//history");
+        }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Maps notification failed: {ex.Message}"); }
     }
 
     // ---------- Background checks ----------

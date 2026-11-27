@@ -152,20 +152,71 @@ namespace RunWise.Services
         private async Task<bool> CanImportRunsCoreAsync() =>
             (await GetGrantedPermissionsAsync()).Contains(ReadExercisePermission);
 
+        // Import access plus, where Health Connect offers it, reading in the background, so new watch
+        // workouts are imported (and notified) while RunWise is closed
+        private static string[] ImportPermissionsWithBackground =>
+            BackgroundReadSupported() ? ImportPermissions.Append(ReadInBackgroundPermission).ToArray() : ImportPermissions;
+
         private async Task<bool> RequestImportPermissionsCoreAsync()
         {
             if (GetStatusCore() != HealthConnectStatus.Available) return false;
             var granted = await GetGrantedPermissionsAsync();
             // The route permission isn't offered on every Health Connect version, so it isn't required
-            if (ImportPermissions.Where(p => p != ReadExerciseRoutesPermission).All(granted.Contains)) return true;
+            if (ImportPermissionsWithBackground.Where(p => p != ReadExerciseRoutesPermission).All(granted.Contains)) return true;
 
             var activity = MainActivity.Current;
             if (activity == null) return false;
 
-            var result = await MainThread.InvokeOnMainThreadAsync(() => activity.RequestHealthPermissionsAsync(ImportPermissions));
+            var result = await MainThread.InvokeOnMainThreadAsync(() => activity.RequestHealthPermissionsAsync(ImportPermissionsWithBackground));
             return result.Contains(ReadExercisePermission);
         }
 
+        // "Exercise routes: Always allow" — then Health Connect hands over every workout's route and
+        // maps are added without asking route by route
+        private async Task<bool> HasRouteAccessCoreAsync() =>
+            (await GetGrantedPermissionsAsync()).Contains(ReadExerciseRoutesPermission);
+
+        // Opens RunWise's page in Health Connect's permissions, where "Exercise routes" can be set to
+        // "Always allow". Falls back to Health Connect's main settings. False when neither opened.
+        private Task<bool> OpenHealthPermissionsCoreAsync()
+        {
+            var package = Context.PackageName;
+            var attempts = new List<Android.Content.Intent>();
+            if (OperatingSystem.IsAndroidVersionAtLeast(34))
+                // Health Connect built into Android 14+
+                attempts.Add(new Android.Content.Intent("android.health.connect.action.MANAGE_HEALTH_PERMISSIONS")
+                    .PutExtra(Android.Content.Intent.ExtraPackageName, package));
+            // the Health Connect app on older Android
+            attempts.Add(new Android.Content.Intent("androidx.health.ACTION_MANAGE_HEALTH_PERMISSIONS")
+                .PutExtra(Android.Content.Intent.ExtraPackageName, package));
+            // HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS (not exposed by the C# binding)
+            attempts.Add(new Android.Content.Intent("androidx.health.ACTION_HEALTH_CONNECT_SETTINGS"));
+
+            var activity = MainActivity.Current;
+            foreach (var intent in attempts)
+            {
+                try
+                {
+                    if (activity != null) activity.StartActivity(intent);
+                    else Context.StartActivity(intent.AddFlags(Android.Content.ActivityFlags.NewTask));
+                    return Task.FromResult(true);
+                }
+                catch (Android.Content.ActivityNotFoundException) { }
+                catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Health Connect settings: {ex.Message}"); }
+            }
+            return Task.FromResult(false);
+        }
+
+        // Watch import is on, but Health Connect could also let it run in the background and doesn't yet
+        private async Task<bool> NeedsBackgroundAccessCoreAsync() =>
+            BackgroundReadSupported() && !(await GetGrantedPermissionsAsync()).Contains(ReadInBackgroundPermission);
+
+        private static readonly int[] RunningTypes =
+            { ExerciseSessionRecord.ExerciseTypeRunning, ExerciseSessionRecord.ExerciseTypeRunningTreadmill };
+        private static readonly int[] WalkingTypes =
+            { ExerciseSessionRecord.ExerciseTypeWalking, ExerciseSessionRecord.ExerciseTypeHiking };
+
+        // Runs and walks; walks come back with IsWalk set
         private async Task<List<WatchWorkout>> ReadWatchWorkoutsCoreAsync(DateTime start, DateTime end)
         {
             var workouts = new List<WatchWorkout>();
@@ -177,8 +228,8 @@ namespace RunWise.Services
             foreach (var record in sessions)
             {
                 if (record is not ExerciseSessionRecord session) continue;
-                if (session.ExerciseType != ExerciseSessionRecord.ExerciseTypeRunning &&
-                    session.ExerciseType != ExerciseSessionRecord.ExerciseTypeRunningTreadmill) continue;
+                var isWalk = WalkingTypes.Contains(session.ExerciseType);
+                if (!isWalk && !RunningTypes.Contains(session.ExerciseType)) continue;
 
                 var origin = session.Metadata.DataOrigin;
                 // RunWise's own runs are already in the history
@@ -186,7 +237,7 @@ namespace RunWise.Services
 
                 try
                 {
-                    workouts.Add(await ToWorkoutAsync(session, origin, granted));
+                    workouts.Add(await ToWorkoutAsync(session, origin, granted) with { IsWalk = isWalk });
                 }
                 catch (Exception ex)
                 {
@@ -292,34 +343,44 @@ namespace RunWise.Services
         private async Task<bool> RequestPermissionsCoreAsync()
         {
             if (GetStatusCore() != HealthConnectStatus.Available) return false;
-            if (await HasPermissionsCoreAsync()) return true;
+            // Connecting the watch also covers importing its runs (distance, steps, calories),
+            // otherwise watch runs never reach the history or the Home stats
+            var granted = await GetGrantedPermissionsAsync();
+            if (granted.Contains(ReadHeartRatePermission) && granted.Contains(ReadExercisePermission)
+                && (!BackgroundReadSupported() || granted.Contains(ReadInBackgroundPermission))) return true;
 
             var activity = MainActivity.Current;
             if (activity == null) return false;
 
-            var granted = await MainThread.InvokeOnMainThreadAsync(() => activity.RequestHealthPermissionsAsync(Permissions));
-            return granted.Contains(ReadHeartRatePermission);
+            // Permissions already includes background reading where it's supported
+            var wanted = Permissions.Concat(ImportPermissions).Distinct().ToArray();
+            var result = await MainThread.InvokeOnMainThreadAsync(() => activity.RequestHealthPermissionsAsync(wanted));
+            return result.Contains(ReadHeartRatePermission);
         }
 
-        private async Task<List<HeartRateReading>> ReadHeartRateCoreAsync(DateTime start, DateTime end)
+        private async Task<(string? Source, List<HeartRateReading> Readings)> ReadHeartRateCoreAsync(
+            DateTime start, DateTime end, string? preferredSource)
         {
             // Health Connect matches a heart rate record by its start time, but one record holds a
             // whole series of samples (often hours of them). Read from earlier so a record that began
             // before the window still counts, then keep only the samples that fall inside it.
             var from = ToLocal(start);
             var to = ToLocal(end);
-            var readings = new List<HeartRateReading>();
+            var samples = new List<(string Source, DateTime Time, int Bpm)>();
             foreach (var record in await ReadRecordsAsync(Java.Lang.Class.FromType(typeof(HeartRateRecord)), start - SeriesLookBack, end))
             {
                 if (record is not HeartRateRecord hr) continue;
+                var source = hr.Metadata.DataOrigin.PackageName ?? "";
                 foreach (var sample in hr.Samples)
                 {
                     var time = ToLocal(sample.Time);
                     if (time >= from && time <= to)
-                        readings.Add(new HeartRateReading(time, (int)sample.BeatsPerMinute));
+                        samples.Add((source, time, (int)sample.BeatsPerMinute));
                 }
             }
-            return readings.OrderBy(r => r.Time).ToList();
+            // One app's heart rate, preferring the watch's, so duplicates from other apps aren't mixed in
+            var (chosen, readings) = WatchRunImport.PickHeartRateSource(samples, preferredSource);
+            return (chosen, readings.Select(r => new HeartRateReading(r.Time, r.Bpm)).ToList());
         }
 
         private static readonly TimeSpan SeriesLookBack = TimeSpan.FromHours(12);

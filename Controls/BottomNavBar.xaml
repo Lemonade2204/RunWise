@@ -88,7 +88,8 @@
             HorizontalOptions="Center"
             BackgroundColor="#4A6CF7"
             StrokeThickness="0"
-            Padding="0">
+            Padding="0"
+            AutomationId="NavRun">
         <Border.StrokeShape>
             <RoundRectangle CornerRadius="30" />
         </Border.StrokeShape>
@@ -110,7 +111,7 @@
     </Border>
 
     <!-- History -->
-    <VerticalStackLayout Grid.Column="3" Style="{StaticResource NavItem}">
+    <VerticalStackLayout Grid.Column="3" Style="{StaticResource NavItem}" AutomationId="NavHistory">
         <VerticalStackLayout.GestureRecognizers>
             <TapGestureRecognizer Tapped="OnTabTapped" CommandParameter="history" />
         </VerticalStackLayout.GestureRecognizers>
@@ -121,7 +122,7 @@
     </VerticalStackLayout>
 
     <!-- Profile -->
-    <VerticalStackLayout Grid.Column="4" Style="{StaticResource NavItem}">
+    <VerticalStackLayout Grid.Column="4" Style="{StaticResource NavItem}" AutomationId="NavProfile">
         <VerticalStackLayout.GestureRecognizers>
             <TapGestureRecognizer Tapped="OnTabTapped" CommandParameter="profile" />
         </VerticalStackLayout.GestureRecognizers>

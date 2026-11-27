@@ -215,7 +215,7 @@
         </ScrollView>
 
         <!-- ============ LOG FOOD ============ -->
-        <Button Grid.Row="1" Text="+  Log food" Clicked="OnLogFoodClicked" Margin="16,6,16,12"
+        <Button Grid.Row="1" Text="+  Log food" AutomationId="LogFoodButton" Clicked="OnLogFoodClicked" Margin="16,6,16,12"
                 BackgroundColor="{StaticResource Primary}" TextColor="White" FontAttributes="Bold" FontSize="15"
                 CornerRadius="14" HeightRequest="50">
             <Button.Shadow>

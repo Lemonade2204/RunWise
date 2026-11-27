@@ -6,8 +6,6 @@ namespace RunWise.Pages;
 // then picks a new password. Verifying the code signs them in, so they land in the app afterwards.
 public partial class ResetPasswordPage : ContentPage
 {
-    private const int MinPasswordLength = 6;   // Supabase's default minimum
-
     private readonly SupabaseAuthService _auth;
     private readonly string _email;
 
@@ -35,10 +33,10 @@ public partial class ResetPasswordPage : ContentPage
         if (!VerifyButton.IsEnabled) return;
         CodeErrorLabel.IsVisible = false;
 
-        var code = new string((CodeEntry.Text ?? "").Where(char.IsDigit).ToArray());
-        if (code.Length < 6)
+        var code = FormRules.CodeDigits(CodeEntry.Text);
+        if (FormRules.ResetCodeError(code) is string codeError)
         {
-            ShowError(CodeErrorLabel, "Enter the code from the email.");
+            ShowError(CodeErrorLabel, codeError);
             return;
         }
 
@@ -84,20 +82,24 @@ public partial class ResetPasswordPage : ContentPage
 
     // ---------- Step 2: new password ----------
 
+    // Shows or hides both password fields together
+    private void OnTogglePasswordTapped(object? sender, EventArgs e)
+    {
+        var hide = !NewPasswordEntry.IsPassword;
+        NewPasswordEntry.IsPassword = hide;
+        ConfirmPasswordEntry.IsPassword = hide;
+        EyeIcon.Stroke = hide ? Color.FromArgb("#6B7489") : Color.FromArgb("#4A6CF7");
+    }
+
     private async void OnSavePasswordClicked(object? sender, EventArgs e)
     {
         if (!SaveButton.IsEnabled) return;
         PasswordErrorLabel.IsVisible = false;
 
         var password = NewPasswordEntry.Text ?? "";
-        if (password.Length < MinPasswordLength)
+        if (FormRules.NewPasswordError(password, ConfirmPasswordEntry.Text, _email) is string invalid)
         {
-            ShowError(PasswordErrorLabel, $"Use at least {MinPasswordLength} characters.");
-            return;
-        }
-        if (password != ConfirmPasswordEntry.Text)
-        {
-            ShowError(PasswordErrorLabel, "The passwords don't match.");
+            ShowError(PasswordErrorLabel, invalid);
             return;
         }
 

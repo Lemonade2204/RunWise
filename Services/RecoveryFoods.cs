@@ -25,16 +25,18 @@ public static class RecoveryFoods
         "greek yogurt", "peanut butter sandwich", "mango", "milk", "apple", "peanuts"
     };
 
-    // Small targets also search snacks so a nearly used-up budget still gets sensible options
+    // Small targets also search snacks so a nearly used-up budget still gets sensible options.
+    // Dishes the runner is allergic to or avoids aren't searched at all.
     public static IEnumerable<string> SearchTerms(MealType meal, int targetKcal)
     {
-        var terms = meal switch
+        IEnumerable<string> terms = meal switch
         {
             MealType.Breakfast => BreakfastTerms,
             MealType.Snack => SnackTerms,
             _ => MainTerms,
         };
-        return targetKcal < 300 && meal != MealType.Snack ? terms.Concat(SnackTerms).Distinct() : terms;
+        if (targetKcal < 300 && meal != MealType.Snack) terms = terms.Concat(SnackTerms).Distinct();
+        return terms.Where(DietaryProfile.IsSafe);
     }
 
     // Database entries that are ingredients or condiments rather than something you'd eat as a meal
@@ -56,4 +58,13 @@ public static class RecoveryFoods
 
     public static bool IsNotAMeal(string name) =>
         NotAMeal.IsMatch(name) || Unhealthy.IsMatch(name) || PlainSide.IsMatch(name);
+
+    // Runnable on foot: under 100 km and an average under 25 km/h. A GPS jump can turn a run into
+    // thousands of km, so those runs are left out of the meal size.
+    public static bool IsPlausibleRun(RunSession r) =>
+        r.DistanceKm <= 100 && (r.Duration.TotalHours <= 0 || r.DistanceKm / r.Duration.TotalHours <= 25);
+
+    // Refuel what the day's runs burned, kept to one meal's size
+    public static int TargetKcal(int burnedKcal, MealType meal) =>
+        Math.Clamp(burnedKcal, 150, meal == MealType.Snack ? 400 : 900);
 }

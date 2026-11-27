@@ -328,7 +328,7 @@ namespace RunWise.Pages
 
                 if (candidates == null || !candidates.Any())
                 {
-                    PickLabel.Text = "No foods found. Try a different search.";
+                    PickLabel.Text = DietaryProfile.HiddenMessage(query) ?? "No foods found. Try a different search.";
                     CandidatesList.ItemsSource = new List<Models.FoodItem>();
                     return;
                 }

@@ -223,7 +223,7 @@ namespace RunWise.Pages
                 var candidates = await _api.GetCandidatesAsync(0, number: 12, searchTerm: query);
                 if (candidates == null || !candidates.Any())
                 {
-                    PickLabel.Text = "No foods found. Try a different search.";
+                    PickLabel.Text = DietaryProfile.HiddenMessage(query) ?? "No foods found. Try a different search.";
                     CandidatesList.ItemsSource = new List<FoodItem>();
                     return;
                 }

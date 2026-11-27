@@ -18,6 +18,8 @@ public class RunData
     public double? ElevationLoss { get; set; }
     public double? MaxSpeed { get; set; }
     public List<RoutePointDto>? RoutePoints { get; set; }
+    // heart_rate_series: [{ "s": seconds since start, "bpm": 142 }, ...]
+    public List<RunWise.Models.RunSession.HeartRatePoint>? HeartRateSeries { get; set; }
 }
 
 public class RoutePointDto

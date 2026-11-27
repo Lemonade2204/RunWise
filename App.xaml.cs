@@ -15,6 +15,9 @@ namespace RunWise
             var window = new Window(new Pages.StartupPage());
             CurrentWindow = window;
 
+            // Offline / back online messages, and uploading runs saved without internet
+            Services.OfflineSync.Start();
+
             // Closing the app (back button / swipe away) destroys its views, but a run in progress keeps
             // going in the background: disconnect the Run page first so the run can't touch dead views
             window.Destroying += (_, _) =>
@@ -29,6 +32,8 @@ namespace RunWise
                 Services.HeartRateAutoLink.OnAppVisible();
                 // ...and runs a watch recorded meanwhile (they appear in History on their own)
                 Services.WatchRunImporter.OnAppVisible();
+                // ...and uploads runs saved while offline
+                Services.OfflineSync.OnAppVisible();
             };
             return window;
         }

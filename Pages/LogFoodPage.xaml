@@ -68,7 +68,7 @@
                             <Label Text="{Binding ServingLine}" FontSize="13" TextColor="{StaticResource TextMuted}"
                                    LineBreakMode="TailTruncation" MaxLines="1" />
                         </VerticalStackLayout>
-                        <Button Grid.Column="1" Text="Add" Clicked="OnAddFoodClicked" BackgroundColor="{StaticResource Primary}" TextColor="White"
+                        <Button Grid.Column="1" Text="Add" AutomationId="FoodAddButton" Clicked="OnAddFoodClicked" BackgroundColor="{StaticResource Primary}" TextColor="White"
                                 FontAttributes="Bold" FontSize="13" CornerRadius="10" HeightRequest="36" Padding="16,0"
                                 VerticalOptions="Center" />
                     </Grid>
@@ -193,7 +193,7 @@
                                     <Label Text="Search foods" FontSize="13" FontAttributes="Bold" TextColor="{Binding SearchTabText}"
                                            HorizontalOptions="Center" VerticalOptions="Center" />
                                 </Border>
-                                <Border Grid.Column="1" BackgroundColor="{Binding RecommendedTabBackground}" StrokeThickness="0" StrokeShape="RoundRectangle 11" HeightRequest="40">
+                                <Border Grid.Column="1" BackgroundColor="{Binding RecommendedTabBackground}" StrokeThickness="0" StrokeShape="RoundRectangle 11" HeightRequest="40" AutomationId="FoodRecommendedTab">
                                     <Border.GestureRecognizers>
                                         <TapGestureRecognizer Command="{Binding ShowRecommendedCommand}" />
                                     </Border.GestureRecognizers>
@@ -213,7 +213,7 @@
                         <!-- Added confirmation -->
                         <Border IsVisible="{Binding HasStatus}" BackgroundColor="{StaticResource PrimarySoft}" StrokeThickness="0"
                                 StrokeShape="RoundRectangle 12" Padding="12,10">
-                            <Label Text="{Binding StatusMessage, StringFormat='✓  {0}'}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Primary}" />
+                            <Label Text="{Binding StatusMessage, StringFormat='✓  {0}'}" AutomationId="FoodStatusMessage" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Primary}" />
                         </Border>
 
                         <!-- ============ SEARCH FOODS ============ -->
@@ -321,7 +321,7 @@
                                     <Path WidthRequest="18" HeightRequest="18" Aspect="Uniform" VerticalOptions="Center"
                                           Stroke="{StaticResource TextMuted}" StrokeThickness="1.8" StrokeLineCap="Round"
                                           Data="M11 4 A7 7 0 1 0 11 18 A7 7 0 1 0 11 4 M16 16 L20 20" />
-                                    <controls:BorderlessEntry Grid.Column="1" Style="{StaticResource FieldEntry}"
+                                    <controls:BorderlessEntry Grid.Column="1" Style="{StaticResource FieldEntry}" AutomationId="FoodSearchEntry"
                                                               Text="{Binding SearchText}" Placeholder="Try adobo, pandesal, banana"
                                                               ReturnType="Search" ClearButtonVisibility="WhileEditing" />
                                 </Grid>
@@ -346,12 +346,12 @@
                             </Grid>
 
                             <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
-                                <Label Text="{Binding ListTitle}" Style="{StaticResource FieldLabel}" Margin="0" VerticalOptions="Center" />
+                                <Label Text="{Binding ListTitle}" AutomationId="FoodListTitle" Style="{StaticResource FieldLabel}" Margin="0" VerticalOptions="Center" />
                                 <ActivityIndicator Grid.Column="1" IsRunning="{Binding IsSearching}" IsVisible="{Binding IsSearching}"
                                                    Color="{StaticResource Primary}" HeightRequest="18" WidthRequest="18" />
                             </Grid>
 
-                            <Label Text="{Binding EmptyMessage}" IsVisible="{Binding HasEmptyMessage}" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                            <Label Text="{Binding EmptyMessage}" AutomationId="FoodEmptyMessage" IsVisible="{Binding HasEmptyMessage}" FontSize="13" TextColor="{StaticResource TextMuted}" />
 
                             <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Foods}"
                                                  BindableLayout.ItemTemplate="{StaticResource FoodCardTemplate}" />

@@ -12,12 +12,12 @@ public partial class StretchSessionViewModel : ObservableObject
     public event Action? Completed;
     public event Action? MoveChanged;
 
-    public StretchSessionViewModel(IEnumerable<Exercise> moves, string level, StretchKind kind = StretchKind.PreRun)
+    public StretchSessionViewModel(IEnumerable<Exercise> moves, string level, StretchKind kind = StretchKind.PreRun, int startIndex = 0)
     {
         _moves = moves.ToList();
         Level = level;
         Kind = kind;
-        LoadMove(0);
+        LoadMove(Math.Clamp(startIndex, 0, Math.Max(0, _moves.Count - 1)));
     }
 
     public string Level { get; }

@@ -11,12 +11,14 @@ public static partial class HeartRateAutoLink
 {
     // runs older than this are left alone
     private static readonly TimeSpan LookBack = TimeSpan.FromDays(7);
+    // watch runs can be imported days after they happened, so they're looked after for longer
+    private static readonly TimeSpan WatchRunLookBack = TimeSpan.FromDays(30);
     private const int MaxRunsPerPass = 10;
 
     // Heart rate counts as fully synced once readings reach this close to the run's end...
     private static readonly TimeSpan EndTolerance = TimeSpan.FromMinutes(3);
     // ...or once this long has passed since the run: whatever synced by then is all there is
-    private static readonly TimeSpan SettleTime = TimeSpan.FromHours(2);
+    public static readonly TimeSpan SettleTime = TimeSpan.FromHours(2);
 
     // while the app stays open after a run
     private static readonly TimeSpan[] InAppRetries =
@@ -82,7 +84,7 @@ public static partial class HeartRateAutoLink
             var now = DateTime.Now;
             var pending = (await tracker.GetAllRunsAsync().WaitAsync(TimeSpan.FromSeconds(30)))
                 .Where(r => r.AvgHeartRate == null
-                            && r.LocalStartTime >= now - LookBack
+                            && r.LocalStartTime >= now - (WatchRunImport.IsWatchRun(r.Id) ? WatchRunLookBack : LookBack)
                             && HeartRateService.RunEnd(r) <= now)
                 .OrderByDescending(r => r.LocalStartTime)
                 .Take(MaxRunsPerPass)

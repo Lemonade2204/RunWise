@@ -231,6 +231,9 @@ public partial class RunViewModel : ObservableObject
 	{
 		if (IsTracking) return;
 
+		// A run can't be tracked without GPS: ask for location first and don't start if it's refused
+		if (!await EnsureLocationPermissionAsync()) return;
+
 		await AskForHealthConnectOnceAsync();
 
 		_currentRun = new RunSession();
@@ -258,15 +261,38 @@ public partial class RunViewModel : ObservableObject
 		_uiTimer.Start();
 		// Before GPS starts, while the app is on screen (Android only allows it from the foreground)
 		_secondsSinceNotification = 0;
-		try
-		{
-			// Android 14+ only starts a location service once location access is granted
-			if (await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>() != PermissionStatus.Granted)
-				await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
-		}
-		catch (Exception ex) { Debug.WriteLine($"Location permission check failed: {ex.Message}"); }
+		// Location access was granted above (Android 14+ only starts a location service once it is)
 		RunBackground.Start(BackgroundText());
 		await StartLocationUpdates();
+	}
+
+	// Asks for location if needed. Returns false (and explains why) when the runner refuses,
+	// so the run never starts without GPS.
+	private static async Task<bool> EnsureLocationPermissionAsync()
+	{
+		try
+		{
+			var status = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
+			if (status != PermissionStatus.Granted)
+				status = await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
+			if (status == PermissionStatus.Granted) return true;
+
+			var page = Shell.Current?.CurrentPage;
+			if (page != null)
+			{
+				var openSettings = await page.DisplayAlertAsync("Location needed",
+					"RunWise needs your location to track your run. Allow location access to start a run.",
+					"Open settings", "Not now");
+				if (openSettings) AppInfo.Current.ShowSettingsUI();
+			}
+			return false;
+		}
+		catch (Exception ex)
+		{
+			// If the check itself fails, don't block the run
+			Debug.WriteLine($"Location permission check failed: {ex.Message}");
+			return true;
+		}
 	}
 
 	[RelayCommand]
